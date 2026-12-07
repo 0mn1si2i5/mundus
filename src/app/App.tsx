@@ -282,7 +282,7 @@ export function App() {
       ) : null}
 
       <p className={styles.credit}>
-        <span>{t.creditLine}</span>
+        <span>{activeMode === 'crime' ? t.crimeCredit : t.creditLine}</span>
         <button type="button" onClick={() => setAboutOpen(true)}>
           {t.creditMore}
         </button>

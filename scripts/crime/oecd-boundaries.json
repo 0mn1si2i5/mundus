@@ -1,0 +1,326 @@
+{
+  "rateSha256": "aeac3d618c24ed5c15d97c348ee08e4d1c74cb4aef00761d2230f21e9e6c58fc",
+  "sources": {
+    "BEL-ADM3": {
+      "file": "BEL-ADM3.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/BEL/ADM3/geoBoundaries-BEL-ADM3_simplified.geojson",
+      "sha256": "7413a21f138cda534c61d8ef72fa54516d0759e504190726706772513df61ad1",
+      "idField": "shapeID"
+    },
+    "CZE-ADM1": {
+      "file": "CZE-ADM1.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/CZE/ADM1/geoBoundaries-CZE-ADM1_simplified.geojson",
+      "sha256": "56dc5b64a07d21f7f5bdff4add3ecd01f7502118fd1d185e5213280a37a6fdac",
+      "idField": "shapeID"
+    },
+    "DEU-ADM3": {
+      "file": "DEU-ADM3.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/DEU/ADM3/geoBoundaries-DEU-ADM3_simplified.geojson",
+      "sha256": "a711f65d1eafa075e24c9efe0b37af042567bea00e7b2b6d9e49d63f0a421ade",
+      "idField": "shapeID"
+    },
+    "DNK-ADM2": {
+      "file": "DNK-ADM2.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/DNK/ADM2/geoBoundaries-DNK-ADM2_simplified.geojson",
+      "sha256": "d67ed4e8b7f1bb613f93edd2bfc7c69e85169aab31e19596115cf648d9b31628",
+      "idField": "shapeID"
+    },
+    "ESP-ADM2": {
+      "file": "ESP-ADM2.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ESP/ADM2/geoBoundaries-ESP-ADM2_simplified.geojson",
+      "sha256": "40a12d32651a352b59bc88447432421ab80e2d950deb6f552efbae907f7232c2",
+      "idField": "shapeID",
+      "splitParts": [
+        "93216281B25565777220884",
+        "93216281B54089872197538",
+        "93216281B89945777125881"
+      ]
+    },
+    "ISR-ADM1": {
+      "file": "ISR-ADM1.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ISR/ADM1/geoBoundaries-ISR-ADM1_simplified.geojson",
+      "sha256": "28fe2d4b800046000a33ea66b473f5502a6b7a4ad9d587cd059d63d5a4ccc5dc",
+      "idField": "shapeID"
+    },
+    "ITA-ADM3": {
+      "file": "ITA-ADM3.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ITA/ADM3/geoBoundaries-ITA-ADM3_simplified.geojson",
+      "sha256": "6ebb3baf5744d16fcc37ed417ce4b62321833577b62b8b927d0bc71d640b6e87",
+      "idField": "shapeID"
+    },
+    "KOR-ADM1": {
+      "file": "KOR-ADM1.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/KOR/ADM1/geoBoundaries-KOR-ADM1_simplified.geojson",
+      "sha256": "7d774c8bb1ee65dde693431985423616fd059ffbe1c1bb497b5fed4f47bcac01",
+      "idField": "shapeID"
+    },
+    "NLD-ADM2": {
+      "file": "NLD-ADM2.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/NLD/ADM2/geoBoundaries-NLD-ADM2_simplified.geojson",
+      "sha256": "a973d6452362a29a8b8d364df0a377362e0cf68ce8f7da0298008c77c1c678c7",
+      "idField": "shapeID"
+    },
+    "NOR-ADM1": {
+      "file": "NOR-ADM1.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/NOR/ADM1/geoBoundaries-NOR-ADM1_simplified.geojson",
+      "sha256": "a24bd867e42c8f2d7bdd07e723594f2d55736d50de8cf1e92062ae443a0f0f72",
+      "idField": "shapeID"
+    },
+    "ROU-ADM1": {
+      "file": "ROU-ADM1.geojson",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ROU/ADM1/geoBoundaries-ROU-ADM1_simplified.geojson",
+      "sha256": "575dd44adcf34264baf4cf9fe5e4d5ed79dabcd1ccc11e592cb4c4a5895d6968",
+      "idField": "shapeID"
+    },
+    "mideplan": {
+      "file": "cri-planning.zip",
+      "url": "https://drive.google.com/uc?export=download&id=1kfC-h9o3CrWlXPVD0qFfVlR9q9iRirCw",
+      "sha256": "6c923067bb527b3eb753c478ad906661dc507d33a42f79840270cb47d1e442ff",
+      "idField": "fid"
+    },
+    "ne": {
+      "file": "world.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+      "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
+      "idField": "adm1_code"
+    },
+    "ons-0": {
+      "file": "ons-part-0.geojson",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/ITL3_JAN_2025_UK_BGC_V2/FeatureServer/1/query?where=FID%3E%3D+0+AND+FID+%3C+50&outFields=ITL325CD%2CITL325NM&outSR=4326&maxAllowableOffset=0.004&geometryPrecision=4&orderByFields=ITL325CD&f=geojson",
+      "sha256": "16057fd5b27703c882477eef856cbaa34e816991f93894db7ebe0bc36c0861c1",
+      "idField": "ITL325CD"
+    },
+    "ons-100": {
+      "file": "ons-part-100.geojson",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/ITL3_JAN_2025_UK_BGC_V2/FeatureServer/1/query?where=FID%3E%3D+100+AND+FID+%3C+150&outFields=ITL325CD%2CITL325NM&outSR=4326&maxAllowableOffset=0.004&geometryPrecision=4&orderByFields=ITL325CD&f=geojson",
+      "sha256": "959db06f0eb26354d13d3811ad9b1ba449c43245c25a3799584fcba7edae00f1",
+      "idField": "ITL325CD"
+    },
+    "ons-150": {
+      "file": "ons-part-150.geojson",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/ITL3_JAN_2025_UK_BGC_V2/FeatureServer/1/query?where=FID%3E%3D+150+AND+FID+%3C+200&outFields=ITL325CD%2CITL325NM&outSR=4326&maxAllowableOffset=0.004&geometryPrecision=4&orderByFields=ITL325CD&f=geojson",
+      "sha256": "1f2f0396207ea798a49bf6ffa7f6d3f76ae85fae3ec1c41289c0a095e21d8311",
+      "idField": "ITL325CD"
+    },
+    "ons-50": {
+      "file": "ons-part-50.geojson",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/ITL3_JAN_2025_UK_BGC_V2/FeatureServer/1/query?where=FID%3E%3D+50+AND+FID+%3C+100&outFields=ITL325CD%2CITL325NM&outSR=4326&maxAllowableOffset=0.004&geometryPrecision=4&orderByFields=ITL325CD&f=geojson",
+      "sha256": "e6826944f7ef2656bf14a13cc73633d030a2c21854cf835eec9ac83d94f5d314",
+      "idField": "ITL325CD"
+    },
+    "pol": {
+      "file": "pol.geojson",
+      "url": "https://raw.githubusercontent.com/ppatrzyk/polska-geojson/74a22f97cf822aa1cb49802c1700ccb8b6340eca/powiaty/powiaty-min.geojson",
+      "sha256": "9ecaa9b995ca961b6b794dce72abca8fd7bd552e2d9430ed0f6513b97a8fe583",
+      "idField": "id"
+    },
+    "prt": {
+      "file": "prt.geojson",
+      "url": "https://raw.githubusercontent.com/nmota/caop_geojson/a13791dd9639304a9f033789b391420ee6684afd/Portugal_Municipalities.geojson",
+      "sha256": "3d91d425c727fe4e871edab1ee5340c79a87f5aa9f85fd52a2d5892b9d838d20",
+      "idField": "DICO"
+    }
+  },
+  "countries": {
+    "AUS": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "AUT": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "BEL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Belgian open data, NGI/IGN (2014) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.",
+      "boundaryUrl": "https://data.gov.be/en/dataset/0202b8dd-1c7e-4331-8ba7-35e1fef4037a",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "BGR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "CAN": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "CHE": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "CHL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "COL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "CRI": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Observatorio del Desarrollo Nacional y Regional, MIDEPLAN, Regiones de planificación (2024); CC BY-SA 4.0. Adapted, reprojected and simplified.",
+      "boundaryUrl": "https://sites.google.com/expedientesmideplan.go.cr/odnr/mapas-y-recursos",
+      "licenseUrl": "https://sites.google.com/expedientesmideplan.go.cr/odnr/licencia-de-uso"
+    },
+    "CZE": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Czech Office for Surveying (2021) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.",
+      "boundaryUrl": "https://geoportal.cuzk.cz/",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "DEU": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022. Boundaries: © GeoBasis-DE / BKG (2021), via geoBoundaries; dl-de/by-2-0. Aggregated and simplified. Source documentation: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf",
+      "boundaryUrl": "https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/verwaltungsgebiete/nuts-gebiete-1-250-000-stand-31-12-nuts250-31-12.html",
+      "licenseUrl": "https://www.govdata.de/dl-de/by-2-0"
+    },
+    "DNK": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia Commons (2018) via geoBoundaries, Public Domain, simplified.",
+      "boundaryUrl": "https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/DNK/ADM2",
+      "licenseUrl": "https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/DNK/ADM2"
+    },
+    "ESP": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: El Instituto Nacional de Estadstica (2018) via geoBoundaries, National Institute of Statistics (INE) Data License, simplified.",
+      "boundaryUrl": "https://opendata.esri.es/datasets/inmigraci%C3%B3n-por-provincias-?geometry=-117.728%2C22.781%2C105.778%2C47.535",
+      "licenseUrl": "https://www.ine.es/ss/Satellite?L=0&c=Page&cid=1254735849170&p=1254735849170&pagename=Ayuda%2FINELayout"
+    },
+    "EST": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "FIN": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "FRA": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "GBR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Office for National Statistics, ITL3 (January 2025) BGC V2. Contains OS data © Crown copyright and database right 2025. Contains National Statistics data © Crown copyright and database right 2025. OGL v3.0. Boundaries simplified.",
+      "boundaryUrl": "https://geoportal.statistics.gov.uk/datasets/ons::international-territorial-level-3-january-2025-boundaries-uk-bgc-v2/about",
+      "licenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+    },
+    "GRC": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "HRV": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "HUN": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "IRL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "ISL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "ISR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia (2006) via geoBoundaries, Public Domain, simplified.",
+      "boundaryUrl": "https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ISR/ADM1",
+      "licenseUrl": "https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ISR/ADM1"
+    },
+    "ITA": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: ISTAT, National Institute of Statistics (2023) via geoBoundaries, Creative Commons Attribution 3.0 License, simplified.",
+      "boundaryUrl": "https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen/ITA/ADM3",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "JPN": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "KOR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth (2021) via geoBoundaries, Public Domain, simplified.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-details/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "LTU": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "LVA": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "MEX": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "MLT": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "NLD": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: National Georegister (2022) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.",
+      "boundaryUrl": "https://nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/208bc283-7c66-4ce7-8ad3-1cf3e8933fb5?tab=relations",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "NOR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Kartverket (2022) via geoBoundaries, Creative Commons Attribution 4.0 (CC BY 4.0), simplified.",
+      "boundaryUrl": "https://kartkatalog.geonorge.no/metadata/administrative-enheter-fylker/6093c8a8-fa80-11e6-bc64-92361f002671",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "POL": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Polish Head Office of Geodesy and Cartography (GUGiK), National Register of Boundaries (PRG; reuse for any purpose), via Piotr Patrzyk, polska-geojson (MIT). Aggregated and simplified.",
+      "boundaryUrl": "https://www.geoportal.gov.pl/en/data/national-register-of-boundaries/",
+      "licenseUrl": "https://github.com/ppatrzyk/polska-geojson/blob/74a22f97cf822aa1cb49802c1700ccb8b6340eca/LICENSE"
+    },
+    "PRT": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Direção-Geral do Território (DGT), Carta Administrativa Oficial de Portugal (CAOP), CC BY 4.0, via nmota/caop_GeoJSON. Aggregated and simplified.",
+      "boundaryUrl": "https://dados.gov.pt/pt/datasets/unidades-administrativas/",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "ROU": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: World Bank (2017) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.",
+      "boundaryUrl": "https://www.arcgis.com/home/item.html?id=361134ff4ff44e78a9aeec01af9a5175",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SRB": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "SVK": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "SVN": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "TUR": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    "USA": {
+      "credit": "OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.",
+      "boundaryUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  }
+}

@@ -154,6 +154,7 @@ export interface ReshapedLoadState {
 export type AntipodeRelationLoadState = 'idle' | 'loading' | 'error' | 'ready';
 
 export type ModePresentation =
+  | { id: 'crime' }
   | {
       id: 'antipodes';
       selectedCountry: CountryRef | null;
@@ -493,6 +494,8 @@ export function useModePresentation(
         label: namesLabel,
         data: literalNames,
       };
+    case 'crime':
+      return { id: activeMode };
     case 'climate':
       return {
         id: activeMode,

@@ -1,0 +1,14 @@
+{
+  "BGD": "The UNSD observation carries a murder-cases footnote, so the victim layer omits it.",
+  "CHN": "China's reported homicide cases per 100,000 measure incidents. A calendar-2022 victim rate has not been matched.",
+  "ZAF": "Public station files use an April–March year or lack clear reuse rights for the calendar-quarter release.",
+  "UGA": "The district police tables reviewed count cases.",
+  "KEN": "The reviewed national SDG 16.1.1 publication has no subnational statistics.",
+  "IDN": "The reviewed police series counts cases.",
+  "PAK": "The reviewed police series counts cases.",
+  "PHL": "The reviewed regional series covers the aggravated offence of murder separately from homicide.",
+  "ARM": "The national SDG series has sex and age breakdowns only.",
+  "KAZ": "The reviewed national SDG extract has sex and age breakdowns only.",
+  "USA": "Both measures match county and county-equivalent FIPS on 2021 Census boundaries. County sources and the separate FBI state reference are identified in the result.",
+  "CAN": "Finer Statistics Canada homicide releases use police metropolitan areas. The mapped subnational series uses provinces and territories."
+}

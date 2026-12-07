@@ -1150,8 +1150,25 @@ test('a settled morph does not redraw the unchanged globe', async ({
   const focusRevision = await globeRegion(page).getAttribute(
     'data-camera-focus-request-revision',
   );
+  const replay = controls(page).getByRole('button', { name: '重播变形' });
+  await replay.scrollIntoViewIfNeeded();
+  // Expanding the phone controls resizes the globe. Its backing buffer can
+  // still have the old dimensions while no animation frame is pending.
+  await expect
+    .poll(() =>
+      page.locator('canvas').evaluate((canvas) => {
+        const { width, height } = canvas.parentElement!.getBoundingClientRect();
+        if (!width || !height || !canvas.width || !canvas.height) return false;
+        // Both buffer dimensions use the same pixel ratio, rounded to whole pixels.
+        return (
+          Math.abs(canvas.width / width - canvas.height / height) <=
+          1 / Math.min(width, height)
+        );
+      }),
+    )
+    .toBe(true);
   await expect.poll(async () => (await probe()).pendingFrames).toBe(0);
-  await controls(page).getByRole('button', { name: '重播变形' }).click();
+  await replay.click();
   await expect.poll(async () => (await probe()).settles).toBe(2);
   await expect.poll(async () => (await probe()).pendingFrames).toBe(0);
   const settled = await probe();

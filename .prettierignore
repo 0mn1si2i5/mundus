@@ -10,3 +10,6 @@ docs/superpowers
 .claude/settings.local.json
 output
 tmp
+
+public/data/crime/*.json
+src/data/manifests/crime-atlas.json

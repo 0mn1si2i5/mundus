@@ -23,7 +23,11 @@ describe('ExhibitLobby', () => {
     const onEnter = vi.fn();
     render(<ExhibitLobby locale="en" onEnter={onEnter} />);
     const more = screen.getByRole('list', { name: 'More' });
-    expect(more.querySelectorAll('li')).toHaveLength(6);
+    expect(more.querySelectorAll('li')).toHaveLength(7);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Violent Crime Atlas' }),
+    );
+    expect(onEnter).toHaveBeenCalledWith('crime');
     fireEvent.click(screen.getByRole('button', { name: 'Sunline' }));
     expect(onEnter).toHaveBeenCalledWith('sunline');
     fireEvent.click(screen.getByRole('button', { name: 'True Size' }));

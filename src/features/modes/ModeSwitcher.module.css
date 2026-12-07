@@ -60,6 +60,11 @@
   right: 0;
   display: grid;
   width: min(18rem, calc(100vw - 2rem));
+  max-height: calc(
+    100svh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 0.15rem;
   margin: 0;
   padding: 0.35rem;
@@ -125,6 +130,18 @@
   .more {
     min-width: 0;
     flex: 1 1 auto;
+  }
+
+  /* The globe stage clips its children above the result card. Keep the menu
+     anchored below the toggle while it scrolls over the whole viewport. */
+  .menu {
+    position: fixed;
+    top: auto;
+    right: calc(var(--space-gutter) + env(safe-area-inset-right));
+    max-height: calc(
+      100svh - 8.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    margin-top: 0.55rem;
   }
 
   .more > .tab {

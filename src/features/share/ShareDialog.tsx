@@ -59,6 +59,8 @@ export function ShareDialog({
       bordersDestination: state.bordersDestination,
       circleRadiusKm: state.circleRadiusKm,
       namesLabel: state.namesLabel,
+      crimeMetric: state.crimeMetric,
+      crimePeriod: state.crimePeriod,
     };
     return {
       activeMode: state.activeMode,
