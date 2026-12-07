@@ -73,6 +73,15 @@ interface AppState {
   setCircleRadiusKm: (value: number | null) => void;
   /** Moves the circle and returns it to the half circle in one history entry. */
   selectCircleHalfAt: (point: GeoPoint) => void;
+  crimeMetric: 'homicide' | 'us-violent';
+  crimeMetricLocationReset: boolean;
+  crimePeriod: 'latest' | '2022';
+  setCrimePeriod: (crimePeriod: 'latest' | '2022') => void;
+  setCrimeMetric: (
+    value: 'homicide' | 'us-violent',
+    point?: GeoPoint,
+    locationReset?: boolean,
+  ) => void;
   namesLabel: LiteralNameLabel;
   selectedCountry: CountryRef | null;
   antipodeCountry: CountryRef | null;
@@ -131,6 +140,23 @@ export const useAppStore = create<AppState>((set) => ({
   isolationAlpha: initialUrlState.isolationAlpha,
   bordersDestination: initialUrlState.bordersDestination ?? null,
   circleRadiusKm: initialUrlState.circleRadiusKm ?? null,
+  crimePeriod: initialUrlState.crimePeriod ?? 'latest',
+  setCrimePeriod: (crimePeriod) => set({ crimePeriod }),
+  crimeMetric: initialUrlState.crimeMetric ?? 'homicide',
+  crimeMetricLocationReset: false,
+  setCrimeMetric: (crimeMetric, point, locationReset = false) =>
+    set({
+      crimeMetric,
+      crimeMetricLocationReset: locationReset,
+      ...(point
+        ? {
+            point,
+            cameraFocusIntent: { side: 'origin' as const, target: point },
+            hasInteracted: true,
+            hasMeaningfulInteraction: true,
+          }
+        : {}),
+    }),
   namesLabel: initialUrlState.namesLabel ?? DEFAULT_LITERAL_NAME_LABEL,
   navigationNotice: parseNavigationNotice(initialSearch),
   selectedCountry: null,

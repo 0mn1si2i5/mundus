@@ -26,6 +26,8 @@ export function useUrlState() {
           state.trueSizeCountry === previous.trueSizeCountry &&
           state.bordersDestination === previous.bordersDestination &&
           state.circleRadiusKm === previous.circleRadiusKm &&
+          state.crimeMetric === previous.crimeMetric &&
+          state.crimePeriod === previous.crimePeriod &&
           state.namesLabel === previous.namesLabel)
       ) {
         return;
@@ -62,7 +64,11 @@ export function useUrlState() {
         state.circleRadiusKm !== null &&
         previous.circleRadiusKm !== null &&
         state.circleRadiusKm !== previous.circleRadiusKm;
+      const normalizedCrimeMetric =
+        state.crimeMetricLocationReset &&
+        state.crimeMetric !== previous.crimeMetric;
       const updateHistory =
+        normalizedCrimeMetric ||
         onlySunlineTimeChanged ||
         onlyIsolationAlphaChanged ||
         onlyIsolationReachChanged ||
@@ -87,6 +93,8 @@ export function useUrlState() {
         : null;
       useAppStore.setState({
         ...parsed,
+        crimePeriod: parsed.crimePeriod ?? 'latest',
+        crimeMetric: parsed.crimeMetric ?? 'homicide',
         bordersDestination: parsed.bordersDestination ?? null,
         navigationNotice: parseNavigationNotice(window.location.search),
         hoveredCountry: null,

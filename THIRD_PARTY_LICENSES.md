@@ -194,3 +194,7 @@ to `THIRD_PARTY_NOTICES.md` by the production build.
 Sunline implements mathematical approximations described by NOAA; it does not
 redistribute a NOAA dataset. The method reference and limitations are recorded
 in [DATA_SOURCES.md](DATA_SOURCES.md).
+
+## Violent Crime Atlas
+
+The combined world vector surfaces incorporate share-alike materials and are distributed under CC BY-SA 4.0. Individual source statistics and boundaries retain the terms named for each country. U.S. county geography comes from the U.S. Census Bureau. County homicide mortality comes from CDC / NCHS. The state and federal police sources are identified for each rate. County search uses GeoNames city names, licensed under CC BY 4.0. The offline adapters match geographic codes, combine reporting areas and simplify boundaries. The application distributes the complete source credits alongside the map. [Attributions and licence notices](public/data/crime/SOURCES.txt) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

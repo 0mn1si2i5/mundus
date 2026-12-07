@@ -66,6 +66,7 @@ import {
 import type { SurnameLabelSlot } from './surnameLabelSlots';
 import {
   CAMERA_FOCUS_DURATION_MS,
+  CRIME_MIN_CAMERA_DISTANCE,
   cameraFocusAnimationProgress,
   clampGlobeCameraDistance,
   GLOBE_CAMERA_DISTANCE,
@@ -102,6 +103,7 @@ const ReshapedLayer = lazy(() =>
     default: module.ReshapedLayer,
   })),
 );
+const CrimeLayer = lazy(() => import('../crime/CrimeLayer'));
 const TrueSizeLayer = lazy(() => import('./TrueSizeLayer'));
 
 export interface GlobeKeyboardController {
@@ -226,6 +228,10 @@ export function GlobeScene({
     antipodeCityMarkerSize: onAntipodeCityMarkerSize,
   } = diagnostics;
   const activeMode = useAppStore((state) => state.activeMode);
+  const minimumDistance =
+    activeMode === 'crime'
+      ? CRIME_MIN_CAMERA_DISTANCE
+      : GLOBE_CAMERA_DISTANCE.min;
   const point = useAppStore((state) => state.point);
   const reshapedMapping = useRef<ReshapedMappingHandle | null>(null);
   const setReshapedSelectedUnitId = useAppStore(
@@ -741,7 +747,10 @@ export function GlobeScene({
       },
       zoom(factor) {
         camera.position.setLength(
-          clampGlobeCameraDistance(camera.position.length() * factor),
+          clampGlobeCameraDistance(
+            camera.position.length() * factor,
+            minimumDistance,
+          ),
         );
         finishCameraMove();
       },
@@ -763,6 +772,7 @@ export function GlobeScene({
       cancelCameraGesture: clearCameraFocus,
     };
   }, [
+    minimumDistance,
     camera,
     countries,
     invalidate,
@@ -925,6 +935,7 @@ export function GlobeScene({
       !wordmarkMode &&
       activeMode !== 'reshaped' &&
       activeMode !== 'climate' &&
+      activeMode !== 'crime' &&
       isolation?.view !== 'field' &&
       !hasInteracted &&
       !manualCameraInteraction.current &&
@@ -940,7 +951,10 @@ export function GlobeScene({
       cameraOwner.current !== 'user' &&
       group.current
     ) {
-      const cameraDistance = clampGlobeCameraDistance(camera.position.length());
+      const cameraDistance = clampGlobeCameraDistance(
+        camera.position.length(),
+        minimumDistance,
+      );
       const currentDirection = camera.position.clone().normalize();
       if (cameraFocusAnimation.current?.target !== activeCameraTarget) {
         cameraFocusAnimation.current = {
@@ -1420,6 +1434,11 @@ export function GlobeScene({
             />
           </>
         ) : null}
+        {activeMode === 'crime' && (
+          <Suspense fallback={null}>
+            <CrimeLayer />
+          </Suspense>
+        )}
         {climate?.dataset && vectorResources ? (
           <ClimateLayer
             key={`climate:${vectorRenderSampleKey}`}
@@ -1455,7 +1474,7 @@ export function GlobeScene({
         }}
         enablePan={false}
         enableDamping={false}
-        minDistance={GLOBE_CAMERA_DISTANCE.min}
+        minDistance={minimumDistance}
         maxDistance={GLOBE_CAMERA_DISTANCE.max}
         rotateSpeed={0.55}
         zoomSpeed={0.65}

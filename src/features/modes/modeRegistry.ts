@@ -20,6 +20,7 @@ export const MODE_ORDER = [
   'circle',
   'names',
   'climate',
+  'crime',
 ] as const;
 export type ModeId = (typeof MODE_ORDER)[number];
 
@@ -293,6 +294,31 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
         latitude: z.number().min(-90).max(90),
         longitude: z.number().min(-180).max(180),
       }),
+    }),
+  },
+  crime: {
+    id: 'crime',
+    version: 1,
+    tier: 'more',
+    title: { zh: '暴力犯罪地图', en: 'Violent Crime Atlas' },
+    titlePhrases: { zh: ['暴力犯罪', '地图'] },
+    question: {
+      zh: '各地的致命暴力有多常见？',
+      en: 'How common is lethal violence in different places?',
+    },
+    summary: {
+      zh: '探索各地每十万人故意杀人受害率，查看可追溯的年份和行政区。',
+      en: 'Explore intentional homicide victim rates by area and observation year.',
+    },
+    cameraPolicy: 'preserve',
+    resources: ['mundus-countries', 'crime-atlas'],
+    stateSchema: z.object({
+      point: z.object({
+        latitude: z.number().min(-90).max(90),
+        longitude: z.number().min(-180).max(180),
+      }),
+      period: z.enum(['latest', '2022']).default('latest'),
+      metric: z.enum(['homicide', 'us-violent']).default('homicide'),
     }),
   },
 };

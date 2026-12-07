@@ -67,6 +67,8 @@ export interface ShareableState {
   bordersDestination?: string | null;
   /** People in a Circle: a chosen radius in km; `null` is the half circle. */
   circleRadiusKm?: number | null;
+  crimePeriod?: 'latest' | '2022';
+  crimeMetric?: 'homicide' | 'us-violent';
   namesLabel?: LiteralNameLabel;
 }
 
@@ -83,6 +85,7 @@ const modeSchema = z.enum([
   'circle',
   'names',
   'climate',
+  'crime',
 ]);
 /** Observations that once shipped; their links open the lobby with a notice. */
 const RETIRED_MODES: ReadonlySet<string> = new Set(['development']);
@@ -100,7 +103,7 @@ const coordinateSchema = z
 export function sharedPointFocus(search: string): GeoPoint | null {
   const state = parseUrlState(search);
   if (
-    !['truesize', 'circle', 'climate', 'reshaped'].includes(
+    !['truesize', 'circle', 'climate', 'crime', 'reshaped'].includes(
       state.activeMode ?? '',
     )
   )
@@ -200,6 +203,18 @@ export function parseUrlState(
     ...(activeMode === 'circle'
       ? { circleRadiusKm: parseCircleRadiusParam(params.get('radius')) }
       : {}),
+    ...(activeMode === 'crime'
+      ? {
+          crimePeriod:
+            params.get('period') === '2022'
+              ? ('2022' as const)
+              : ('latest' as const),
+          crimeMetric:
+            params.get('metric') === 'us-violent'
+              ? ('us-violent' as const)
+              : ('homicide' as const),
+        }
+      : {}),
     ...(activeMode === 'names' ? { namesLabel } : {}),
   };
 }
@@ -252,6 +267,11 @@ export function serializeUrlState(state: ShareableState): string {
       state.isolationView !== DEFAULT_ISOLATION_VIEW
     ) {
       params.set('view', state.isolationView);
+    }
+    if (state.activeMode === 'crime' && state.crimePeriod === '2022')
+      params.set('period', '2022');
+    if (state.activeMode === 'crime' && state.crimeMetric === 'us-violent') {
+      params.set('metric', 'us-violent');
     }
     if (state.activeMode === 'reshaped') {
       if (

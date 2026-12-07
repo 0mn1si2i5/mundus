@@ -9,6 +9,7 @@ export const messages = {
     moreModesCompact: '更多',
     creditLine:
       '数据：Natural Earth · GeoNames · 社区姓氏数据 · GHSL · MAP · Köppen-Geiger',
+    crimeCredit: '数据来源 · 世界银行、联合国、OECD 及各国统计机构',
     creditMore: '来源与许可',
     share: '分享',
     changeLanguage: '切换为英文',
@@ -218,6 +219,8 @@ export const messages = {
     moreModesCompact: 'More',
     creditLine:
       'Data: Natural Earth · GeoNames · community surname data · GHSL · MAP · Köppen-Geiger',
+    crimeCredit:
+      'Data from the World Bank, United Nations, OECD and national agencies',
     creditMore: 'Sources and licenses',
     share: 'Share',
     changeLanguage: 'Switch to Chinese',

@@ -22,6 +22,7 @@ import {
   serializeLandBorders,
 } from './build-land-borders.mjs';
 import { verifyPopulationCircle } from './population-circle/verify.mjs';
+import { verifyCrimeAtlas } from './crime/verify.mjs';
 import { verifyKoppenGeiger } from './koppen-geiger/verify.mjs';
 
 const reshapedMetrics = ['population', 'gdp', 'co2', 'lights'];
@@ -367,6 +368,15 @@ try {
   console.error(`People in a Circle: ${error.message}`);
 }
 
+try {
+  const crime = await verifyCrimeAtlas();
+  console.log(
+    `Violent Crime Atlas: ${crime.packs} local data packs, ${crime.regions} homicide regions verified`,
+  );
+} catch (error) {
+  failed = true;
+  console.error(`Violent Crime Atlas: ${error.message}`);
+}
 if (failed) process.exitCode = 1;
 
 async function verifyReshapedData(manifest) {

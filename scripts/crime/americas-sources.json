@@ -1,0 +1,80 @@
+{
+  "usShapes": {
+    "file": "us-census.zip",
+    "sha256": "fb2c327c32869dc27bee7a6e0e6130f9d936c4f85638b8414af799f1251e3816",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2022/shp/cb_2022_us_state_20m.zip"
+  },
+  "usCounts": {
+    "file": "fbi-table4-2023.xlsx",
+    "sha256": "51c4cbd88a028b83433a28906c5c10aa02ff0d992fcb96e6e5f580429e23673a",
+    "url": "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=cius%2F2023%2Fcius-estimations-2023.zip",
+    "zipMember": "Table_4_Crime_in_the_United_States_by_Region_Geographic_Division_and_State_2022-2023.xlsx",
+    "edition": "Crime in the United States 2023, Table 4, state rows for 2022 (including District of Columbia), published September 2024"
+  },
+  "colPopulation": {
+    "file": "col-pop-2022.xlsx",
+    "sha256": "c8b49b39411e0eba316879c8b51e73e74a1dc50bd89a8e3b7094619c9b964965",
+    "url": "https://data.humdata.org/dataset/8520e386-9263-48c9-b1bf-b2349e019fbb/resource/0cb6a0ce-3f9d-429a-a19e-78bdb4d5d9ff/download/with-qacol_adm2_pop_2022.xlsx"
+  },
+  "colShapes": {
+    "file": "col-bound.zip",
+    "sha256": "46a86d9cddf4724d931fe99b1c22859c473ea3a58fb8b2071e64e1062eee4bfa",
+    "url": "https://data.humdata.org/dataset/50ea7fee-f9af-45a7-8a52-abb9c790a0b6/resource/32fba556-0109-4d1c-84cb-c8abddf7775b/download/col-administrative-divisions-shapefiles.zip"
+  },
+  "colCounts": {
+    "file": "col-cases.json",
+    "sha256": "870ce09f5521b55db650aec2bb72eda433434c47e9d0996e43322b0ad8885bcb",
+    "url": "https://www.datos.gov.co/resource/m8fd-ahd9.json?%24select=cod_muni%2Csum%28cantidad%29+as+victims&%24where=fecha_hecho+%3E%3D+%272022-01-01%27+AND+fecha_hecho+%3C+%272023-01-01%27&%24group=cod_muni&%24order=cod_muni&%24limit=5000"
+  },
+  "mxHealth": {
+    "file": "mex-cases.zip",
+    "sha256": "b2e1ebad6cecdcda8033b5f0b85246db4a3faea67328123db5a4ce88439b6406",
+    "url": "https://www.inegi.org.mx/contenidos/programas/edr/datosabiertos/defunciones/2022/conjunto_de_datos_defunciones_registradas_2022_csv.zip"
+  },
+  "mxPolice": {
+    "file": "mex-sesnsp-2022.xlsx",
+    "sha256": "b35cf0a48668a33409a3b8b98266fd09853759db11a212c93151c529eb6e3f5e",
+    "url": "https://www.gob.mx/cms/uploads/attachment/file/1009061/CNSP-V_ctimas-2022_jun26.xlsx"
+  },
+  "mxPopulation": {
+    "file": "mex-pop-series.csv",
+    "sha256": "5852b9b3ab8100b92029e69112e21c7447ea0b9735d26f2a20e44b4d1ed4623e",
+    "url": "https://infogobiernos.com/datos/mx/series/poblacion-municipal-serie.csv",
+    "publisherUrl": "https://www.gob.mx/conapo/documentos/reconstruccion-y-proyecciones-de-la-poblacion-de-los-municipios-de-mexico-1990-2040"
+  },
+  "mxShapes": {
+    "file": "mex-inegi-boundaries.json",
+    "sha256": "13d6bd91fe632cdeedb602c62721f7f564be96fa7727005abdd1d8f1e1d0f5a5",
+    "url": "https://raw.githubusercontent.com/webrek/mx-geo/02031ccebbf1f49fe7aa0b6ca70d5c4876f004b6/data/municipios/{state}.json"
+  },
+  "arProvince": {
+    "file": "arg-provinces.csv",
+    "sha256": "2c201412af7315a350826c6bb978b810ff9be7fbafa3ff423279d489284bb166",
+    "url": "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-provincias.csv"
+  },
+  "arDepartments": {
+    "file": "arg-crime-all.csv",
+    "sha256": "efa426a8a466803b44ee7dd755cd11c8ba728806a8feb159e36bbd1d14f3ca4c",
+    "url": "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-departamentos-anual.csv"
+  },
+  "arShapes": {
+    "file": "arg-geo-v1.json",
+    "sha256": "31afdfe5983b6d7648eba1eafc7a5a8fe3c591abdca4b17c311c08c75d361e92",
+    "url": "https://apis.datos.gob.ar/georef/api/departamentos.geojson"
+  },
+  "peHomicide": {
+    "file": "peru-2022.xlsx",
+    "sha256": "4a50d5d47669b291c066ade5911f4782f000c154be72250f653d57dc2bd4dd45",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/10223510/8310167-anexos-estadisticos.xlsx?v=1782834417"
+  },
+  "pePopulation": {
+    "file": "peru-pop.xlsx",
+    "sha256": "9436df29b883fd4a9db3705040a6668ff4efe7047c2643249b6b6bedd90d5c8b",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/8261096/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2026.xlsx?v=1768402069"
+  },
+  "peShapes": {
+    "file": "peru-bound.zip",
+    "sha256": "1d143891d3bd1392dfe2d006f4f913b0b01290a448b9aee4189a718613706ef8",
+    "url": "https://data.humdata.org/dataset/54fc7f4d-f4c0-4892-91f6-2fe7c1ecf363/resource/61faa8d6-fbfa-4d44-a94d-8f3b0241277a/download/per_admin_boundaries.shp.zip"
+  }
+}

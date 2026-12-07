@@ -79,7 +79,10 @@ test('offers the other observations behind a keyboard-friendly More menu', async
   await page.keyboard.press('Enter');
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   const menu = nav.getByRole('list', { name: '更多观察' });
-  await expect(menu.getByRole('button')).toHaveCount(6);
+  await expect(menu.getByRole('button')).toHaveCount(7);
+  await expect(
+    menu.getByRole('button', { name: '暴力犯罪地图' }),
+  ).toBeVisible();
   await expect(menu.getByRole('button', { name: '日照线' })).toBeVisible();
   await expect(menu.getByRole('button', { name: /^真实大小/u })).toBeVisible();
   await expect(menu.getByRole('button', { name: '陆路接力' })).toBeVisible();
@@ -92,6 +95,36 @@ test('offers the other observations behind a keyboard-friendly More menu', async
   await expect(more).toBeFocused();
   // Opening the menu never changes the shareable state.
   await expect(page).toHaveURL(/point=30.25%2C120.75/);
+});
+
+test('scrolls to the crime atlas from the More menu on short screens', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(
+    isMobile ? { width: 320, height: 568 } : { width: 844, height: 390 },
+  );
+  await page.goto('./?mode=antipodes&v=2');
+  const nav = page.getByRole('navigation', { name: '观察模式' });
+  await nav.getByRole('button', { name: '更多观察' }).click();
+  const menu = nav.getByRole('list', { name: '更多观察' });
+  const crime = menu.locator('button[data-mode-tab="crime"]');
+  await menu.getByRole('button').first().hover();
+  await page.mouse.wheel(0, 700);
+  await expect
+    .poll(() =>
+      crime.evaluate((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return button.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        );
+      }),
+    )
+    .toBe(true);
+  await crime.click();
+  await expect(
+    page.getByRole('heading', { name: '暴力犯罪地图', level: 1 }),
+  ).toBeVisible();
 });
 
 test('switches observations from the header without moving the selected place', async ({
@@ -526,7 +559,7 @@ test('presents the primary observations and keeps the others one step away', asy
   await expect(list.getByRole('button', { name: /城市邻近性/ })).toBeVisible();
   await expect(list.getByRole('button', { name: /变形地球/ })).toBeVisible();
   const more = page.getByRole('list', { name: '更多观察' });
-  await expect(more.getByRole('listitem')).toHaveCount(6);
+  await expect(more.getByRole('listitem')).toHaveCount(7);
   await expect(more.getByRole('button', { name: '日照线' })).toBeVisible();
   await expect(more.getByRole('button', { name: /^真实大小/u })).toBeVisible();
   await expect(more.getByRole('button', { name: '陆路接力' })).toBeVisible();
