@@ -12,7 +12,6 @@ export interface GeoNamesCity {
   population: number;
   featureCode: string;
   aliases: readonly string[];
-  search: GeoNamesCitySearchFields;
 }
 
 export interface GeoNamesCitySearchFields {
@@ -54,14 +53,6 @@ export function decodeGeoNamesCityIndex(
     throw new Error('Invalid GeoNames string table');
   }
   const seen = new Set<number>();
-  const normalized = new Map<string, string>();
-  const normalize = (text: string) => {
-    const cached = normalized.get(text);
-    if (cached !== undefined) return cached;
-    const result = normalizeCityQuery(text);
-    normalized.set(text, result);
-    return result;
-  };
   return value.rows.map((raw) => {
     if (!Array.isArray(raw) || raw.length !== 14)
       throw new Error('Invalid GeoNames city row');
@@ -144,23 +135,45 @@ export function decodeGeoNamesCityIndex(
       country,
       admin1,
       aliases: aliasValues,
-      search: {
-        nameEn: normalize(name.en),
-        nameZh: normalize(name.zh),
-        countryEn: normalize(country.en),
-        countryZh: normalize(country.zh),
-        adminEn: admin1 ? normalize(admin1.en) : '',
-        adminZh: admin1 ? normalize(admin1.zh) : '',
-        aliases: aliasValues.map(normalize),
-      },
     };
   });
+}
+
+// Search is optional even for Other Side. Climate Twins only needs display
+// records. Keep the derived fields tied to the lifetime of the immutable index.
+const searchIndexes = new WeakMap<
+  readonly GeoNamesCity[],
+  readonly GeoNamesCitySearchFields[]
+>();
+
+export function geoNamesSearchIndex(cities: readonly GeoNamesCity[]) {
+  const cached = searchIndexes.get(cities);
+  if (cached) return cached;
+  const normalized = new Map<string, string>();
+  const normalize = (text: string) => {
+    const cached = normalized.get(text);
+    if (cached !== undefined) return cached;
+    const result = normalizeCityQuery(text);
+    normalized.set(text, result);
+    return result;
+  };
+  const fields = cities.map(({ name, country, admin1, aliases }) => ({
+    nameEn: normalize(name.en),
+    nameZh: normalize(name.zh),
+    countryEn: normalize(country.en),
+    countryZh: normalize(country.zh),
+    adminEn: admin1 ? normalize(admin1.en) : '',
+    adminZh: admin1 ? normalize(admin1.zh) : '',
+    aliases: aliases.map(normalize),
+  }));
+  searchIndexes.set(cities, fields);
+  return fields;
 }
 
 export function normalizeCityQuery(value: string): string {
   return value
     .trim()
-    .toLocaleLowerCase('und')
+    .toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
@@ -180,8 +193,10 @@ export function searchGeoNamesCities(
   )
     return [];
   const best: { city: GeoNamesCity; score: number }[] = [];
-  for (const city of cities) {
-    const fields = city.search;
+  const index = geoNamesSearchIndex(cities);
+  for (let i = 0; i < cities.length; i += 1) {
+    const city = cities[i]!;
+    const fields = index[i]!;
     const display = locale === 'en' ? fields.nameEn : fields.nameZh;
     const other = locale === 'en' ? fields.nameZh : fields.nameEn;
     const country = locale === 'en' ? fields.countryEn : fields.countryZh;
@@ -230,8 +245,7 @@ export function estimateGeoNamesDecodedBytes(
 ): number {
   const normalized = new Set<string>();
   let aliasReferences = 0;
-  for (const city of cities) {
-    const fields = city.search;
+  for (const fields of geoNamesSearchIndex(cities)) {
     normalized.add(fields.nameEn);
     normalized.add(fields.nameZh);
     normalized.add(fields.countryEn);
@@ -253,29 +267,69 @@ export function estimateGeoNamesDecodedBytes(
   );
 }
 
+const unitVectors = new WeakMap<readonly GeoNamesCity[], Float64Array>();
+
+function cityUnitVectors(cities: readonly GeoNamesCity[]) {
+  const cached = unitVectors.get(cities);
+  if (cached) return cached;
+  const vectors = new Float64Array(cities.length * 3);
+  for (let index = 0; index < cities.length; index++) {
+    const point = cities[index]!.point;
+    const latitude = (point.latitude * Math.PI) / 180;
+    const longitude = (point.longitude * Math.PI) / 180;
+    const horizontal = Math.cos(latitude);
+    vectors[index * 3] = horizontal * Math.cos(longitude);
+    vectors[index * 3 + 1] = horizontal * Math.sin(longitude);
+    vectors[index * 3 + 2] = Math.sin(latitude);
+  }
+  unitVectors.set(cities, vectors);
+  return vectors;
+}
+
 export function findNearestMajorCity(
   point: GeoPoint,
   cities: readonly GeoNamesCity[],
 ): NearestMajorCity {
   if (cities.length === 0)
     throw new Error('Cannot find a nearest city in an empty index');
-  let nearestCity = cities[0]!;
-  let nearestDistanceKm = greatCircleDistanceKm(point, nearestCity.point);
-  for (let index = 1; index < cities.length; index += 1) {
-    const city = cities[index]!;
-    const distanceKm = greatCircleDistanceKm(point, city.point);
-    if (
-      distanceKm < nearestDistanceKm ||
-      (distanceKm === nearestDistanceKm &&
-        (city.population > nearestCity.population ||
-          (city.population === nearestCity.population &&
-            city.id < nearestCity.id)))
-    ) {
-      nearestCity = city;
-      nearestDistanceKm = distanceKm;
+  const vectors = cityUnitVectors(cities);
+  const latitude = (point.latitude * Math.PI) / 180;
+  const longitude = (point.longitude * Math.PI) / 180;
+  const x = Math.cos(latitude) * Math.cos(longitude);
+  const y = Math.cos(latitude) * Math.sin(longitude);
+  const z = Math.sin(latitude);
+  let nearest = 0;
+  let bestDot = -Infinity;
+  // A larger unit-vector dot product means a shorter spherical distance.
+  // Resolve near ties with the original haversine, including sub-metre
+  // differences that round to the same cosine.
+  const tolerance = 16 * Number.EPSILON;
+  for (let index = 0; index < cities.length; index++) {
+    const offset = index * 3;
+    const dot =
+      x * vectors[offset]! +
+      y * vectors[offset + 1]! +
+      z * vectors[offset + 2]!;
+    if (dot < bestDot - tolerance) continue;
+    if (dot <= bestDot + tolerance) {
+      const a = cities[index]!;
+      const b = cities[nearest]!;
+      const difference =
+        greatCircleDistanceKm(point, a.point) -
+        greatCircleDistanceKm(point, b.point);
+      if (
+        difference > 0 ||
+        (difference === 0 &&
+          (a.population < b.population ||
+            (a.population === b.population && a.id >= b.id)))
+      )
+        continue;
     }
+    bestDot = dot;
+    nearest = index;
   }
-  return { city: nearestCity, distanceKm: nearestDistanceKm };
+  const city = cities[nearest]!;
+  return { city, distanceKm: greatCircleDistanceKm(point, city.point) };
 }
 
 export function configureGeoNamesCityImporter(value: DataImporter) {
@@ -390,7 +444,11 @@ function greatCircleDistanceKm(a: GeoPoint, b: GeoPoint) {
     Math.cos(a.latitude * radians) *
       Math.cos(b.latitude * radians) *
       Math.sin(longitudeDelta / 2) ** 2;
-  return 6371.0088 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+  return (
+    6371.0088 *
+    2 *
+    Math.atan2(Math.sqrt(value), Math.sqrt(Math.max(0, 1 - value)))
+  );
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

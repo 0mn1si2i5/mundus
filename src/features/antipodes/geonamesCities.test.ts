@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { surfaceDistanceKm } from './distance';
 import { performance } from 'node:perf_hooks';
 import generatedIndex from '../../data/generated/geonames-major-cities.json';
 import {
   decodeGeoNamesCityIndex,
   estimateGeoNamesDecodedBytes,
   findNearestMajorCity,
+  geoNamesSearchIndex,
   loadGeoNamesCityIndex,
   normalizeCityQuery,
   resetGeoNamesCityIndex,
@@ -200,7 +202,7 @@ describe('GeoNames city index', () => {
       featureCode: 'PPLC',
       nameZhFallback: false,
     });
-    expect(cities[0]?.search).toEqual({
+    expect(geoNamesSearchIndex(cities)[0]).toEqual({
       nameEn: 'beijing',
       nameZh: '北京',
       countryEn: 'china',
@@ -241,11 +243,6 @@ describe('GeoNames city index', () => {
       ...cities[0]!,
       id: 9000 + index,
       name: { en: `Bei city ${index}`, zh: `北城${index}` },
-      search: {
-        ...cities[0]!.search,
-        nameEn: `bei city ${index}`,
-        nameZh: `北城${index}`,
-      },
     }));
     expect(searchGeoNamesCities(expanded, 'bei', 'en')).toHaveLength(6);
     expect(searchGeoNamesCities(cities, 'Sao Paulo', 'en')[0]?.name.en).toBe(
@@ -254,6 +251,56 @@ describe('GeoNames city index', () => {
     expect(
       searchGeoNamesCities(cities, 'China', 'en').map((city) => city.id),
     ).toEqual([1816670, 1796236]);
+  });
+
+  it('defers search normalization and reuses one index for both languages', () => {
+    const normalize = vi.spyOn(String.prototype, 'normalize');
+    try {
+      const cities = decodeGeoNamesCityIndex(compact);
+      findNearestMajorCity({ latitude: 0, longitude: 0 }, cities);
+      expect(normalize).not.toHaveBeenCalled();
+      searchGeoNamesCities(cities, '北', 'zh');
+      const count = normalize.mock.calls.length;
+      expect(count).toBeGreaterThan(cities.length);
+      searchGeoNamesCities(cities, 'Tokyo', 'en');
+      expect(normalize).toHaveBeenCalledTimes(count + 1);
+    } finally {
+      normalize.mockRestore();
+    }
+  });
+
+  it('matches an exhaustive great-circle search across both poles and the date line', () => {
+    const cities = decodeGeoNamesCityIndex(generatedIndex);
+    for (const latitude of [-90, -89.9999, -32, 0, 31.2304, 77, 90]) {
+      for (const longitude of [
+        -180, -179.9999, -46, 0, 121.4737, 179.9999, 180,
+      ]) {
+        const point = { latitude, longitude };
+        let distance = Infinity;
+        let expected = cities[0]!;
+        for (const city of cities) {
+          const candidate = surfaceDistanceKm(point, city.point);
+          if (candidate < distance) {
+            distance = candidate;
+            expected = city;
+          }
+        }
+        const result = findNearestMajorCity(point, cities);
+        expect(result.city.id).toBe(expected.id);
+        expect(result.distanceKm).toBeCloseTo(distance, 8);
+      }
+    }
+  });
+
+  it('resolves cosine rounding and exact population ties by distance then id', () => {
+    const city = decodeGeoNamesCityIndex(compact)[0]!;
+    const point = { latitude: 0, longitude: 0 };
+    const near = { ...city, point, id: 2 };
+    const away = { ...city, point: { ...point, longitude: 1e-9 }, id: 1 };
+    expect(findNearestMajorCity(point, [away, near]).city).toBe(near);
+    expect(
+      findNearestMajorCity(point, [near, { ...near, id: 1 }]).city.id,
+    ).toBe(1);
   });
 
   it('finds nearest with distance, then population and ID tie breaks', () => {
@@ -367,6 +414,10 @@ describe('GeoNames city index', () => {
       JSON.stringify(generatedIndex).length + 1,
     );
     expect(estimate).toBeLessThanOrEqual(8 * 1024 * 1024);
+    // Three doubles for nearest lookup and one reference for the search array.
+    expect(
+      estimate + cities.length * (3 * Float64Array.BYTES_PER_ELEMENT + 8),
+    ).toBeLessThan(8 * 1024 * 1024);
     expect(estimate).toBeGreaterThan(3_116_420);
   });
 

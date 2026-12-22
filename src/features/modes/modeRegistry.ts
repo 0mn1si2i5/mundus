@@ -1,13 +1,4 @@
 import type { Locale } from '../../i18n/messages';
-import { z } from 'zod';
-import { SUNLINE_MAX_TIME_MS, SUNLINE_MIN_TIME_MS } from '../sunline/solar';
-import { ALPHA_MAX, ALPHA_MIN } from '../isolation/isolationMetric';
-import {
-  CITY_REACH_DEFAULT,
-  isCityReachLevel,
-} from '../isolation/cityReachLevel';
-import { isTrueSizeCountry } from '../truesize/trueSize';
-import { isCircleRadius } from '../circle/circleRadius';
 
 export const MODE_ORDER = [
   'antipodes',
@@ -46,7 +37,6 @@ export interface ModeDefinition {
   summary: LocalizedText;
   cameraPolicy: 'preserve';
   resources: readonly string[];
-  stateSchema: z.ZodType;
 }
 
 export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
@@ -67,12 +57,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-    }),
   },
   surnames: {
     id: 'surnames',
@@ -91,12 +75,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'surnames-by-country'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-    }),
   },
   isolation: {
     id: 'isolation',
@@ -115,15 +93,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'urban-isolation', 'city-reach'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      alpha: z.number().min(ALPHA_MIN).max(ALPHA_MAX),
-      view: z.enum(['city', 'field']),
-      reach: z.number().refine(isCityReachLevel).default(CITY_REACH_DEFAULT),
-    }),
   },
   reshaped: {
     id: 'reshaped',
@@ -142,13 +111,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'reshaped-earth'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      metric: z.enum(['population', 'gdp', 'co2', 'lights']),
-    }),
   },
   sunline: {
     id: 'sunline',
@@ -166,14 +128,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: [],
-    stateSchema: z.object({
-      timeMs: z
-        .number()
-        .int()
-        .min(SUNLINE_MIN_TIME_MS)
-        .max(SUNLINE_MAX_TIME_MS),
-      clockMode: z.enum(['live', 'fixed']),
-    }),
   },
   truesize: {
     id: 'truesize',
@@ -191,13 +145,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      country: z.string().refine(isTrueSizeCountry),
-    }),
   },
   borders: {
     id: 'borders',
@@ -215,13 +162,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'land-borders'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      to: z.string().nullable(),
-    }),
   },
   circle: {
     id: 'circle',
@@ -240,13 +180,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['population-circle'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      radiusKm: z.number().refine(isCircleRadius).nullable(),
-    }),
   },
   names: {
     id: 'names',
@@ -265,13 +198,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'surname-label-slots'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      label: z.enum(['literal', 'local']),
-    }),
   },
   climate: {
     id: 'climate',
@@ -289,12 +215,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'koppen-geiger', 'geonames-major-cities'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-    }),
   },
   crime: {
     id: 'crime',
@@ -312,14 +232,6 @@ export const MODE_DEFINITIONS: Record<ModeId, ModeDefinition> = {
     },
     cameraPolicy: 'preserve',
     resources: ['mundus-countries', 'crime-atlas'],
-    stateSchema: z.object({
-      point: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
-      }),
-      period: z.enum(['latest', '2022']).default('latest'),
-      metric: z.enum(['homicide', 'us-violent']).default('homicide'),
-    }),
   },
 };
 

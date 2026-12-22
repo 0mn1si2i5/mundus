@@ -7,11 +7,13 @@ import {
   loadSurnameDataset,
 } from '../surnames/surnameData';
 import { resolveSurnameWordmark } from '../surnames/surnameWordmark';
-import {
-  useModePresentation,
-  useGlobePresentation,
-  useSharedReshapedData,
-} from './useModePresentation';
+import { useModePresentation } from './useModePresentation';
+import { useGlobePresentation } from './useGlobePresentation';
+import { useSharedReshapedData } from '../reshaped/useReshapedDataset';
+
+function useCurrentGlobe() {
+  return useGlobePresentation(useModePresentation());
+}
 
 const { loadReshapedData } = vi.hoisted(() => ({ loadReshapedData: vi.fn() }));
 vi.mock('../reshaped/reshapedData', () => ({ loadReshapedData }));
@@ -34,9 +36,10 @@ describe('useGlobePresentation', () => {
   });
 
   it('returns a neutral globe in the lobby without loading mode resources', () => {
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current).toEqual({
       showAntipodes: false,
+      trueSize: null,
       sunline: null,
       antipodeRelation: null,
       mapWordmarks: [],
@@ -54,7 +57,7 @@ describe('useGlobePresentation', () => {
     'preserves %s wordmarks across unrelated renders and selection changes',
     async (activeMode) => {
       useAppStore.setState({ activeMode, locale: 'en' });
-      const { result, rerender } = renderHook(() => useGlobePresentation());
+      const { result, rerender } = renderHook(useCurrentGlobe);
       await waitFor(() =>
         expect(result.current.mapWordmarks.length).toBeGreaterThan(190),
       );
@@ -72,16 +75,38 @@ describe('useGlobePresentation', () => {
     },
   );
 
+  it('shares computed geometries and solar results between the card and the globe', () => {
+    useAppStore.setState({ activeMode: 'truesize', trueSizeCountry: 'ne-304' });
+    const { result } = renderHook(() => {
+      const card = useModePresentation();
+      const globe = useGlobePresentation(card);
+      return { card, globe };
+    });
+    expect(result.current.globe.trueSize?.countryId).toBe('ne-304');
+    expect(result.current.globe.trueSize).toBe(
+      result.current.card?.id === 'truesize' && result.current.card.placement,
+    );
+    act(() => useAppStore.getState().selectMode('antipodes'));
+    expect(result.current.globe.antipodeRelation).toBe(
+      result.current.card?.id === 'antipodes' && result.current.card.relation,
+    );
+    act(() => useAppStore.getState().selectMode('sunline'));
+    expect(result.current.globe.sunline?.subsolarPoint).toBe(
+      result.current.card?.id === 'sunline' &&
+        result.current.card.sun.position.subsolarPoint,
+    );
+  });
+
   it('turns on the antipode presentation only in Other Side', () => {
     useAppStore.setState({ activeMode: 'antipodes' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current.showAntipodes).toBe(true);
     expect(result.current.sunline).toBeNull();
   });
 
   it('produces a solar presentation for Sunline without throwing', () => {
     useAppStore.setState({ activeMode: 'sunline' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current.showAntipodes).toBe(false);
     expect(result.current.sunline).not.toBeNull();
     expect(result.current.sunline?.subsolarPoint).toBeDefined();
@@ -92,7 +117,7 @@ describe('useGlobePresentation', () => {
       activeMode: 'surnames',
       selectedCountry: { countryId: 'ne-300', name: 'Greece' },
     });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
 
     await waitFor(() => expect(result.current.mapWordmarks).toHaveLength(197));
     expect(
@@ -114,7 +139,7 @@ describe('useGlobePresentation', () => {
 describe('Literal Names globe presentation', () => {
   it('writes a literal wordmark for every country and follows the label', async () => {
     useAppStore.setState({ activeMode: 'names', locale: 'en' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
 
     await waitFor(() => expect(result.current.mapWordmarks).toHaveLength(239));
     expect(result.current.wordmarkKey).toBe('names:literal:en');

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
@@ -53,10 +54,11 @@ export function CityAutocomplete({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const copy = COPY[locale];
-  const results =
-    loadState.status === 'ready'
-      ? searchGeoNamesCities(loadState.data, query, locale)
-      : [];
+  const cities = loadState.data;
+  const results = useMemo(
+    () => (open && cities ? searchGeoNamesCities(cities, query, locale) : []),
+    [open, cities, query, locale],
+  );
   const visible = open && results.length > 0;
   const ambiguous = new Set<string>();
   if (visible) {

@@ -7,3 +7,4 @@ export {
   chooseSurnameLabelSlot,
   isSurnameLabelSlotOnRenderedLand,
 } from './surnameLabelSlots';
+export { getCountryLabelAnchorForId } from './countryLabel';

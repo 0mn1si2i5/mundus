@@ -1,3 +1,4 @@
+import { useStore, type StoreApi } from 'zustand';
 import type { CityReachFrame } from '../isolation/cityReachTypes';
 import { Canvas } from '@react-three/fiber';
 import {
@@ -21,12 +22,9 @@ import { getRuntimeQualityProfile } from './quality';
 import { SUNLINE_RENDERING } from './rendering';
 import { supportsWebGL2 } from './webgl';
 import styles from './GlobeViewport.module.css';
-import type { AntipodeRelation } from '../antipodes/relation';
 import { type VectorGlobeState } from './VectorGlobeLayer';
 import type { VectorGlobeResources } from './vectorGlobe';
 import { type SurnameLabelHiddenReason } from './surnameLabelLayout';
-import type { MapWordmarkLabel } from './mapWordmark';
-import type { IsolationGlobePresentation } from '../modes/useModePresentation';
 import type { GlobePresentation } from '../modes/useModePresentation';
 import { messages } from '../../i18n/messages';
 import {
@@ -40,7 +38,6 @@ import {
   GlobeScene,
   type GlobeKeyboardController,
   type RasterLayerVisibility,
-  type SunlineRenderState,
 } from './GlobeScene';
 
 export type { SunlineRenderState } from './GlobeScene';
@@ -60,16 +57,7 @@ interface GlobeViewportProps {
   keyboardMovedLabel: string;
   keyboardZoomedLabel: string;
   keyboardSelectedLabel: string;
-  showAntipodes: boolean;
-  sunline: SunlineRenderState | null;
-  antipodeRelation: AntipodeRelation | null;
-  mapWordmarks: readonly MapWordmarkLabel[];
-  wordmarkKey: string;
-  isolation: IsolationGlobePresentation | null;
-  reshaped: GlobePresentation['reshaped'];
-  countryColors: GlobePresentation['countryColors'];
-  circle: GlobePresentation['circle'];
-  climate: GlobePresentation['climate'];
+  globe: StoreApi<GlobePresentation>;
 }
 
 interface PointerStart {
@@ -88,17 +76,21 @@ export function GlobeViewport({
   keyboardMovedLabel,
   keyboardZoomedLabel,
   keyboardSelectedLabel,
-  showAntipodes,
-  sunline,
-  antipodeRelation,
-  mapWordmarks,
-  wordmarkKey,
-  isolation,
-  reshaped,
-  countryColors,
-  circle,
-  climate,
+  globe,
 }: GlobeViewportProps) {
+  const {
+    trueSize,
+    showAntipodes,
+    sunline,
+    antipodeRelation,
+    mapWordmarks,
+    wordmarkKey,
+    isolation,
+    reshaped,
+    countryColors,
+    circle,
+    climate,
+  } = useStore(globe);
   const reshapedMorphState = useAppStore((state) => state.reshapedMorphState);
   const [supported] = useState(supportsWebGL2);
   const [profile] = useState(getRuntimeQualityProfile);
@@ -605,6 +597,7 @@ export function GlobeViewport({
           benchmarkActive={benchmark.active}
           recordBenchmarkFrame={benchmark.recordFrame}
           keyboardController={keyboardController}
+          trueSize={trueSize}
           showAntipodes={showAntipodes}
           antipodeDragActive={antipodeDragVisible}
           dragDiagnosticsEnabled={dragDiagnosticsEnabled}

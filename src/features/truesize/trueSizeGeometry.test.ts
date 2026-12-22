@@ -10,12 +10,12 @@ import {
 } from './trueSizeGeometry';
 import {
   TRUE_SIZE_DEFAULT_COUNTRY,
-  countryAreaKm2,
   isTrueSizeCountry,
   parseTrueSizeCountryParam,
-  placeTrueSizeCountry,
-  trueSizeCountryIds,
-} from './trueSize';
+  TRUE_SIZE_COUNTRY_IDS,
+} from './trueSizeCountry';
+import { countryAreaKm2, placeTrueSizeCountry } from './trueSize';
+import { getCountryDataset } from '../globe/countryData';
 
 const square: Polygon = {
   type: 'Polygon',
@@ -141,10 +141,18 @@ describe('True Size country placement', () => {
     expect(TRUE_SIZE_DEFAULT_COUNTRY).toBe('ne-304');
     expect(isTrueSizeCountry('ne-304')).toBe(true);
     expect(isTrueSizeCountry('ne-999')).toBe(false);
+    expect(isTrueSizeCountry('ne-798')).toBe(false);
+    expect(TRUE_SIZE_COUNTRY_IDS).toEqual(
+      new Set(
+        getCountryDataset().countries.features.map(
+          (f) => f.properties.countryId,
+        ),
+      ),
+    );
     expect(isTrueSizeCountry(null)).toBe(false);
     expect(parseTrueSizeCountryParam('nope')).toBe('ne-304');
     expect(parseTrueSizeCountryParam('ne-156')).toBe('ne-156');
-    expect(trueSizeCountryIds().size).toBeGreaterThan(150);
+    expect(TRUE_SIZE_COUNTRY_IDS.size).toBeGreaterThan(150);
   });
 
   it('gives Greenland its well-known size and Mercator exaggeration', () => {

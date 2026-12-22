@@ -20,7 +20,7 @@ import { RESHAPED_DEFAULT_METRIC } from '../features/reshaped/metrics';
 import {
   TRUE_SIZE_DEFAULT_COUNTRY,
   isTrueSizeCountry,
-} from '../features/truesize/trueSize';
+} from '../features/truesize/trueSizeCountry';
 import {
   CITY_REACH_DEFAULT,
   isCityReachLevel,

@@ -4,7 +4,7 @@ import { useAppStore } from '../../state/appStore';
 import { ModePanel } from '../controls/ModePanel';
 import { COUNTRY_NAMES } from '../globe/countryNames';
 import type { ModePresentation } from '../modes/useModePresentation';
-import { trueSizeCountryIds } from './trueSize';
+import { TRUE_SIZE_COUNTRY_IDS } from './trueSizeCountry';
 import styles from './TrueSizeControls.module.css';
 
 const COPY = {
@@ -43,13 +43,15 @@ export function TrueSizeControls({
   const selectPoint = useAppStore((state) => state.selectPoint);
   const options = useMemo(() => {
     const collator = new Intl.Collator(locale === 'zh' ? 'zh-CN' : 'en');
-    return [...trueSizeCountryIds()]
+    return [...TRUE_SIZE_COUNTRY_IDS]
       .map((id) => ({ id, label: COUNTRY_NAMES[id]![locale] }))
       .sort((a, b) => collator.compare(a.label, b.label));
   }, [locale]);
   const hostId = presentation.selectedCountry?.countryId ?? null;
   const canPickUp =
-    hostId !== null && hostId !== countryId && trueSizeCountryIds().has(hostId);
+    hostId !== null &&
+    hostId !== countryId &&
+    TRUE_SIZE_COUNTRY_IDS.has(hostId);
   const anchor = presentation.placement?.anchor ?? null;
 
   return (

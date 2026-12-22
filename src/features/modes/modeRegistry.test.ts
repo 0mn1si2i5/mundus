@@ -1,3 +1,4 @@
+import { MODE_STATE_SCHEMAS } from './modeStateSchemas';
 import { describe, expect, it } from 'vitest';
 import {
   MODE_DEFINITIONS,
@@ -59,7 +60,7 @@ describe('mode registry', () => {
 
   it('accepts only known country units as the carried True Size country', () => {
     const point = { latitude: 30, longitude: 120 };
-    const schema = MODE_DEFINITIONS.truesize.stateSchema;
+    const schema = MODE_STATE_SCHEMAS.truesize;
     expect(schema.parse({ point, country: 'ne-304' })).toEqual({
       point,
       country: 'ne-304',
@@ -70,7 +71,7 @@ describe('mode registry', () => {
   it('keeps Reshaped Earth state country-only while ignoring a legacy level', () => {
     const point = { latitude: 30, longitude: 120 };
     expect(
-      MODE_DEFINITIONS.reshaped.stateSchema.parse({
+      MODE_STATE_SCHEMAS.reshaped.parse({
         point,
         metric: 'gdp',
         level: 'admin1',

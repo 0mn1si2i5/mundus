@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Dialog } from '../controls/Dialog';
 import type { Locale } from '../../i18n/messages';
 import { useAppStore } from '../../state/appStore';
-import { createShareUrl } from './shareUrl';
+import { shareSnapshot } from './shareUrl';
 import styles from './ShareDialog.module.css';
 
 const COPY = {
@@ -39,34 +39,15 @@ const COPY = {
 export function ShareDialog({
   locale,
   onClose,
+  initialSnapshot,
 }: {
+  initialSnapshot?: ReturnType<typeof shareSnapshot>;
   locale: Locale;
   onClose: () => void;
 }) {
-  const [snapshot] = useState(() => {
-    const state = useAppStore.getState();
-    const shareableState = {
-      activeMode: state.activeMode,
-      point: state.point,
-      sunlineTimeMs: state.sunlineTimeMs,
-      sunlineClockMode: state.sunlineClockMode,
-      surnameDisplayMode: state.surnameDisplayMode,
-      isolationAlpha: state.isolationAlpha,
-      isolationView: state.isolationView,
-      reshapedMetric: state.reshapedMetric,
-      isolationReach: state.isolationReach,
-      trueSizeCountry: state.trueSizeCountry,
-      bordersDestination: state.bordersDestination,
-      circleRadiusKm: state.circleRadiusKm,
-      namesLabel: state.namesLabel,
-      crimeMetric: state.crimeMetric,
-      crimePeriod: state.crimePeriod,
-    };
-    return {
-      activeMode: state.activeMode,
-      url: createShareUrl(window.location.href, shareableState),
-    };
-  });
+  const [snapshot] = useState(
+    () => initialSnapshot ?? shareSnapshot(useAppStore.getState()),
+  );
   const [status, setStatus] = useState('');
   const linkField = useRef<HTMLInputElement>(null);
   const copy = COPY[locale];

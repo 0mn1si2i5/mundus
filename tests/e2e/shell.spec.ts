@@ -776,3 +776,46 @@ test('keeps the same canvas across lobby, enter, and exit', async ({
   );
   expect(same).toBe(true);
 });
+
+test('@smoke keeps the lobby and sharing usable while globe modules are pending', async ({
+  page,
+}) => {
+  const pending: string[] = [];
+  const requests: string[] = [];
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  page.on('request', (request) => requests.push(request.url()));
+  await page.route(
+    /\/assets\/(?:three|react-three|geo)-[^/]+\.js$/,
+    async (route) => {
+      pending.push(route.request().url());
+      await gate;
+      await route.continue();
+    },
+  );
+  try {
+    await page.goto('./', { waitUntil: 'commit' });
+    await expect(page.locator('#lobby-heading')).toBeVisible();
+    await expect.poll(() => pending.length).toBe(3);
+    expect(
+      requests.filter((url) =>
+        /\/(?:ModeExperience|AboutDialog|ShareDialog|surnameAtlasRuntime|koppenClasses|isolationGeometry)-/.test(
+          url,
+        ),
+      ),
+    ).toEqual([]);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    const share = page.getByRole('button', { name: '分享', exact: true });
+    await share.click();
+    await expect(
+      page.getByRole('dialog', { name: '分享这一视角' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(share).toBeFocused();
+  } finally {
+    release();
+  }
+  await expectSizedGlobeCanvas(page);
+});
