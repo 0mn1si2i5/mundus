@@ -171,10 +171,10 @@ export function geoNamesSearchIndex(cities: readonly GeoNamesCity[]) {
 }
 
 export function normalizeCityQuery(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize('NFKD')
+  const normalized = value.trim().toLowerCase().normalize('NFKD');
+  if (/^[a-z0-9\u4e00-\u9fff]+(?: [a-z0-9\u4e00-\u9fff]+)*$/u.test(normalized))
+    return normalized;
+  return normalized
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
     .replace(/\s+/g, ' ')

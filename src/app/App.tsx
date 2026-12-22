@@ -256,6 +256,21 @@ export function App() {
 
         <ErrorBoundary
           resetKey={activeMode ?? 'lobby'}
+          scope="Country selection"
+          fallback={
+            <RecoverableFallback
+              label={t.componentFailed}
+              retryLabel={t.retry}
+            />
+          }
+        >
+          <Suspense fallback={null}>
+            <CountrySelection />
+          </Suspense>
+        </ErrorBoundary>
+
+        <ErrorBoundary
+          resetKey={activeMode ?? 'lobby'}
           scope="Globe viewport"
           fallback={
             <RecoverableFallback
@@ -265,9 +280,6 @@ export function App() {
             />
           }
         >
-          <Suspense fallback={null}>
-            <CountrySelection />
-          </Suspense>
           <Suspense fallback={<GlobeFallback label={t.loadingGlobe} />}>
             <GlobeViewport
               diagnosticResetKey={`${activeMode ?? 'lobby'}:${point.latitude},${point.longitude}`}
@@ -293,7 +305,7 @@ export function App() {
           returnLabel={t.returnToLobby}
           onReturnToLobby={returnToLobby}
         >
-          <Suspense fallback={null}>
+          <Suspense fallback={<div hidden data-mode-pending />}>
             <ModeExperience
               locale={locale}
               globe={globe}
