@@ -819,3 +819,36 @@ test('@smoke keeps the lobby and sharing usable while globe modules are pending'
   }
   await expectSizedGlobeCanvas(page);
 });
+
+test('keeps Escape and focus working while About loads and when it opens', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/AboutDialog-[^/]+\.js$/, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const trigger = page.getByRole('button', { name: '关于', exact: true });
+  const close = page.getByRole('dialog').getByRole('button', { name: '关闭' });
+  try {
+    await page.goto('./');
+    await trigger.click();
+    await expect(close).toBeFocused();
+    await expect(page.locator('#root')).toHaveAttribute('inert', '');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(close).toBeFocused();
+  } finally {
+    release();
+  }
+  const about = page.getByRole('dialog', { name: '关于 Mundus' });
+  await expect(about).toBeVisible();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(about).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
