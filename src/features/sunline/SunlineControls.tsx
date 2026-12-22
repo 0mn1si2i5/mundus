@@ -63,15 +63,11 @@ export function SunlineControls({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
-    let previous = performance.now();
-    let accumulated = 0;
-    let lastCommit = previous;
+    let lastCommit = performance.now();
     const tick = (now: number) => {
-      accumulated += Math.min(now - previous, 500);
-      previous = now;
+      // The card and accessible controls need far fewer updates than WebGL.
       if (now - lastCommit >= 100) {
-        advanceTime(accumulated);
-        accumulated = 0;
+        advanceTime(now);
         lastCommit = now;
       }
       frame = window.requestAnimationFrame(tick);

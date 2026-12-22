@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeVectorGlobe,
   loadVectorGlobe,
+  preloadVectorGlobe,
   MAX_VECTOR_DECODE_BYTES,
 } from './vectorGlobeLoader';
 
@@ -39,6 +40,17 @@ function asset(metadata: unknown, payload = new Uint8Array()) {
 
 describe('vector globe loader', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it('shares even a failed preload until the surface consumes it, then allows retry', async () => {
+    const fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    preloadVectorGlobe('110m');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(loadVectorGlobe('110m')).rejects.toThrow('offline');
+    expect(fetch).toHaveBeenCalledOnce();
+    await expect(loadVectorGlobe('110m')).rejects.toThrow('offline');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 
   it('rejects a valid vector asset swapped into the requested resolution', async () => {
     respondWith(await generatedAsset('50m'));

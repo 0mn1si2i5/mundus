@@ -30,7 +30,7 @@ const EXPECTED_STREAMS = new Map<
   ['borderIndex', { mode: 'INDICES', strides: [2, 4] }],
 ]);
 
-export function loadVectorGlobe(detail: '110m' | '50m') {
+function requestVectorGlobe(detail: '110m' | '50m') {
   let promise = cache.get(detail);
   if (!promise) {
     promise = fetch(assetUrls[detail])
@@ -41,14 +41,24 @@ export function loadVectorGlobe(detail: '110m' | '50m') {
         return response.arrayBuffer();
       })
       .then((buffer) => verifyAssetIdentity(buffer, detail))
-      .then(decodeVectorGlobe)
-      .catch((error: unknown) => {
-        cache.delete(detail);
-        throw error;
-      });
+      .then(decodeVectorGlobe);
     cache.set(detail, promise);
   }
   return promise;
+}
+
+// Keep a failed preload until the surface consumes it. Only a later explicit
+// retry may start another request, even when WebGL takes longer to load.
+export function preloadVectorGlobe(detail: '110m' | '50m') {
+  void requestVectorGlobe(detail).catch(() => undefined);
+}
+
+export function loadVectorGlobe(detail: '110m' | '50m') {
+  const request = requestVectorGlobe(detail);
+  return request.catch((error: unknown) => {
+    if (cache.get(detail) === request) cache.delete(detail);
+    throw error;
+  });
 }
 
 async function verifyAssetIdentity(

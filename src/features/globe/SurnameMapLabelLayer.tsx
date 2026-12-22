@@ -1,21 +1,13 @@
+import { observeWordmarkObstacles } from './wordmarkObstacles';
+import type { ViewportDiagnostics } from './viewportDiagnostics';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   useEffect,
-  useMemo,
+  useLayoutEffect,
   useRef,
-  useState,
   type MutableRefObject,
 } from 'react';
-import type { Group, Texture } from 'three';
-import {
-  DataTexture,
-  DoubleSide,
-  LinearFilter,
-  RGBAFormat,
-  SRGBColorSpace,
-  TextureLoader,
-  Vector3,
-} from 'three';
+import { type Group, Vector3 } from 'three';
 import { geoToVector3 } from './geo';
 import type { GeoPoint } from './geo';
 import {
@@ -28,18 +20,15 @@ import {
   type SurnameSurfaceTriangle,
 } from './surnameLabelLayout';
 import {
-  createSphericalSurnameLabelGeometry,
   createSphericalSurnameLabelPoints,
   SURNAME_LABEL_SURFACE_LIFT,
 } from './sphericalSurnameLabel';
 import {
-  createSurnameWordmarkSvg,
   getSurnameWordmarkHeightRatio,
   getSurnameWordmarkAngularFootprintDegrees,
-  getSurnameWordmarkTexturePixelWidth,
   getSurnameWordmarkWorldWidth,
 } from '../surnames/surnameWordmark';
-import { ignoreRaycast } from './sceneUtils';
+import { WordmarkSurface } from './WordmarkSurface';
 import { type SurnameLabelEntry } from './surnameLabelLayout';
 
 interface SurnameLayoutSample {
@@ -49,27 +38,11 @@ interface SurnameLayoutSample {
   triangles: SurnameSurfaceTriangle[];
 }
 
-interface SurnameTextureCacheEntry {
-  texture: Texture;
-  ready: Promise<Texture | null>;
-}
-
-type SurnameTextureCache = Map<string, SurnameTextureCacheEntry>;
-
-function configureSurnameTexture(texture: Texture): Texture {
-  texture.colorSpace = SRGBColorSpace;
-  texture.minFilter = LinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
-
 export function SurnameMapLabelLayer({
   entries,
   wordmarkKey,
   selectedCountryId,
   cameraFocusTarget,
-  onVisibilityChange,
   onLayoutChange,
   onSelectedLabelBlocked,
   cameraGestureActiveRef,
@@ -80,22 +53,13 @@ export function SurnameMapLabelLayer({
   wordmarkKey: string;
   selectedCountryId: string | null;
   cameraFocusTarget: GeoPoint | null;
-  onVisibilityChange: (visible: boolean) => void;
-  onLayoutChange: (layout: {
-    entryCount: number;
-    visibleCount: number;
-    collisionCount: number;
-    selectedHiddenReason: SurnameLabelHiddenReason | null;
-    minimumCornerRadius: number;
-    visibleRectangles: string;
-  }) => void;
+  onLayoutChange: ViewportDiagnostics['wordmarks'];
   onSelectedLabelBlocked: (reason: SurnameLabelHiddenReason) => void;
   cameraGestureActiveRef: MutableRefObject<boolean>;
   pointerActiveRef: MutableRefObject<boolean>;
   globeGroupRef: MutableRefObject<Group | null>;
 }) {
   const layoutSamples = useRef(new Map<string, SurnameLayoutSample>());
-  const [textureCache] = useState<SurnameTextureCache>(() => new Map());
   const preferredLabelIdsRef = useRef<ReadonlySet<string>>(new Set());
   const previousBlockedEvidence = useRef('');
   const previousStructuralEvidence = useRef('');
@@ -105,6 +69,16 @@ export function SurnameMapLabelLayer({
   const lastCameraMatrix = useRef<number[] | null>(null);
   const gestureWasActive = useRef(false);
   const { camera, gl, size, invalidate } = useThree();
+  const obstacles = useRef<SurnameLabelObstacle[]>([]);
+  useLayoutEffect(
+    () =>
+      observeWordmarkObstacles(gl.domElement, (next) => {
+        obstacles.current = next;
+        layoutDirty.current = true;
+        invalidate();
+      }),
+    [gl, invalidate],
+  );
   useEffect(
     () => () => {
       if (deferredLayout.current !== null) {
@@ -112,13 +86,6 @@ export function SurnameMapLabelLayer({
       }
     },
     [],
-  );
-  useEffect(
-    () => () => {
-      for (const entry of textureCache.values()) entry.texture.dispose();
-      textureCache.clear();
-    },
-    [textureCache],
   );
   useEffect(() => {
     previousStructuralEvidence.current = '';
@@ -132,6 +99,7 @@ export function SurnameMapLabelLayer({
     selectedCountryId,
     size.height,
     size.width,
+    wordmarkKey,
   ]);
   const worldPosition = useRef(new Vector3()).current;
   const projected = useRef(new Vector3()).current;
@@ -199,20 +167,6 @@ export function SurnameMapLabelLayer({
     if (!globeMatrix) return;
     globeGroupRef.current?.updateMatrixWorld(true);
     cameraPosition.copy(camera.position);
-    const canvasRect = gl.domElement.getBoundingClientRect();
-    const obstacles: SurnameLabelObstacle[] = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-surname-label-obstacle]'),
-    )
-      .map((element) => {
-        const rect = element.getBoundingClientRect();
-        return {
-          left: rect.left - canvasRect.left,
-          right: rect.right - canvasRect.left,
-          top: rect.top - canvasRect.top,
-          bottom: rect.bottom - canvasRect.top,
-        };
-      })
-      .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
     const rectangles: SurnameLabelScreenRect[] = [];
     let minimumCornerRadius = Number.POSITIVE_INFINITY;
 
@@ -335,7 +289,7 @@ export function SurnameMapLabelLayer({
       });
     }
 
-    const layout = computeSurnameLabelLayout(rectangles, obstacles, {
+    const layout = computeSurnameLabelLayout(rectangles, obstacles.current, {
       width: size.width,
       height: size.height,
       preferredIds: preferredLabelIdsRef.current,
@@ -348,22 +302,6 @@ export function SurnameMapLabelLayer({
     const selectedHiddenReason = selectedCountryId
       ? (layout.hiddenReasons.get(selectedCountryId) ?? null)
       : null;
-    const visibleRectangles = JSON.stringify(
-      rectangles
-        .filter((rectangle) => layout.visibleIds.has(rectangle.id))
-        .sort((a, b) => a.id.localeCompare(b.id))
-        .map((rectangle) => ({
-          id: rectangle.id,
-          // Report the visible portion of an ocean-overflowing wordmark.
-          // Collision/layout still uses the full surface envelope, while
-          // diagnostics describe what is actually inside the canvas.
-          left: Math.round(Math.max(0, rectangle.left)),
-          right: Math.round(Math.min(size.width, rectangle.right)),
-          top: Math.round(Math.max(0, rectangle.top)),
-          bottom: Math.round(Math.min(size.height, rectangle.bottom)),
-        })),
-    );
-    const roundedMinimumCornerRadius = Number(minimumCornerRadius.toFixed(6));
     const focusEvidence = cameraFocusTarget
       ? `${cameraFocusTarget.latitude},${cameraFocusTarget.longitude}`
       : 'settled';
@@ -372,8 +310,25 @@ export function SurnameMapLabelLayer({
       previousStructuralEvidence.current !== structuralEvidence;
     if (structuralChanged) {
       previousStructuralEvidence.current = structuralEvidence;
-      onVisibilityChange(layout.selectedVisible);
-      onLayoutChange({
+      const visibleRectangles = JSON.stringify(
+        rectangles
+          .filter((rectangle) => layout.visibleIds.has(rectangle.id))
+          .sort((a, b) => a.id.localeCompare(b.id))
+          .map((rectangle) => ({
+            id: rectangle.id,
+            // Report the visible portion of an ocean-overflowing wordmark.
+            // Collision/layout still uses the full surface envelope, while
+            // diagnostics describe what is actually inside the canvas.
+            left: Math.round(Math.max(0, rectangle.left)),
+            right: Math.round(Math.min(size.width, rectangle.right)),
+            top: Math.round(Math.max(0, rectangle.top)),
+            bottom: Math.round(Math.min(size.height, rectangle.bottom)),
+          })),
+      );
+      const roundedMinimumCornerRadius = Number(minimumCornerRadius.toFixed(6));
+
+      onLayoutChange(wordmarkKey, selectedCountryId, {
+        selectedVisible: layout.selectedVisible,
         entryCount: entries.length,
         visibleCount: layout.visibleCount,
         collisionCount: layout.collisionCount,
@@ -400,120 +355,7 @@ export function SurnameMapLabelLayer({
     }
   });
 
-  // Every wordmark stays painted on the globe surface. The globe's own depth
-  // hides the far side, so rotating the globe never waits for a layout pass
-  // to reveal labels; the layout above only feeds selection and diagnostics.
-  return (
-    <>
-      {entries.map((entry) => (
-        <SurnameMapLabelSurface
-          key={`${entry.label.countryId}:${wordmarkKey}`}
-          entry={entry}
-          textureCache={textureCache}
-          invalidate={invalidate}
-        />
-      ))}
-    </>
-  );
-}
-
-function SurnameMapLabelSurface({
-  entry,
-  textureCache,
-  invalidate,
-}: {
-  entry: SurnameLabelEntry;
-  textureCache: SurnameTextureCache;
-  invalidate: () => void;
-}) {
-  const wordmark = entry.wordmark;
-  const width = getSurnameWordmarkWorldWidth(
-    entry.slot.maxAngularDegrees,
-    wordmark,
-  );
-  const pixelWidth = getSurnameWordmarkTexturePixelWidth(width);
-  const cacheKey = `${entry.label.countryId}:${wordmark.requestedMode}:${wordmark.value}:${pixelWidth}`;
-  const placeholder = useMemo(() => {
-    const placeholder = new DataTexture(
-      new Uint8Array([0, 0, 0, 0]),
-      1,
-      1,
-      RGBAFormat,
-    );
-    placeholder.needsUpdate = true;
-    return placeholder;
-  }, []);
-  const [texture, setTexture] = useState<import('three').Texture>(
-    () => textureCache.get(cacheKey)?.texture ?? placeholder,
-  );
-  useEffect(() => {
-    if (!wordmark) return;
-    let textureEntry = textureCache.get(cacheKey);
-    if (!textureEntry) {
-      const loader = new TextureLoader();
-      const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(createSurnameWordmarkSvg(wordmark, pixelWidth))}`;
-      let resolveReady: (texture: Texture | null) => void = () => undefined;
-      const ready = new Promise<Texture | null>((resolve) => {
-        resolveReady = resolve;
-      });
-      const loaded = loader.load(
-        dataUri,
-        (nextTexture) => {
-          configureSurnameTexture(nextTexture);
-          resolveReady(nextTexture);
-        },
-        undefined,
-        () => {
-          textureCache.delete(cacheKey);
-          resolveReady(null);
-        },
-      );
-      textureEntry = { texture: configureSurnameTexture(loaded), ready };
-      textureCache.set(cacheKey, textureEntry);
-    }
-    const cachedTexture = textureEntry.texture;
-    configureSurnameTexture(cachedTexture);
-    let disposed = false;
-    queueMicrotask(() => {
-      if (!disposed) setTexture(cachedTexture);
-    });
-    textureEntry.ready.then((readyTexture) => {
-      if (readyTexture) configureSurnameTexture(readyTexture);
-      invalidate();
-      if (disposed || !readyTexture) return;
-      setTexture(readyTexture);
-    });
-    return () => {
-      disposed = true;
-    };
-  }, [cacheKey, invalidate, pixelWidth, textureCache, wordmark]);
-  const geometry = useMemo(
-    () =>
-      createSphericalSurnameLabelGeometry({
-        center: entry.slot.center,
-        angularRadiusDegrees: getSurnameWordmarkAngularFootprintDegrees(
-          width,
-          wordmark,
-        ),
-        aspectRatio: getSurnameWordmarkHeightRatio(wordmark),
-        rotationDegrees: entry.slot.rotationDegrees,
-      }),
-    [entry.slot.center, entry.slot.rotationDegrees, width, wordmark],
-  );
-
-  useEffect(() => () => placeholder.dispose(), [placeholder]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-
-  if (!wordmark) return null;
-
-  return (
-    <mesh geometry={geometry} renderOrder={6} raycast={ignoreRaycast}>
-      <meshBasicMaterial
-        map={texture}
-        transparent
-        depthWrite={false}
-        side={DoubleSide}
-      />
-    </mesh>
-  );
+  // The globe depth and outward-facing triangles handle occlusion even
+  // during gestures, independently of collision and focus measurements.
+  return <WordmarkSurface entries={entries} />;
 }

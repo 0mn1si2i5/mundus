@@ -1,5 +1,4 @@
 import { useStore, type StoreApi } from 'zustand';
-import type { CityReachFrame } from '../isolation/cityReachTypes';
 import { Canvas } from '@react-three/fiber';
 import {
   useEffect,
@@ -20,11 +19,9 @@ import {
 } from './interaction';
 import { getRuntimeQualityProfile } from './quality';
 import { SUNLINE_RENDERING } from './rendering';
-import { supportsWebGL2 } from './webgl';
+import { getRuntimeWebGLSupport } from './webgl';
 import styles from './GlobeViewport.module.css';
 import { type VectorGlobeState } from './VectorGlobeLayer';
-import type { VectorGlobeResources } from './vectorGlobe';
-import { type SurnameLabelHiddenReason } from './surnameLabelLayout';
 import type { GlobePresentation } from '../modes/useModePresentation';
 import { messages } from '../../i18n/messages';
 import {
@@ -34,11 +31,8 @@ import {
   materialDiagnostic,
   resetViewportDiagnostics,
 } from './viewportDiagnostics';
-import {
-  GlobeScene,
-  type GlobeKeyboardController,
-  type RasterLayerVisibility,
-} from './GlobeScene';
+import { GlobeScene } from './GlobeScene';
+import type { GlobeKeyboardController } from './useGlobeCamera';
 
 export type { SunlineRenderState } from './GlobeScene';
 
@@ -92,7 +86,7 @@ export function GlobeViewport({
     climate,
   } = useStore(globe);
   const reshapedMorphState = useAppStore((state) => state.reshapedMorphState);
-  const [supported] = useState(supportsWebGL2);
+  const [supported] = useState(getRuntimeWebGLSupport);
   const [profile] = useState(getRuntimeQualityProfile);
   const [dragDiagnosticsEnabled] = useState(() =>
     new URLSearchParams(window.location.search).has('dragDiagnostics'),
@@ -101,36 +95,7 @@ export function GlobeViewport({
   const [vectorRenderSampleKey, setVectorRenderSampleKey] = useState(0);
   const [vectorSurfaceRetryKey, setVectorSurfaceRetryKey] = useState(0);
   const [vectorState, setVectorState] = useState<VectorGlobeState>('loading');
-  const [fieldRenderedFrame, setFieldRenderedFrame] =
-    useState<CityReachFrame | null>(null);
-  const [rasterLayers, setRasterLayers] = useState<RasterLayerVisibility>({
-    reshaped: false,
-    baseSurface: true,
-    outerShell: false,
-    highlight: true,
-  });
-  const [vectorPaletteVersion, setVectorPaletteVersion] = useState(0);
-  const [vectorGeometryId, setVectorGeometryId] = useState('');
-  const [vectorDragTransparent, setVectorDragTransparent] = useState(false);
-  const [vectorDragEvidence, setVectorDragEvidence] = useState('');
-  const [vectorDragOrderEvidence, setVectorDragOrderEvidence] = useState('');
-  const [vectorSunlineHighlight, setVectorSunlineHighlight] = useState<
-    string | null
-  >(null);
-  const [surnameLabelVisible, setSurnameLabelVisible] = useState(false);
-  const [surnameLabelLayout, setSurnameLabelLayout] = useState({
-    entryCount: 0,
-    visibleCount: 0,
-    collisionCount: 0,
-    selectedHiddenReason: null as SurnameLabelHiddenReason | null,
-    minimumCornerRadius: 0,
-    visibleRectangles: '',
-  });
-  const [vectorRenderEvidence, setVectorRenderEvidence] = useState<{
-    vectorDraws: number;
-    rendererCalls: number;
-    revision: number;
-  } | null>(null);
+  const [diagnostics] = useState(createViewportDiagnostics);
   const viewport = useRef<HTMLDivElement>(null);
   const pointerActiveRef = useRef(false);
   const keyboardController = useRef<GlobeKeyboardController>(null);
@@ -160,9 +125,9 @@ export function GlobeViewport({
   const previousFieldStatus = useRef<typeof fieldStatus>(null);
   const retryVectorSurface = useCallback(() => {
     setVectorState('loading');
-    setFieldRenderedFrame(null);
+    diagnostics.trackField(null);
     setVectorSurfaceRetryKey((value) => value + 1);
-  }, []);
+  }, [diagnostics]);
   useEffect(() => {
     const previous = previousFieldStatus.current;
     previousFieldStatus.current = fieldStatus;
@@ -175,30 +140,25 @@ export function GlobeViewport({
     )
       retryVectorSurface();
   }, [fieldStatus, retryVectorSurface, vectorState]);
-  const handleVectorStateChange = useCallback(
-    (state: VectorGlobeState, resources: VectorGlobeResources | null) => {
-      setVectorState(state);
-      setVectorGeometryId(resources?.surface.uuid ?? '');
-    },
-    [],
-  );
-  const handleVectorDragEvidence = useCallback(
-    (alphaEvidence: string, orderEvidence: string) => {
-      setVectorDragEvidence(alphaEvidence);
-      setVectorDragOrderEvidence(orderEvidence);
-    },
-    [],
-  );
   if (dragModeActive !== showAntipodes) {
     pointerStarts.clear();
     setAntipodeDragActive(false);
     setDragModeActive(showAntipodes);
   }
 
-  const [diagnostics] = useState(createViewportDiagnostics);
   useLayoutEffect(() => {
     diagnostics.attach(viewport.current, showAntipodes);
+    return () => diagnostics.attach(null, false);
   }, [diagnostics, showAntipodes]);
+  const fieldFrame = isolation?.view === 'field' ? isolation.field.frame : null;
+  useLayoutEffect(() => {
+    diagnostics.trackField(contextLost ? null : fieldFrame);
+  }, [diagnostics, fieldFrame, contextLost, vectorSurfaceRetryKey]);
+  const source = mapWordmarks.length > 0 ? wordmarkKey : null;
+  const wordmarkCountry = selectedSurnameMapLabel?.countryId ?? null;
+  useLayoutEffect(() => {
+    diagnostics.trackWordmarks(source, wordmarkCountry);
+  }, [diagnostics, source, wordmarkCountry]);
 
   function syncDragActive() {
     const active = Array.from(pointerStarts.values()).some(
@@ -313,7 +273,7 @@ export function GlobeViewport({
       pointerActiveRef.current = false;
       setAntipodeDragActive(false);
       cancelCameraGesture.current?.();
-      setFieldRenderedFrame(null);
+      diagnostics.trackField(null);
       setContextLost(true);
     };
     const restored = () => {
@@ -326,7 +286,7 @@ export function GlobeViewport({
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
     };
-  }, [pointerStarts]);
+  }, [diagnostics, pointerStarts]);
   useEffect(() => {
     const pointers = pointerStarts;
     const clear = () => {
@@ -369,36 +329,10 @@ export function GlobeViewport({
       data-quality={profile.level}
       data-vector-detail={profile.vectorDetail}
       data-vector-state={vectorState}
-      data-vector-geometry-id={vectorGeometryId || undefined}
-      data-vector-palette-version={
-        vectorState === 'ready' ? vectorPaletteVersion : undefined
-      }
-      data-vector-raster-fallback-visible={String(
-        rasterLayers.baseSurface || rasterLayers.outerShell,
-      )}
-      data-raster-base-surface-visible={String(rasterLayers.baseSurface)}
-      data-raster-drag-shell-visible={String(rasterLayers.outerShell)}
-      data-raster-highlight-visible={String(rasterLayers.highlight)}
-      data-reshaped-renderer-active={
-        reshaped ? String(rasterLayers.reshaped) : undefined
-      }
       data-reshaped-mode={reshaped ? 'active' : undefined}
       data-reshaped-theme={reshaped ? reshaped.metric : undefined}
       data-morph-state={reshaped ? reshapedMorphState : undefined}
       data-country-color-count={countryColors?.size}
-      data-vector-render-draws={vectorRenderEvidence?.vectorDraws}
-      data-vector-renderer-calls={vectorRenderEvidence?.rendererCalls}
-      data-vector-render-revision={vectorRenderEvidence?.revision}
-      data-vector-drag-transparent={
-        vectorState === 'ready' ? String(vectorDragTransparent) : undefined
-      }
-      data-vector-drag-effective-alpha={vectorDragEvidence || undefined}
-      data-vector-drag-render-order={
-        vectorState === 'ready' && antipodeDragVisible
-          ? vectorDragOrderEvidence || undefined
-          : undefined
-      }
-      data-vector-sunline-highlight={vectorSunlineHighlight ?? undefined}
       data-marker-role-count={
         showAntipodes ? (relationReady ? 4 : 2) : undefined
       }
@@ -464,41 +398,8 @@ export function GlobeViewport({
       data-surname-map-label-country={
         selectedCountry?.name ?? selectedSurnameMapLabel?.countryName
       }
-      data-surname-map-label-visible={
-        selectedSurnameMapLabel ? String(surnameLabelVisible) : undefined
-      }
       data-surname-map-label-count={
         mapWordmarks.length > 0 ? String(mapWordmarks.length) : undefined
-      }
-      data-surname-map-label-entry-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.entryCount)
-          : undefined
-      }
-      data-surname-map-label-visible-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.visibleCount)
-          : undefined
-      }
-      data-surname-map-label-collision-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.collisionCount)
-          : undefined
-      }
-      data-surname-map-label-hidden-reason={
-        selectedSurnameMapLabel
-          ? (surnameLabelLayout.selectedHiddenReason ?? undefined)
-          : undefined
-      }
-      data-surname-map-label-min-corner-radius={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.minimumCornerRadius)
-          : undefined
-      }
-      data-surname-map-label-visible-rectangles={
-        mapWordmarks.length > 0
-          ? surnameLabelLayout.visibleRectangles
-          : undefined
       }
       data-climate-state={
         climate ? (climate.dataset ? 'ready' : 'loading') : undefined
@@ -522,18 +423,6 @@ export function GlobeViewport({
       }
       data-isolation-field-requested-level={
         isolation?.view === 'field' ? isolation.field.requestedLevel : undefined
-      }
-      data-isolation-field-rendered-level={
-        isolation?.view === 'field' &&
-        isolation.field.frame === fieldRenderedFrame
-          ? fieldRenderedFrame?.level
-          : undefined
-      }
-      data-isolation-field-quality={
-        isolation?.view === 'field' &&
-        isolation.field.frame === fieldRenderedFrame
-          ? fieldRenderedFrame?.quality
-          : undefined
       }
       data-isolation-field-owner-id={
         isolation?.fieldSelection?.status === 'owned'
@@ -610,24 +499,9 @@ export function GlobeViewport({
           countryColors={countryColors}
           circle={circle}
           climate={climate}
-          onIsolationFieldRendered={setFieldRenderedFrame}
           cameraGestureCancelRef={cancelCameraGesture}
-          onSurnameLabelVisibilityChange={setSurnameLabelVisible}
-          onSurnameLabelLayoutChange={setSurnameLabelLayout}
           diagnostics={diagnostics}
-          onVectorStateChange={handleVectorStateChange}
-          onRasterLayerVisibilityChange={setRasterLayers}
-          onVectorPaletteUpdate={setVectorPaletteVersion}
-          onVectorDragMaterialChange={setVectorDragTransparent}
-          onVectorSunlineHighlightChange={setVectorSunlineHighlight}
-          onVectorDragEvidence={handleVectorDragEvidence}
-          onVectorRenderEvidence={(vectorDraws, rendererCalls) =>
-            setVectorRenderEvidence((current) => ({
-              vectorDraws,
-              rendererCalls,
-              revision: (current?.revision ?? 0) + 1,
-            }))
-          }
+          onVectorStateChange={setVectorState}
           vectorRenderSampleKey={vectorRenderSampleKey}
           vectorSurfaceRetryKey={vectorSurfaceRetryKey}
           pointerActiveRef={pointerActiveRef}
