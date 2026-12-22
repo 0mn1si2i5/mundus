@@ -1008,3 +1008,40 @@ test('does not turn a globe drag into a point selection', async ({ page }) => {
 
   await expect(page).toHaveURL(urlBeforeDrag);
 });
+
+test('draws the slow fallback, then switches to six lobby draws without a second vector request', async ({
+  page,
+}, testInfo) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requested = 0;
+  await useHighConcurrencyProfile(page);
+  await page.route('**/natural-earth-vector-globe-*.mvg', async (route) => {
+    requested++;
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  try {
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    await expect(globe).toHaveAttribute(
+      'data-raster-highlight-visible',
+      'true',
+    );
+    await expect(globe).toHaveAttribute(
+      'data-raster-base-surface-visible',
+      'true',
+    );
+  } finally {
+    release();
+  }
+  await expectVectorReady(
+    page,
+    testInfo.project.name === 'mobile' ? '110m' : '50m',
+  );
+  await expect(globe).toHaveAttribute('data-raster-highlight-visible', 'false');
+  await expect(globe).toHaveAttribute('data-vector-renderer-calls', '6');
+  expect(requested).toBe(1);
+});

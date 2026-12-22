@@ -116,6 +116,7 @@ export function computeVisibleSurnameSurfaceBounds(
   for (const point of points) {
     if (point.visibility >= 0) frontPointCount += 1;
   }
+  if (frontPointCount === 0) return null;
   for (const triangle of triangles) {
     const first = points[triangle.a];
     const second = points[triangle.b];
@@ -174,16 +175,21 @@ export function computeSurnameLabelLayout(
   },
 ): SurnameLabelLayout {
   const preferredIds = viewport.preferredIds;
-  const ordered = [...rectangles].sort(
-    (a, b) =>
-      Number(b.selected) - Number(a.selected) ||
-      Number(preferredIds?.has(b.id) ?? false) -
-        Number(preferredIds?.has(a.id) ?? false) ||
-      rectArea(b) - rectArea(a) ||
-      (b.countryArea ?? 0) - (a.countryArea ?? 0) ||
-      (a.centerDistance ?? 0) - (b.centerDistance ?? 0) ||
-      a.id.localeCompare(b.id),
-  );
+  // The complete atlas admits every intersecting label. In this case
+  // neither priority sorting nor pairwise collision scans can affect a result.
+  const ordered =
+    viewport.allowCollisions && viewport.maxVisibleCount === undefined
+      ? rectangles
+      : [...rectangles].sort(
+          (a, b) =>
+            Number(b.selected) - Number(a.selected) ||
+            Number(preferredIds?.has(b.id) ?? false) -
+              Number(preferredIds?.has(a.id) ?? false) ||
+            rectArea(b) - rectArea(a) ||
+            (b.countryArea ?? 0) - (a.countryArea ?? 0) ||
+            (a.centerDistance ?? 0) - (b.centerDistance ?? 0) ||
+            a.id.localeCompare(b.id),
+        );
   const accepted: SurnameLabelScreenRect[] = [];
   const visibleIds = new Set<string>();
   const hiddenReasons = new Map<string, SurnameLabelHiddenReason>();
@@ -198,9 +204,6 @@ export function computeSurnameLabelLayout(
       // with another wordmark.
       reason = null;
     }
-    // Overlap tolerance applies to screen collisions only; the render budget
-    // below must still cap how many labels reach the transparent pass.
-    if (reason === 'collision' && viewport.allowCollisions) reason = null;
     if (
       !reason &&
       viewport.maxVisibleCount !== undefined &&
@@ -219,7 +222,8 @@ export function computeSurnameLabelLayout(
       }
       continue;
     }
-    accepted.push(rectangle);
+    if (!viewport.allowCollisions || viewport.maxVisibleCount !== undefined)
+      accepted.push(rectangle);
     visibleIds.add(rectangle.id);
   }
 
@@ -241,6 +245,7 @@ function hiddenReason(
   viewport: {
     width: number;
     height: number;
+    allowCollisions?: boolean;
   },
 ): SurnameLabelHiddenReason | null {
   if (!hasFiniteRect(rectangle)) return 'invalid';
@@ -259,7 +264,10 @@ function hiddenReason(
   ) {
     return 'obstacle';
   }
-  if (accepted.some((other) => intersects(rectangle, other))) {
+  if (
+    !viewport.allowCollisions &&
+    accepted.some((other) => intersects(rectangle, other))
+  ) {
     return 'collision';
   }
   return null;
@@ -278,12 +286,12 @@ function clippedRectArea(
 }
 
 function hasFiniteRect(rectangle: SurnameLabelScreenRect): boolean {
-  return [
-    rectangle.left,
-    rectangle.right,
-    rectangle.top,
-    rectangle.bottom,
-  ].every(Number.isFinite);
+  return (
+    Number.isFinite(rectangle.left) &&
+    Number.isFinite(rectangle.right) &&
+    Number.isFinite(rectangle.top) &&
+    Number.isFinite(rectangle.bottom)
+  );
 }
 
 function rectArea(rectangle: SurnameLabelScreenRect): number {

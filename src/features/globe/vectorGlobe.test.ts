@@ -1,4 +1,4 @@
-import { BufferGeometry } from 'three';
+import { BufferGeometry, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createVectorGlobeResources,
@@ -92,6 +92,32 @@ describe('vector globe runtime resources', () => {
     resources.dispose();
   });
 
+  it('retains the axis conversion using normalized source precision and bounded index views', () => {
+    const source = decodedFixture();
+    const stream = source.streams.surfaceVertex!;
+    new DataView(stream.buffer).setInt16(0, -12345, true);
+    const backing = new Uint16Array([65535, 0, 1, 2, 65535]);
+    source.streams.surfaceIndex = new Uint8Array(backing.buffer, 2, 6);
+    const resources = createVectorGlobeResources(source);
+    const position = resources.surface.getAttribute('position');
+    expect(position.array).toBeInstanceOf(Int16Array);
+    expect(position.normalized).toBe(true);
+    expect(position.getZ(0)).toBeCloseTo(-12345 / 32767, 10);
+    expect(position.getX(1)).toBe(1);
+    expect(position.getY(2)).toBe(1);
+    for (let i = 0; i < position.count; i++)
+      expect(
+        resources.surface.boundingSphere!.containsPoint(
+          new Vector3().fromBufferAttribute(position, i),
+        ),
+      ).toBe(true);
+    const index = resources.surface.getIndex()!;
+    expect(index.array.buffer).toBe(backing.buffer);
+    expect([...index.array]).toEqual([0, 1, 2]);
+    expect(resources.surface.getAttribute('countryIndex').getX(0)).toBe(156);
+    resources.dispose();
+  });
+
   it('rejects decoded indices and palette indices outside their declared ranges', () => {
     const invalidCountry = decodedFixture();
     new DataView(invalidCountry.streams.surfaceVertex!.buffer).setUint16(
@@ -149,6 +175,17 @@ describe('vector globe runtime resources', () => {
     expect(selected).not.toEqual(hovered);
     expect(resources.surface).toBe(surface);
     expect(resources.palette.version).toBe(startingVersion + 3);
+    expect(hovered).toEqual([0x77, 0x9c, 0x91]);
+    expect(selected).toEqual([0xc9, 0x87, 0x55]);
+    updateVectorPalette(
+      resources,
+      null,
+      null,
+      new Map([['ne-156', '#17293d']]),
+    );
+    expect(colorAt()).toEqual([0x17, 0x29, 0x3d]);
+    updateVectorPalette(resources, null, null);
+    expect(colorAt()).toEqual(base);
     resources.dispose();
   });
 });

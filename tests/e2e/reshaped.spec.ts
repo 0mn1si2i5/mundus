@@ -225,6 +225,8 @@ test('area legend, dark-earth theme and small GDP results are readable', async (
   await ready(page);
   const globe = globeRegion(page);
   await expect(globe).toHaveAttribute('data-reshaped-renderer-active', 'true');
+  await expect(globe).toHaveAttribute('data-vector-state', 'inactive');
+  await expect(globe).not.toHaveAttribute('data-vector-geometry-id', /.+/);
   for (const layer of ['base-surface', 'drag-shell', 'highlight'])
     await expect(globe).toHaveAttribute(
       `data-raster-${layer}-visible`,

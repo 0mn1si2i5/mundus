@@ -54,3 +54,77 @@ describe('field reach history', () => {
     hook.unmount();
   });
 });
+
+describe('Sunline playback history', () => {
+  let now = 0;
+  const start = Date.UTC(2024, 2, 20, 12);
+  beforeEach(() => {
+    now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    window.history.replaceState(
+      null,
+      '',
+      '/?v=2&mode=sunline&time=2024-03-20T12%3A00Z#exhibit',
+    );
+    useAppStore.setState({
+      ...parseUrlState(window.location.search),
+      sunlinePlaying: false,
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('preserves fractional playback time across ticks, throttles the URL and flushes the pause', () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    const push = vi.spyOn(window.history, 'pushState');
+    const hook = renderHook(() => useUrlState());
+    act(() => {
+      const store = useAppStore.getState();
+      store.setSunlinePlaying(true);
+      for (now = 100; now < 60_000; now += 100) store.advanceSunlineTime(now);
+    });
+    expect(replace).toHaveBeenCalledTimes(120);
+    act(() => useAppStore.getState().setSunlinePlaying(false));
+    expect(useAppStore.getState().sunlineTimeMs).toBe(start + 86_400_000);
+    expect(replace).toHaveBeenCalledTimes(121);
+    expect(push).not.toHaveBeenCalled();
+    expect(new URLSearchParams(location.search).get('time')).toBe(
+      '2024-03-21T12:00Z',
+    );
+    expect(location.hash).toBe('#exhibit');
+    hook.unmount();
+  });
+
+  it('writes the last displayed minute before leaving and never overwrites Back', () => {
+    const hook = renderHook(() => useUrlState());
+    const replace = vi.spyOn(window.history, 'replaceState');
+    act(() => {
+      const store = useAppStore.getState();
+      store.setSunlinePlaying(true);
+      store.advanceSunlineTime((now = 100));
+      store.advanceSunlineTime((now = 200));
+      store.selectMode('antipodes');
+    });
+    expect(replace).toHaveBeenCalledTimes(2);
+    expect(replace.mock.lastCall?.[2]).toContain('time=2024-03-20T12%3A04Z');
+    window.history.replaceState(
+      null,
+      '',
+      '/?v=2&mode=sunline&time=2024-03-20T12%3A04Z',
+    );
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    act(() => {
+      const store = useAppStore.getState();
+      store.setSunlinePlaying(true);
+      store.advanceSunlineTime((now = 300));
+      store.advanceSunlineTime((now = 400));
+    });
+    window.history.replaceState(null, '', '/?v=2&mode=sunline');
+    replace.mockClear();
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    act(() => useAppStore.getState().syncSunlineLiveTime(start));
+    expect(useAppStore.getState().sunlinePlaying).toBe(false);
+    expect(useAppStore.getState().sunlineClockMode).toBe('live');
+    expect(replace).not.toHaveBeenCalled();
+    hook.unmount();
+  });
+});

@@ -1,5 +1,7 @@
-import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useAppStore } from '../../state/appStore';
+import type { ViewportDiagnostics } from './viewportDiagnostics';
+import { addAfterEffect, useThree } from '@react-three/fiber';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type {
   Mesh,
   MeshStandardMaterial,
@@ -15,33 +17,18 @@ import {
   getVectorLineMaterialProps,
 } from './rendering';
 import type { QualityProfile } from './quality';
-import {
-  createVectorGlobeResources,
-  updateVectorPalette,
-  type VectorGlobeResources,
-} from './vectorGlobe';
-import { loadVectorGlobe } from './vectorGlobeLoader';
+import { updateVectorPalette, type VectorGlobeResources } from './vectorGlobe';
 import { COUNTRY_TEXTURE_STYLE } from './countryData';
 import { ignoreRaycast } from './sceneUtils';
 
-export type VectorGlobeState = 'loading' | 'ready' | 'error';
-
 interface VectorGlobeLayerProps {
   profile: QualityProfile;
-  hoveredCountryId: string | null;
   selectedCountryId: string | null;
   countryColors: ReadonlyMap<string, string> | null;
   dragActive: boolean;
-  onStateChange: (
-    state: VectorGlobeState,
-    resources: VectorGlobeResources | null,
-  ) => void;
-  onPaletteUpdate: (version: number) => void;
-  onDragMaterialChange: (transparent: boolean) => void;
-  onDragEvidence: (alphaEvidence: string, orderEvidence: string) => void;
+  resources: VectorGlobeResources;
+  diagnostics: ViewportDiagnostics;
   sunlineActive: boolean;
-  onSunlineHighlightChange: (evidence: string | null) => void;
-  onRenderEvidence: (vectorDraws: number, rendererCalls: number) => void;
   renderSampleKey: number;
 }
 
@@ -88,20 +75,14 @@ const HIGHLIGHT_FRAGMENT_SHADER = `
 
 export function VectorGlobeLayer({
   profile,
-  hoveredCountryId,
   selectedCountryId,
   countryColors,
   dragActive,
-  onStateChange,
-  onPaletteUpdate,
-  onDragMaterialChange,
-  onDragEvidence,
+  resources,
+  diagnostics,
   sunlineActive,
-  onSunlineHighlightChange,
-  onRenderEvidence,
   renderSampleKey,
 }: VectorGlobeLayerProps) {
-  const [resources, setResources] = useState<VectorGlobeResources | null>(null);
   const oceanMesh = useRef<Mesh>(null);
   const landMesh = useRef<Mesh>(null);
   const material = useRef<ShaderMaterial>(null);
@@ -112,12 +93,11 @@ export function VectorGlobeLayer({
   const frameDraws = useRef(0);
   const countedFrame = useRef(-1);
   const samplePending = useRef(false);
-  const sampleScheduled = useRef(false);
   const dragSurface = getAntipodeDragSurfaceProps();
   const surfaceRenderOrders = getVectorSurfaceRenderOrders(dragActive);
   const vectorLineMaterials = getVectorLineMaterialProps(dragActive);
   const selectedCountryIndex =
-    resources?.countries.find(
+    resources.countries.find(
       (country) => country.countryId === selectedCountryId,
     )?.countryIndex ?? -1;
   function countVectorDraw(renderer: WebGLRenderer) {
@@ -132,68 +112,42 @@ export function VectorGlobeLayer({
     samplePending.current = true;
     invalidate();
   });
-  useFrame(() => {
-    if (samplePending.current && !sampleScheduled.current) {
-      samplePending.current = false;
-      sampleScheduled.current = true;
-      frameDraws.current = 0;
-      requestAnimationFrame(() => {
-        sampleScheduled.current = false;
-        onRenderEvidence(frameDraws.current, gl.info.render.calls);
-        frameDraws.current = 0;
-      });
-    }
-  });
+  // Read this renderer after the sampled draw, without scheduling a second
+  // animation frame or committing a React update for the measurement.
+  useEffect(
+    () =>
+      addAfterEffect(() => {
+        if (
+          !samplePending.current ||
+          countedFrame.current !== gl.info.render.frame
+        )
+          return;
+        samplePending.current = false;
+        diagnostics.vectorDraws(frameDraws.current, gl.info.render.calls);
+      }),
+    [diagnostics, gl],
+  );
   useEffect(() => {
-    if (resources) requestRenderEvidence();
+    requestRenderEvidence();
   }, [renderSampleKey, resources]);
 
   useEffect(() => {
-    let active = true;
-    let allocated: VectorGlobeResources | null = null;
-    onStateChange('loading', null);
-    void loadVectorGlobe(profile.vectorDetail)
-      .then((decoded) => {
-        if (!active) return;
-        allocated = createVectorGlobeResources(decoded);
-        setResources(allocated);
-        onStateChange('ready', allocated);
-        onPaletteUpdate(allocated.palette.version);
-        requestRenderEvidence();
-        invalidate();
-      })
-      .catch(() => {
-        if (!active) return;
-        setResources(null);
-        onStateChange('error', null);
-        invalidate();
-      });
-    return () => {
-      active = false;
-      allocated?.dispose();
-      setResources(null);
-    };
-  }, [invalidate, onPaletteUpdate, onStateChange, profile.vectorDetail]);
-
-  useEffect(() => {
-    if (!resources) return;
-    updateVectorPalette(
-      resources,
-      hoveredCountryId,
-      selectedCountryId,
-      countryColors,
-    );
-    onPaletteUpdate(resources.palette.version);
-    requestRenderEvidence();
-    invalidate();
-  }, [
-    countryColors,
-    hoveredCountryId,
-    invalidate,
-    onPaletteUpdate,
-    resources,
-    selectedCountryId,
-  ]);
+    function refresh(hoveredCountryId: string | null) {
+      updateVectorPalette(
+        resources,
+        hoveredCountryId,
+        selectedCountryId,
+        countryColors,
+      );
+      diagnostics.vectorPalette(resources.palette.version);
+      requestRenderEvidence();
+    }
+    refresh(useAppStore.getState().hoveredCountry?.countryId ?? null);
+    return useAppStore.subscribe((state, previous) => {
+      const id = state.hoveredCountry?.countryId;
+      if (id !== previous.hoveredCountry?.countryId) refresh(id ?? null);
+    });
+  }, [countryColors, diagnostics, resources, selectedCountryId]);
 
   useEffect(() => {
     const shader = material.current;
@@ -213,44 +167,35 @@ export function VectorGlobeLayer({
       ocean.depthWrite = !dragActive;
       ocean.needsUpdate = true;
     }
-    onDragMaterialChange(dragActive);
-    onDragEvidence(
+    diagnostics.vectorDrag(
+      dragActive,
       `oceanAlpha:${ocean?.opacity ?? 1},landLayerAlpha:${shader.uniforms.uOpacity!.value},effectiveCompositeAlpha:${dragActive ? dragSurface.compositeLandAlpha : 1}`,
       `innerWall:${ANTIPODE_DRAG_RENDERING.innerWall.renderOrder},ocean:${oceanSurface.renderOrder},land:${landSurface.renderOrder},highlight:${ANTIPODE_DRAG_RENDERING.highlight.renderOrder},markers:${ANTIPODE_DRAG_RENDERING.markerRenderOrder}`,
     );
     requestRenderEvidence();
-    invalidate();
   }, [
     dragActive,
     dragSurface.landLayerAlpha,
     dragSurface.oceanAlpha,
     dragSurface.compositeLandAlpha,
     invalidate,
-    onDragEvidence,
-    onDragMaterialChange,
+    resources,
+    diagnostics,
   ]);
 
   useEffect(() => {
     const mesh = sunlineHighlight.current;
     const shader = sunlineHighlightMaterial.current;
     if (!mesh || !shader || !sunlineActive || selectedCountryIndex < 0) {
-      onSunlineHighlightChange(null);
+      diagnostics.vectorSunlineHighlight(null);
       return;
     }
     shader.uniforms.uSelectedCountryIndex!.value = selectedCountryIndex;
-    onSunlineHighlightChange(
+    diagnostics.vectorSunlineHighlight(
       `visible:${mesh.visible},renderOrder:${mesh.renderOrder},radius:${mesh.scale.x},depthWrite:${shader.depthWrite}`,
     );
     requestRenderEvidence();
-    invalidate();
-  }, [
-    invalidate,
-    onSunlineHighlightChange,
-    selectedCountryIndex,
-    sunlineActive,
-  ]);
-
-  if (!resources) return null;
+  }, [invalidate, diagnostics, selectedCountryIndex, sunlineActive]);
 
   return (
     <>

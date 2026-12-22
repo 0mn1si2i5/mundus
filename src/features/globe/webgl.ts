@@ -9,3 +9,10 @@ export function supportsWebGL2(): boolean {
     return false;
   }
 }
+
+let runtimeSupport: boolean | undefined;
+
+// The asset preload and Canvas share one short-lived probe.
+export function getRuntimeWebGLSupport() {
+  return (runtimeSupport ??= supportsWebGL2());
+}
