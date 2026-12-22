@@ -1,4 +1,5 @@
-import { useStore, type StoreApi } from 'zustand';
+import type { StoreApi } from 'zustand';
+import { useViewportPresentation } from './useViewportPresentation';
 import { Canvas } from '@react-three/fiber';
 import {
   useEffect,
@@ -84,7 +85,7 @@ export function GlobeViewport({
     countryColors,
     circle,
     climate,
-  } = useStore(globe);
+  } = useViewportPresentation(globe);
   const reshapedMorphState = useAppStore((state) => state.reshapedMorphState);
   const [supported] = useState(getRuntimeWebGLSupport);
   const [profile] = useState(getRuntimeQualityProfile);

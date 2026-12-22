@@ -12,7 +12,7 @@ import {
   type Ref,
 } from 'react';
 import type { Group } from 'three';
-import { Vector3 } from 'three';
+import type { StoreApi } from 'zustand';
 import { GeographicGraticule } from './GeographicGraticule';
 import { useAppStore } from '../../state/appStore';
 import { GlobeSurfaces } from './GlobeSurfaces';
@@ -43,12 +43,12 @@ import { CRIME_MIN_CAMERA_DISTANCE, GLOBE_CAMERA_DISTANCE } from './camera';
 import { useReducedMotion } from './useReducedMotion';
 import { useWordmarkPlacement } from './useWordmarkPlacement';
 import { Marker } from './Marker';
-import { SunlineLayer, SunlineProjectionDiagnostic } from './SunlineLayer';
 import { AntipodeCrossSection, CenterCandleGlow } from './AntipodeCrossSection';
 import { type ViewportDiagnostics } from './viewportDiagnostics';
 import type { IsolationGlobePresentation } from '../modes/useModePresentation';
 import type { ReshapedMappingHandle } from './ReshapedLayer';
 import type { GlobePresentation } from '../modes/useModePresentation';
+const SunlineLayer = lazy(() => import('./SunlineLayer'));
 const AntipodeRelationLayer = lazy(() =>
   import('./AntipodeRelationLayer').then((module) => ({
     default: module.AntipodeRelationLayer,
@@ -96,7 +96,7 @@ interface GlobeSceneProps {
   showAntipodes: boolean;
   antipodeDragActive: boolean;
   dragDiagnosticsEnabled: boolean;
-  sunline: SunlineRenderState | null;
+  sunline: StoreApi<GlobePresentation> | null;
   antipodeRelation: AntipodeRelation | null;
   mapWordmarks: readonly MapWordmarkLabel[];
   /** Changes whenever the wordmark text source changes. */
@@ -290,11 +290,6 @@ export function GlobeScene({
     () => createAntipodeCrossSection(primary),
     [primary],
   );
-  const sunDirection = useMemo(
-    () =>
-      sunline ? geoToVector3(sunline.subsolarPoint).normalize() : new Vector3(),
-    [sunline],
-  );
   const selectedMarkerPosition = useMemo(
     () => geoToVector3(point, SUNLINE_RENDERING.selectedMarker.radius),
     [point],
@@ -303,13 +298,6 @@ export function GlobeScene({
     () => geoToVector3(point, CIRCLE_RENDERING.centreMarker.radius),
     [point],
   );
-  const solarMarker = useRef<Group>(null);
-  const solarMarkerPosition = useMemo(
-    () =>
-      sunDirection.clone().multiplyScalar(SUNLINE_RENDERING.solarMarker.radius),
-    [sunDirection],
-  );
-
   useEffect(() => {
     if (!showAntipodes) return;
     markerDiagnostic.current?.request('point');
@@ -464,22 +452,18 @@ export function GlobeScene({
         />
         {sunline ? (
           <>
-            <SunlineLayer
-              sunDirection={sunDirection}
-              solarMarkerPosition={solarMarkerPosition}
-              solarMarker={solarMarker}
-              reducedMotion={reducedMotion}
-              sphereSegments={profile.sphereSegments}
-            />
-            <SunlineProjectionDiagnostic
-              ref={sunlineDiagnostic}
-              globeGroup={group}
-              selectedPosition={selectedMarkerPosition}
-              selectedSurfacePosition={primary}
-              solarPosition={solarMarkerPosition}
-              solarMarker={solarMarker}
-              onDiagnostic={onSunlineProjectionDiagnostic}
-            />
+            <Suspense fallback={null}>
+              <SunlineLayer
+                globe={sunline}
+                reducedMotion={reducedMotion}
+                sphereSegments={profile.sphereSegments}
+                diagnostic={sunlineDiagnostic}
+                globeGroup={group}
+                selectedPosition={selectedMarkerPosition}
+                selectedSurfacePosition={primary}
+                onDiagnostic={onSunlineProjectionDiagnostic}
+              />
+            </Suspense>
             <Marker
               position={selectedMarkerPosition}
               color={GLOBE_COLOR_CONTRACT.sunline.selected}
