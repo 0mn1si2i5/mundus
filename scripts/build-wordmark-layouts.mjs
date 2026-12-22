@@ -43,6 +43,7 @@ try {
     'scripts/wordmark-slots.mjs',
     'pnpm-lock.yaml',
     'src/features/surnames/surnameData.ts',
+    'src/features/surnames/surnameRecords.ts',
   ];
   const inputs = Object.fromEntries(
     await Promise.all(

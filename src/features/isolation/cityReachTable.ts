@@ -259,3 +259,9 @@ export function expandCityTable(
     cities,
   };
 }
+
+export function hasReviewedCityName(city: CityReachCity) {
+  return Boolean(
+    city.name.en.trim() && city.country.en.trim() && city.country.zh?.trim(),
+  );
+}

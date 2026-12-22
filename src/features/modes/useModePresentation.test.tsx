@@ -2,10 +2,8 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/appStore';
 import type { ReshapedDataset } from '../reshaped/reshapedData';
-import {
-  getRankOneSurnameRecord,
-  loadSurnameDataset,
-} from '../surnames/surnameData';
+import { getRankOneSurnameRecord } from '../surnames/surnameRecords';
+import { loadSurnameDataset } from '../surnames/useSurnameDataset';
 import { resolveSurnameWordmark } from '../surnames/surnameWordmark';
 import { useModePresentation } from './useModePresentation';
 import { useGlobePresentation } from './useGlobePresentation';

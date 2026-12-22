@@ -5,7 +5,7 @@ import { COUNTRY_NAMES } from '../globe/countryNames';
 import type { MapWordmarkLabel } from '../globe/mapWordmark';
 import { greatCircleArcPoints } from '../isolation/isolationGeometry';
 import { resolveLiteralNameWordmark } from '../names/literalNameWordmark';
-import { getDisplaySurnameRecord } from '../surnames/surnameData';
+import { getDisplaySurnameRecord } from '../surnames/surnameRecords';
 import { resolveSurnameWordmark } from '../surnames/surnameWordmark';
 import { LOBBY_GLOBE } from './globePresentation';
 import type {

@@ -1,3 +1,4 @@
+import { decodeCityReachMetadata } from './cityReachMetadata';
 import { ownerTextureBytes } from './cityReachPixels';
 import { webcrypto } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -5,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cityReachInspectCity,
   cityReachPointSelection,
-  decodeCityReachMetadata,
   decodeCityReachOwnerPng,
   decodeCityReachDensityPng,
   loadCityReachFrame,

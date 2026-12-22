@@ -9,7 +9,7 @@ import {
   resolveSurnameWordmark,
 } from '../surnames/surnameWordmark';
 import { SurnameScriptToggle } from '../surnames/SurnameScriptToggle';
-import type { SurnameRecord } from '../surnames/surnameData';
+import type { SurnameRecord } from '../surnames/surnameRecords';
 import { IsolationResult } from '../isolation/IsolationResult';
 import { displayCountryName } from '../globe/countryNames';
 import { lazy, Suspense } from 'react';

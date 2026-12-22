@@ -1,4 +1,4 @@
-import type { SurnameRecord } from './surnameData';
+import type { SurnameRecord } from './surnameRecords';
 import type { SurnameDisplayMode } from '../../state/urlState';
 
 export type SurnameDisplaySource = 'local' | 'latin' | 'chinese';

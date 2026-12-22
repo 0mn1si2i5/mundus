@@ -64,7 +64,6 @@ import {
   type LandBordersLoadState,
 } from '../borders/useLandBorders';
 import {
-  findRoute,
   summarizeReach,
   type ReachSummary,
   type RouteResult,
@@ -518,15 +517,16 @@ function useBordersAnalysis(
   startId: string | null,
   destination: string | null,
 ): { reach: ReachSummary | null; route: RouteResult | null } {
-  return useMemo(() => {
-    if (!enabled || data.status !== 'ready' || !startId) {
-      return { reach: null, route: null };
-    }
-    return {
-      reach: summarizeReach(data.data, startId),
-      route: destination ? findRoute(data.data, startId, destination) : null,
-    };
-  }, [data, destination, enabled, startId]);
+  const graph = enabled && data.status === 'ready' ? data.data : null;
+  const reach = useMemo(
+    () => (graph && startId ? summarizeReach(graph, startId) : null),
+    [graph, startId],
+  );
+  const route = useMemo(
+    () => (reach && destination ? reach.routeTo(destination) : null),
+    [reach, destination],
+  );
+  return { reach, route };
 }
 
 function assertNever(value: never): never {

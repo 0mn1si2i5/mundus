@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { createResourceStore } from '../../state/resourceStore';
-import { loadSurnameDataset, type SurnameDataset } from './surnameData';
+import type { SurnameDataset } from './surnameRecords';
 
 export type SurnameLoadState =
   | { status: 'idle'; data: null }
@@ -8,7 +8,15 @@ export type SurnameLoadState =
   | { status: 'ready'; data: SurnameDataset }
   | { status: 'error'; data: null; retry: () => void };
 
-const store = createResourceStore<SurnameDataset>(() => loadSurnameDataset());
+export async function loadSurnameDataset(): Promise<SurnameDataset> {
+  const [decoder, asset] = await Promise.all([
+    import('./surnameData'),
+    import('../../data/generated/surnames-by-country.json'),
+  ]);
+  return decoder.decodeSurnameDataset(asset.default);
+}
+
+const store = createResourceStore(loadSurnameDataset);
 
 export function resetSurnameDatasetStore(): void {
   store.reset();
