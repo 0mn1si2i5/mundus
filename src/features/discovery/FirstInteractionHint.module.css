@@ -47,6 +47,12 @@
 }
 
 @media (max-width: 760px) {
+  /* The panel and result reserve their grid rows only when the observation
+     mounts. Do not show a moving hint at the bottom of the empty screen. */
+  main:has(> [data-mode-pending]) .hint[data-context='mode'] {
+    display: none;
+  }
+
   /* Inside the globe stage, at the bottom of the globe area, so it never
      covers the cards below the globe. */
   .hint {

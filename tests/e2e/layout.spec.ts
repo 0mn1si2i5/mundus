@@ -202,6 +202,14 @@ test('protects landscape desktop poster edges with safe-area-aware base rules', 
   await page.setViewportSize(viewport);
   await page.goto('./?mode=antipodes&v=2');
 
+  // The observation styles arrive with its lazy panel and result.
+  const title = page.getByRole('heading', { name: '地球另一端' });
+  const result = page.getByRole('complementary', { name: '结果' });
+  const panel = page.locator('[data-mode-panel="place-controls"]');
+  const surfaces = [title, result, panel];
+  const surfaceNames = ['title', 'result', 'controls'];
+  await Promise.all(surfaces.map((surface) => expect(surface).toBeVisible()));
+
   const baseRules = await page.evaluate(() => {
     function collectRules(rules: CSSRuleList): {
       cssText: string;
@@ -248,12 +256,6 @@ test('protects landscape desktop poster edges with safe-area-aware base rules', 
   expect(resultRule?.cssText).toContain('safe-area-inset-right');
   expect(recoverableModeRule?.cssText).toContain('safe-area-inset-left');
 
-  const title = page.getByRole('heading', { name: '地球另一端' });
-  const result = page.getByRole('complementary', { name: '结果' });
-  const panel = page.locator('[data-mode-panel="place-controls"]');
-  const surfaces = [title, result, panel];
-  const surfaceNames = ['title', 'result', 'controls'];
-  await Promise.all(surfaces.map((surface) => expect(surface).toBeVisible()));
   const rectangles = await Promise.all(
     surfaces.map((surface) => surface.boundingBox()),
   );
