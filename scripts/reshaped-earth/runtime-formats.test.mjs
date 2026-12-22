@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeRgbPng } from './png.mjs';
-import { decodePngRgb } from '../../src/features/reshaped/pngCore.mjs';
+import { readFile } from 'node:fs/promises';
+import { sampleRasterLabelAtPixel } from '../../src/features/reshaped/labelSampling.mjs';
+import {
+  decodePngRgb,
+  decodeCountryPaddingRaster,
+  decodePatchRaster,
+} from '../../src/features/reshaped/pngCore.mjs';
 import { decodeInverse } from '../../src/features/reshaped/inverseFormat.mjs';
 
 test('build RGB8 writer roundtrips byte-exact IDs through browser decoder', async () => {
@@ -32,6 +38,96 @@ test('runtime decoder samples odd source pixels for the low-quality raster', asy
   assert.equal(raster.width, 2);
   assert.equal(raster.height, 1);
   assert.deepEqual([...raster.ids], [0x010264, 0x0208c8]);
+});
+
+test('production CPU and GPU buffers preserve every sampled country, padding bit and distance', async () => {
+  for (const patch of [false, true]) {
+    const path = patch ? 'ids-patches.png' : 'ids-country.png';
+    const bytes = await readFile(`src/data/generated/reshaped-earth/${path}`);
+    const png = bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength,
+    );
+    const reference = await decodePngRgb(png);
+    for (const sample of patch ? [1] : [1, 2]) {
+      const image = patch
+        ? await decodePatchRaster(png)
+        : await decodeCountryPaddingRaster(png, sample);
+      assert.equal(image.width, reference.width / sample);
+      assert.equal(image.height, reference.height / sample);
+      assert.equal(
+        patch
+          ? image.rgb.byteLength
+          : image.idPadding.byteLength + image.distance.byteLength,
+        3 * image.width * image.height,
+      );
+      if (!patch) assert.equal(image.distanceCap, Math.round(255 / sample));
+      for (let y = 0; y < image.height; y++) {
+        let source = ((y + 1) * sample - 1) * reference.width + sample - 1;
+        for (let x = 0; x < image.width; x++, source += sample) {
+          const target = y * image.width + x;
+          const pixel = reference.ids[source];
+          const id = patch
+            ? image.rgb[target * 3]
+            : image.idPadding[target * 2];
+          const bits = patch
+            ? image.rgb[target * 3 + 1]
+            : image.idPadding[target * 2 + 1];
+          const distance = patch
+            ? image.rgb[target * 3 + 2]
+            : image.distance[target];
+          if (
+            id !== pixel >>> 16 ||
+            bits !== ((pixel >>> 8) & 255) ||
+            distance !== Math.round((pixel & 255) / sample)
+          ) {
+            assert.fail(`${path} sample ${sample} differs at ${x},${y}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('binary and planar label sampling agree across seams and at fractional pixels', async () => {
+  const pixels = Uint8Array.from([239, 15, 9, 0, 0, 70, 2, 3, 2, 4, 12, 245]);
+  const bytes = writeRgbPng(2, 2, pixels);
+  const png = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
+  );
+  const base = await decodeCountryPaddingRaster(png);
+  const patch = await decodePatchRaster(png);
+  const reference = {
+    width: 2,
+    height: 2,
+    ids: [239, 0, 2, 4],
+    padding: [15, 0, 3, 12],
+    distance: [9, 70, 2, 245],
+  };
+  for (const y of [-0.2, 0, 0.25, 0.5, 1, 1.5]) {
+    for (const x of [-0.25, 0, 0.5, 0.98, 1, 1.25]) {
+      const expected = sampleRasterLabelAtPixel(reference, x, y);
+      assert.deepEqual(sampleRasterLabelAtPixel(base, x, y), expected);
+      assert.deepEqual(sampleRasterLabelAtPixel(patch, x, y), expected);
+    }
+  }
+});
+
+test('streaming country and patch readers reject out-of-range IDs and invalid padding', async () => {
+  for (const pixel of [
+    [240, 0, 0],
+    [1, 16, 0],
+    [0, 1, 10],
+  ]) {
+    const bytes = writeRgbPng(1, 1, Uint8Array.from(pixel));
+    const png = bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength,
+    );
+    await assert.rejects(decodeCountryPaddingRaster(png), /Invalid country/);
+    await assert.rejects(decodePatchRaster(png), /Invalid country/);
+  }
 });
 
 test('runtime PNG rejects changed bytes before decoding', async () => {

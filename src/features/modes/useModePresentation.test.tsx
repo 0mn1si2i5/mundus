@@ -184,7 +184,13 @@ describe('current Reshaped Earth field', () => {
       unitsById: new Map([[unit.id, unit]]),
       unitsByRasterId: new Map([[unit.rasterId, unit]]),
       values: new Map([[unit.id, value]]),
-      ids: { width: 1, height: 1, ids: new Uint32Array([0]) },
+      ids: {
+        width: 1,
+        height: 1,
+        idPadding: new Uint8Array([0, 0]),
+        distance: new Uint8Array([255]),
+        distanceCap: 255,
+      },
       inverse: null,
       graphicsUnavailable: false,
     } satisfies ReshapedDataset;

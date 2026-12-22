@@ -9,7 +9,12 @@ import gdpUrl from '../../data/generated/reshaped-earth/inverse-gdp.bin?url';
 import co2Url from '../../data/generated/reshaped-earth/inverse-co2.bin?url';
 import lightsUrl from '../../data/generated/reshaped-earth/inverse-lights.bin?url';
 import { RESHAPED_METRIC_BITS, type ReshapedMetricId } from './metrics';
-import { decodePngRgb } from './pngCore.mjs';
+import {
+  decodeCountryPaddingRaster,
+  decodePatchRaster,
+  type CountryRaster,
+  type PatchRaster,
+} from './pngCore.mjs';
 import { decodeInverse, type InverseField } from './inverseFormat.mjs';
 import { decodeUnits, decodeValues } from './metadata.mjs';
 import { getRuntimeQualityProfile } from '../globe/quality';
@@ -21,7 +26,7 @@ export type {
   ReshapedRasterSample,
 } from './labelSampling.mjs';
 
-export { decodePngRgb } from './pngCore.mjs';
+export { decodePngRgb, decodeCountryPaddingRaster } from './pngCore.mjs';
 export interface ReshapedUnit {
   id: string;
   rasterId: number;
@@ -59,7 +64,7 @@ export interface ReshapedDataset {
   unitsById: ReadonlyMap<string, ReshapedUnit>;
   unitsByRasterId: ReadonlyMap<number, ReshapedUnit>;
   values: ReadonlyMap<string, ReshapedValueRow>;
-  ids: DecodedIdRaster | null;
+  ids: CountryRaster | null;
   patchAtlas?: ReshapedPatchAtlas;
   inverse: InverseField | null;
   graphicsUnavailable: boolean;
@@ -81,12 +86,14 @@ export interface ReshapedPatch {
   countryPaddingBits: number;
   atlas: { x: number; y: number; width: number; height: number };
 }
-export interface ReshapedPatchAtlas {
+export interface ReshapedPatchAtlas<
+  Raster extends DecodedIdRaster | PatchRaster = PatchRaster,
+> {
   width: number;
   height: number;
   scale: number;
   patches: readonly ReshapedPatch[];
-  raster: DecodedIdRaster;
+  raster: Raster;
 }
 
 // These rewritten URLs live in the lazy mode chunk. Fetching an asset remains
@@ -152,7 +159,7 @@ export async function loadReshapedPatches(
     descriptor.patches.length > 64
   )
     throw new Error('Invalid Reshaped Earth patch atlas metadata');
-  const raster = await decodeCountryPaddingRaster(png);
+  const raster = await decodePatchRaster(png);
   if (raster.width !== descriptor.width || raster.height !== descriptor.height)
     throw new Error('Reshaped Earth patch atlas dimensions differ');
   return {
@@ -186,7 +193,7 @@ export async function loadReshapedData(
   }
   const graphicsUnavailable = typeof DecompressionStream === 'undefined';
   const lowQuality = getRuntimeQualityProfile().level === 'low';
-  let ids: DecodedIdRaster | null = previous?.ids ?? null,
+  let ids: CountryRaster | null = previous?.ids ?? null,
     inverse: InverseField | null = null;
   if (!graphicsUnavailable) {
     [ids, inverse] = await Promise.all([
@@ -220,7 +227,7 @@ export async function loadReshapedData(
     metric,
   };
 }
-/** This shared raster drives GPU upload, picking and restored-point results. */
+/** Planar reference for verifying the streaming decoder’s low-quality sampling. */
 export function displayIdRaster(
   raster: DecodedIdRaster,
   low: boolean,
@@ -252,41 +259,13 @@ export function displayIdRaster(
       : {}),
   };
 }
-export async function decodeCountryPaddingRaster(
-  buffer: ArrayBuffer,
-  sample: 1 | 2 = 1,
-): Promise<DecodedIdRaster> {
-  const raster = await decodePngRgb(buffer, { sample });
-  const ids = new Uint32Array(raster.ids.length);
-  const padding = new Uint8Array(ids.length);
-  const distance = new Uint8Array(ids.length);
-  for (let i = 0; i < ids.length; i += 1) {
-    const pixel = raster.ids[i]!;
-    const id = pixel >>> 16,
-      bits = (pixel >>> 8) & 255;
-    if (id > 239 || bits > 15 || (id === 0 && bits !== 0))
-      throw new Error('Invalid country/padding PNG channels');
-    ids[i] = id;
-    padding[i] = bits;
-    distance[i] = Math.round((pixel & 255) / sample);
-  }
-  return {
-    width: raster.width,
-    height: raster.height,
-    ids,
-    padding,
-    distance,
-    distanceCap: Math.round(255 / sample),
-  };
-}
-
 export function sampleReshapedPadding(
-  raster: DecodedIdRaster | null,
+  raster: DecodedIdRaster | CountryRaster | null,
   latitude: number,
   longitude: number,
   metric: ReshapedMetricId,
 ): boolean {
-  if (!raster?.padding) return false;
+  if (!raster) return false;
   return (
     (sampleReshapedLabel(raster, latitude, longitude).padding &
       (1 << RESHAPED_METRIC_BITS[metric])) !==
@@ -294,7 +273,7 @@ export function sampleReshapedPadding(
   );
 }
 export function sampleReshapedId(
-  raster: DecodedIdRaster | null,
+  raster: DecodedIdRaster | CountryRaster | null,
   latitude: number,
   longitude: number,
 ): number {

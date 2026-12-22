@@ -1556,7 +1556,7 @@ test.describe('label GPU agreement', () => {
       distance: new Uint8Array(4).fill(128),
       distanceCap: 128,
     };
-    const atlas: ReshapedPatchAtlas = {
+    const atlas: ReshapedPatchAtlas<DecodedIdRaster> = {
       width: 140,
       height: 70,
       scale: 8,

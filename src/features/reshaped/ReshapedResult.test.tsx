@@ -241,7 +241,13 @@ describe('ReshapedResult', () => {
               status: 'ready',
               data: {
                 ...dataset,
-                ids: { width: 1, height: 1, ids: new Uint32Array([0]) },
+                ids: {
+                  width: 1,
+                  height: 1,
+                  idPadding: new Uint8Array([0, 0]),
+                  distance: new Uint8Array([255]),
+                  distanceCap: 255,
+                },
               },
               retry: vi.fn(),
             },

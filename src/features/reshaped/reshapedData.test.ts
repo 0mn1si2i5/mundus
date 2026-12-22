@@ -8,6 +8,7 @@ import {
   sampleReshapedId,
   sampleReshapedPadding,
   sampleReshapedPatchLabel,
+  type DecodedIdRaster,
   type ReshapedPatchAtlas,
   type ReshapedDataset,
   type ReshapedUnit,
@@ -21,7 +22,7 @@ afterEach(() => {
 });
 
 describe('local ID atlas picking', () => {
-  const patchAtlas = (): ReshapedPatchAtlas => {
+  const patchAtlas = (): ReshapedPatchAtlas<DecodedIdRaster> => {
     const width = 70,
       height = 70;
     const patch = {
@@ -145,7 +146,13 @@ describe('shared Reshaped Earth display raster', () => {
       unitsById: new Map(units.map((unit) => [unit.id, unit])),
       unitsByRasterId: new Map(units.map((unit) => [unit.rasterId, unit])),
       values: new Map(),
-      ids,
+      ids: {
+        width: ids.width,
+        height: ids.height,
+        idPadding: new Uint8Array([...ids.ids].flatMap((id) => [id, 0])),
+        distance: new Uint8Array(ids.width * ids.height).fill(255),
+        distanceCap: 255,
+      },
       inverse: null,
       graphicsUnavailable: false,
       metric: 'population',
