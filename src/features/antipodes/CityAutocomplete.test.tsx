@@ -15,15 +15,6 @@ const beijing: GeoNamesCity = {
   population: 11716620,
   featureCode: 'PPLC',
   aliases: [],
-  search: {
-    nameEn: 'beijing',
-    nameZh: '北京',
-    countryEn: 'china',
-    countryZh: '中国',
-    adminEn: 'beijing',
-    adminZh: '北京',
-    aliases: [],
-  },
 };
 
 const cities: readonly GeoNamesCity[] = [
@@ -39,15 +30,6 @@ const cities: readonly GeoNamesCity[] = [
     population: 8804190,
     featureCode: 'PPL',
     aliases: ['紐約市'],
-    search: {
-      nameEn: 'new york city',
-      nameZh: '纽约市',
-      countryEn: 'united states',
-      countryZh: '美国',
-      adminEn: 'new york',
-      adminZh: '纽约州',
-      aliases: ['紐約市'],
-    },
   },
 ];
 
@@ -57,13 +39,6 @@ const fallbackCity: GeoNamesCity = {
   name: { en: 'Fallback City', zh: 'Fallback City' },
   nameZhFallback: true,
   admin1: { en: 'Fallback Region', zh: 'Fallback Region' },
-  search: {
-    ...beijing.search,
-    nameEn: 'fallback city',
-    nameZh: 'fallback city',
-    adminEn: 'fallback region',
-    adminZh: 'fallback region',
-  },
 };
 
 const ambiguousCities: readonly GeoNamesCity[] = [
@@ -75,15 +50,6 @@ const ambiguousCities: readonly GeoNamesCity[] = [
     country: { en: 'Example', zh: '示例国' },
     admin1: { en: 'Central', zh: '中央州' },
     point: { latitude: 10.12345, longitude: -20.54321 },
-    search: {
-      ...beijing.search,
-      nameEn: 'springfield',
-      nameZh: '春田',
-      countryEn: 'example',
-      countryZh: '示例国',
-      adminEn: 'central',
-      adminZh: '中央州',
-    },
   },
   {
     ...beijing,
@@ -92,15 +58,6 @@ const ambiguousCities: readonly GeoNamesCity[] = [
     country: { en: 'Example', zh: '示例国' },
     admin1: { en: 'Central', zh: '中央州' },
     point: { latitude: -11.23456, longitude: 21.65432 },
-    search: {
-      ...beijing.search,
-      nameEn: 'springfield',
-      nameZh: '春田',
-      countryEn: 'example',
-      countryZh: '示例国',
-      adminEn: 'central',
-      adminZh: '中央州',
-    },
   },
 ];
 

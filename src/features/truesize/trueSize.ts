@@ -1,9 +1,7 @@
 import type { Position } from 'geojson';
 import type { GeoPoint } from '../antipodes/geography';
-import { COUNTRY_NAMES } from '../globe/countryNames';
 import { getCountryDataset, type CountryFeature } from '../globe/countryData';
 import {
-  TRUE_SIZE_DEFAULT_COUNTRY,
   areaKm2,
   mercatorInflation,
   outlineRings,
@@ -11,28 +9,6 @@ import {
   trueSizeAnchor,
   type PlacedCountry,
 } from './trueSizeGeometry';
-
-export { TRUE_SIZE_DEFAULT_COUNTRY } from './trueSizeGeometry';
-
-let countryIds: ReadonlySet<string> | undefined;
-
-/** Country units that have both a 1:110m geometry and a reviewed name. */
-export function trueSizeCountryIds(): ReadonlySet<string> {
-  countryIds ??= new Set(
-    getCountryDataset()
-      .countries.features.map((feature) => feature.properties.countryId)
-      .filter((id) => Object.hasOwn(COUNTRY_NAMES, id)),
-  );
-  return countryIds;
-}
-
-export function isTrueSizeCountry(value: string | null): value is string {
-  return value !== null && trueSizeCountryIds().has(value);
-}
-
-export function parseTrueSizeCountryParam(value: string | null): string {
-  return isTrueSizeCountry(value) ? value : TRUE_SIZE_DEFAULT_COUNTRY;
-}
 
 export interface TrueSizePlacement {
   countryId: string;

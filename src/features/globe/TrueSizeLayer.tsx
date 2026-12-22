@@ -5,10 +5,7 @@ import type { Geometry, Position } from 'geojson';
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { useAppStore } from '../../state/appStore';
-import {
-  TRUE_SIZE_DEFAULT_COUNTRY,
-  placeTrueSizeCountry,
-} from '../truesize/trueSize';
+import type { TrueSizePlacement } from '../truesize/trueSize';
 import { geoToVector3 } from './geo';
 import { Marker } from './Marker';
 import type { QualityProfile } from './quality';
@@ -77,45 +74,31 @@ function createFillTexture(width: number) {
  */
 export default function TrueSizeLayer({
   profile,
+  placement,
 }: {
+  placement: TrueSizePlacement;
   profile: QualityProfile;
 }) {
   const point = useAppStore((state) => state.point);
-  const countryId = useAppStore(
-    (state) => state.trueSizeCountry ?? TRUE_SIZE_DEFAULT_COUNTRY,
-  );
   const invalidate = useThree((state) => state.invalidate);
-  const placement = useMemo(
-    () => placeTrueSizeCountry(countryId, point),
-    [countryId, point],
-  );
-
   const fill = useMemo(
     () => createFillTexture(profile.textureWidth),
     [profile.textureWidth],
   );
   useEffect(() => () => fill.texture.dispose(), [fill]);
   useEffect(() => {
-    fill.draw(placement?.placed.geometry ?? null);
+    fill.draw(placement.placed.geometry);
     invalidate();
   }, [fill, invalidate, placement]);
 
   const outline = useMemo(
     () =>
-      placement
-        ? ringSegments(
-            placement.placed.rings,
-            TRUE_SIZE_RENDERING.outline.radius,
-          )
-        : [],
-    [placement],
+      ringSegments(placement.placed.rings, TRUE_SIZE_RENDERING.outline.radius),
+    [placement.placed.rings],
   );
   const home = useMemo(
-    () =>
-      placement
-        ? ringSegments(placement.homeRings, TRUE_SIZE_RENDERING.home.radius)
-        : [],
-    [placement],
+    () => ringSegments(placement.homeRings, TRUE_SIZE_RENDERING.home.radius),
+    [placement.homeRings],
   );
   const markerPosition = useMemo(() => geoToVector3(point, 1.012), [point]);
 

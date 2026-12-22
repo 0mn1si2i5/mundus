@@ -30,13 +30,15 @@ bits are rejected. Chinese search results mark canonical fallbacks as
 The compact index has 6,953 ID-sorted rows, E5 coordinates, a lexical string
 table, complete accepted Chinese aliases, bounded additional English aliases,
 and one integer flag bitset per row. Of those rows, 3,862 have real Chinese
-labels and 3,091 use canonical fallbacks. The committed asset is 793,897 raw
-bytes and 277,446 gzip bytes. Its static decoded estimate is 3,175,588 bytes.
-Including decoder-precomputed,
-deduplicated normalized display/country/admin/alias fields, per-city search
-objects, and alias references, the conservative runtime total is 4,819,872
-bytes, below the 8 MiB gate. Its SHA-256 is
-`44fa1d6c1d2226b0fc1381318710f19833f4fb2ef970902c9dde89f41cd5ca28`.
+labels and 3,091 use canonical fallbacks. The committed asset is 793,875 raw
+bytes and 277,530 gzip bytes. Its static decoded estimate is 3,175,500 bytes.
+The first valid query builds the deduplicated, normalized search fields and
+alias references. The manifest estimates 4,819,728 bytes for the decoded and
+searchable records. The separate search array and the nearest-city index add
+one reference and three doubles per city (222,496 bytes at 8 bytes per
+reference). The combined estimate stays below 8 MiB. Climate Twins needs
+neither index. The asset SHA-256 is
+`7de1d5231b82c040ab159f79c73a9617068d4bf5704daca811340ab004df0c1d`.
 
 The redistributed CC BY 4.0 immutable build input uses schema 2 and is 2,814,375
 bytes with SHA-256
@@ -57,8 +59,9 @@ forward replacement failure. If rollback itself fails, every restore is still
 attempted, errors are aggregated, and recoverable staging/backups are retained.
 The rolling URLs alone are not a rebuild identity.
 
-The visible relation searches this same immutable index independently from the
-exact origin and exact antipode. Results mean nearest eligible represented
+The two endpoints search the same immutable index independently. A dot
+product compares unit vectors on the sphere. Near ties and the final displayed
+distance use the haversine formula. Results mean nearest eligible represented
 major city, not nearest settlement, administrative boundary, or built area;
 distance ties retain the index's deterministic population and GeoNames ID
 ordering.

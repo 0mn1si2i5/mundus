@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
@@ -8,7 +9,11 @@ import {
   type MouseEvent,
 } from 'react';
 import type { Locale } from '../../i18n/messages';
-import { searchGeoNamesCities, type GeoNamesCity } from './geonamesCities';
+import {
+  geoNamesSearchIndex,
+  searchGeoNamesCities,
+  type GeoNamesCity,
+} from './geonamesCities';
 import type { GeoNamesCityLoadState } from './useGeoNamesCityIndex';
 import styles from './CityAutocomplete.module.css';
 
@@ -38,6 +43,18 @@ const COPY = {
   },
 } as const;
 
+// Keep the diagnostic tied to the actual lookup used to populate the list.
+function measureSearch(
+  cities: readonly GeoNamesCity[] | null,
+  query: string,
+  locale: Locale,
+) {
+  if (!cities || !query) return { results: [], duration: 0 };
+  const started = performance.now();
+  const results = searchGeoNamesCities(cities, query, locale);
+  return { results, duration: performance.now() - started };
+}
+
 export function CityAutocomplete({
   locale,
   loadState,
@@ -53,10 +70,11 @@ export function CityAutocomplete({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const copy = COPY[locale];
-  const results =
-    loadState.status === 'ready'
-      ? searchGeoNamesCities(loadState.data, query, locale)
-      : [];
+  const cities = loadState.data;
+  const { results, duration } = useMemo(
+    () => measureSearch(cities, query, locale),
+    [cities, query, locale],
+  );
   const visible = open && results.length > 0;
   const ambiguous = new Set<string>();
   if (visible) {
@@ -120,6 +138,9 @@ export function CityAutocomplete({
       event.preventDefault();
       select(results[active]);
     } else if (event.key === 'Escape' || event.key === 'Tab') {
+      // The first Escape dismisses suggestions. A subsequent Escape can
+      // still invoke the search input's native clear action.
+      if (event.key === 'Escape' && open) event.preventDefault();
       setOpen(false);
       setActive(-1);
     }
@@ -148,7 +169,7 @@ export function CityAutocomplete({
       className={styles.root}
       ref={root}
       onBlur={closeForFocusLeave}
-      data-city-search-ms="0.000"
+      data-city-search-ms={duration.toFixed(3)}
     >
       <label htmlFor={`${listboxId}-input`}>{copy.label}</label>
       <input
@@ -171,17 +192,12 @@ export function CityAutocomplete({
         spellCheck={false}
         onFocus={() => {
           if (loadState.status === 'idle') loadState.load();
+          // Only the search field needs normalized names. Prepare them on
+          // focus, before the first key, even when the query is still empty.
+          if (cities) geoNamesSearchIndex(cities);
           if (results.length) setOpen(true);
         }}
         onChange={(event) => {
-          if (loadState.status === 'ready') {
-            const started = performance.now();
-            searchGeoNamesCities(loadState.data, event.target.value, locale);
-            root.current?.setAttribute(
-              'data-city-search-ms',
-              (performance.now() - started).toFixed(3),
-            );
-          }
           setQuery(event.target.value);
           setOpen(true);
           setActive(-1);

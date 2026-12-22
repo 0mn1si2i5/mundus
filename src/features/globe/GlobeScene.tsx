@@ -26,9 +26,8 @@ import { useAppStore } from '../../state/appStore';
 import {
   createCountryHighlightTexture,
   createCountryTexture,
-  getCountryDataset,
-  type CountryFeature,
-} from './countryData';
+} from './countryTexture';
+import { getCountryDataset, type CountryFeature } from './countryData';
 import {
   antipodeOf,
   createAntipodeCrossSection,
@@ -51,13 +50,9 @@ import {
 } from './rendering';
 import type { GeoPoint } from './geo';
 import type { AntipodeRelation } from '../antipodes/relation';
-import {
-  AntipodeRelationLayer,
-  type AntipodeRelationDiagnosticHandle,
-} from './AntipodeRelationLayer';
+import type { AntipodeRelationDiagnosticHandle } from './AntipodeRelationLayer';
 import { VectorGlobeLayer, type VectorGlobeState } from './VectorGlobeLayer';
 import type { VectorGlobeResources } from './vectorGlobe';
-import { getCountryLabelAnchorForId } from './countryLabel';
 import { type SurnameLabelHiddenReason } from './surnameLabelLayout';
 import {
   shrinkBlockedWordmarkSlot,
@@ -89,15 +84,36 @@ import {
   getSurnameCameraFocusPoint,
   SURNAME_FOCUS_RETRY_OFFSETS,
 } from './surnameLabelLayout';
-import { SurnameMapLabelLayer } from './SurnameMapLabelLayer';
-import { IsolationLayer } from './IsolationLayer';
-import { CircleLayer } from './CircleLayer';
-import { CityReachFieldLayer } from './CityReachFieldLayer';
-import { ClimateLayer } from './ClimateLayer';
 import type { CityReachFrame } from '../isolation/cityReachTypes';
 import type { IsolationGlobePresentation } from '../modes/useModePresentation';
 import type { ReshapedMappingHandle } from './ReshapedLayer';
 import type { GlobePresentation } from '../modes/useModePresentation';
+const AntipodeRelationLayer = lazy(() =>
+  import('./AntipodeRelationLayer').then((module) => ({
+    default: module.AntipodeRelationLayer,
+  })),
+);
+const IsolationLayer = lazy(() =>
+  import('./IsolationLayer').then((module) => ({
+    default: module.IsolationLayer,
+  })),
+);
+const CircleLayer = lazy(() =>
+  import('./CircleLayer').then((module) => ({ default: module.CircleLayer })),
+);
+const ClimateLayer = lazy(() =>
+  import('./ClimateLayer').then((module) => ({ default: module.ClimateLayer })),
+);
+const CityReachFieldLayer = lazy(() =>
+  import('./CityReachFieldLayer').then((module) => ({
+    default: module.CityReachFieldLayer,
+  })),
+);
+const SurnameMapLabelLayer = lazy(() =>
+  import('./SurnameMapLabelLayer').then((module) => ({
+    default: module.SurnameMapLabelLayer,
+  })),
+);
 const ReshapedLayer = lazy(() =>
   import('./ReshapedLayer').then((module) => ({
     default: module.ReshapedLayer,
@@ -137,6 +153,7 @@ interface GlobeSceneProps {
   benchmarkActive: boolean;
   recordBenchmarkFrame: (timestamp: number) => void;
   keyboardController: Ref<GlobeKeyboardController>;
+  trueSize: GlobePresentation['trueSize'];
   showAntipodes: boolean;
   antipodeDragActive: boolean;
   dragDiagnosticsEnabled: boolean;
@@ -182,6 +199,7 @@ export function GlobeScene({
   benchmarkActive,
   recordBenchmarkFrame,
   keyboardController,
+  trueSize,
   showAntipodes,
   antipodeDragActive,
   dragDiagnosticsEnabled,
@@ -389,10 +407,12 @@ export function GlobeScene({
   );
   const surnameAnchor = useMemo(
     () =>
-      selectedSurnameMapLabel
-        ? getCountryLabelAnchorForId(selectedSurnameMapLabel.countryId)
+      selectedSurnameMapLabel && surnameRuntime
+        ? surnameRuntime.getCountryLabelAnchorForId(
+            selectedSurnameMapLabel.countryId,
+          )
         : null,
-    [selectedSurnameMapLabel],
+    [selectedSurnameMapLabel, surnameRuntime],
   );
   const renderedCountriesById = useMemo(
     () =>
@@ -416,7 +436,7 @@ export function GlobeScene({
         !renderedCountriesById.has(label.countryId)
       )
         return [];
-      const anchor = getCountryLabelAnchorForId(label.countryId);
+      const anchor = surnameRuntime.getCountryLabelAnchorForId(label.countryId);
       if (!anchor) return [];
       const wordmark = label.wordmark;
       if (!wordmark) return [];
@@ -1250,19 +1270,21 @@ export function GlobeScene({
           />
         )}
         {vectorReady && surnameLabelEntries.length > 0 ? (
-          <SurnameMapLabelLayer
-            key={`surname-label-layer:${wordmarkKey}`}
-            entries={surnameLabelEntries}
-            wordmarkKey={wordmarkKey}
-            selectedCountryId={selectedCountry?.countryId ?? null}
-            cameraFocusTarget={cameraTarget}
-            onVisibilityChange={onSurnameLabelVisibilityChange}
-            onLayoutChange={onSurnameLabelLayoutChange}
-            onSelectedLabelBlocked={handleSelectedSurnameLabelBlocked}
-            cameraGestureActiveRef={cameraGestureActiveRef}
-            pointerActiveRef={pointerActiveRef}
-            globeGroupRef={group}
-          />
+          <Suspense fallback={null}>
+            <SurnameMapLabelLayer
+              key={`surname-label-layer:${wordmarkKey}`}
+              entries={surnameLabelEntries}
+              wordmarkKey={wordmarkKey}
+              selectedCountryId={selectedCountry?.countryId ?? null}
+              cameraFocusTarget={cameraTarget}
+              onVisibilityChange={onSurnameLabelVisibilityChange}
+              onLayoutChange={onSurnameLabelLayoutChange}
+              onSelectedLabelBlocked={handleSelectedSurnameLabelBlocked}
+              cameraGestureActiveRef={cameraGestureActiveRef}
+              pointerActiveRef={pointerActiveRef}
+              globeGroupRef={group}
+            />
+          </Suspense>
         ) : null}
         <mesh
           ref={baseSurface}
@@ -1393,13 +1415,15 @@ export function GlobeScene({
             />
             <AntipodeCrossSection section={crossSection} />
             {antipodeRelation ? (
-              <AntipodeRelationLayer
-                ref={antipodeRelationDiagnostic}
-                relation={antipodeRelation}
-                onArcCount={onAntipodeRelationArcCount}
-                onMarkerSize={onAntipodeCityMarkerSize}
-                onFocusEvidence={onAntipodeRelationFocusEvidence}
-              />
+              <Suspense fallback={null}>
+                <AntipodeRelationLayer
+                  ref={antipodeRelationDiagnostic}
+                  relation={antipodeRelation}
+                  onArcCount={onAntipodeRelationArcCount}
+                  onMarkerSize={onAntipodeCityMarkerSize}
+                  onFocusEvidence={onAntipodeRelationFocusEvidence}
+                />
+              </Suspense>
             ) : null}
             <CenterCandleGlow
               active={antipodeDragActive}
@@ -1410,18 +1434,24 @@ export function GlobeScene({
             />
           </>
         ) : null}
-        {isolation ? <IsolationLayer isolation={isolation} /> : null}
-        {activeMode === 'truesize' ? (
+        {isolation ? (
           <Suspense fallback={null}>
-            <TrueSizeLayer profile={profile} />
+            <IsolationLayer isolation={isolation} />
+          </Suspense>
+        ) : null}
+        {trueSize ? (
+          <Suspense fallback={null}>
+            <TrueSizeLayer profile={profile} placement={trueSize} />
           </Suspense>
         ) : null}
         {circle ? (
           <>
-            <CircleLayer
-              circle={circle}
-              sphereSegments={profile.sphereSegments}
-            />
+            <Suspense fallback={null}>
+              <CircleLayer
+                circle={circle}
+                sphereSegments={profile.sphereSegments}
+              />
+            </Suspense>
             <Marker
               position={circleMarkerPosition}
               color={CIRCLE_RENDERING.centreMarker.color}
@@ -1440,32 +1470,36 @@ export function GlobeScene({
           </Suspense>
         )}
         {climate?.dataset && vectorResources ? (
-          <ClimateLayer
-            key={`climate:${vectorRenderSampleKey}`}
-            surface={vectorResources.surface}
-            dataset={climate.dataset}
-            selectedValue={climate.selectedValue}
-            latitude={climate.latitude}
-          />
+          <Suspense fallback={null}>
+            <ClimateLayer
+              key={`climate:${vectorRenderSampleKey}`}
+              surface={vectorResources.surface}
+              dataset={climate.dataset}
+              selectedValue={climate.selectedValue}
+              latitude={climate.latitude}
+            />
+          </Suspense>
         ) : null}
         {isolation?.view === 'field' &&
         isolation.field.metadata &&
         vectorResources ? (
-          <CityReachFieldLayer
-            key={`city-reach:${vectorRenderSampleKey}`}
-            surface={vectorResources.surface}
-            metadata={isolation.field.metadata}
-            frame={isolation.field.frame}
-            pendingFrame={isolation.field.pendingFrame}
-            selectedOwnerIndex={
-              isolation.fieldSelection?.status === 'owned'
-                ? isolation.fieldSelection.ownerIndex
-                : null
-            }
-            commitFrame={isolation.field.commitFrame}
-            rejectFrame={isolation.field.rejectFrame}
-            onRendered={onIsolationFieldRendered}
-          />
+          <Suspense fallback={null}>
+            <CityReachFieldLayer
+              key={`city-reach:${vectorRenderSampleKey}`}
+              surface={vectorResources.surface}
+              metadata={isolation.field.metadata}
+              frame={isolation.field.frame}
+              pendingFrame={isolation.field.pendingFrame}
+              selectedOwnerIndex={
+                isolation.fieldSelection?.status === 'owned'
+                  ? isolation.fieldSelection.ownerIndex
+                  : null
+              }
+              commitFrame={isolation.field.commitFrame}
+              rejectFrame={isolation.field.rejectFrame}
+              onRendered={onIsolationFieldRendered}
+            />
+          </Suspense>
         ) : null}
       </group>
       <OrbitControls

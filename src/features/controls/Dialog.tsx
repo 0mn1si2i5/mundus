@@ -1,4 +1,9 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Dialog.module.css';
 
@@ -33,7 +38,9 @@ export function Dialog({
   const dialog = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  // The lazy dialog can replace the loading portal in one commit. Move focus
+  // before paint so the first Escape or Tab always reaches the visible dialog.
+  useLayoutEffect(() => {
     const restoreFocus = document.activeElement;
     const root = document.getElementById('root');
     root?.setAttribute('inert', '');

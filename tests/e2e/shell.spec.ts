@@ -776,3 +776,79 @@ test('keeps the same canvas across lobby, enter, and exit', async ({
   );
   expect(same).toBe(true);
 });
+
+test('@smoke keeps the lobby and sharing usable while globe modules are pending', async ({
+  page,
+}) => {
+  const pending: string[] = [];
+  const requests: string[] = [];
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  page.on('request', (request) => requests.push(request.url()));
+  await page.route(
+    /\/assets\/(?:three|react-three|geo)-[^/]+\.js$/,
+    async (route) => {
+      pending.push(route.request().url());
+      await gate;
+      await route.continue();
+    },
+  );
+  try {
+    await page.goto('./', { waitUntil: 'commit' });
+    await expect(page.locator('#lobby-heading')).toBeVisible();
+    await expect.poll(() => pending.length).toBe(3);
+    expect(
+      requests.filter((url) =>
+        /\/(?:ModeExperience|AboutDialog|ShareDialog|surnameAtlasRuntime|koppenClasses|isolationGeometry)-/.test(
+          url,
+        ),
+      ),
+    ).toEqual([]);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    const share = page.getByRole('button', { name: '分享', exact: true });
+    await share.click();
+    await expect(
+      page.getByRole('dialog', { name: '分享这一视角' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(share).toBeFocused();
+  } finally {
+    release();
+  }
+  await expectSizedGlobeCanvas(page);
+});
+
+test('keeps Escape and focus working while About loads and when it opens', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/AboutDialog-[^/]+\.js$/, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const trigger = page.getByRole('button', { name: '关于', exact: true });
+  const close = page.getByRole('dialog').getByRole('button', { name: '关闭' });
+  try {
+    await page.goto('./');
+    await trigger.click();
+    await expect(close).toBeFocused();
+    await expect(page.locator('#root')).toHaveAttribute('inert', '');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(close).toBeFocused();
+  } finally {
+    release();
+  }
+  const about = page.getByRole('dialog', { name: '关于 Mundus' });
+  await expect(about).toBeVisible();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(about).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});

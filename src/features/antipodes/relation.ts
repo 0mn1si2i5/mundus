@@ -1,4 +1,4 @@
-import { antipodeOf, type GeoPoint } from '../globe/geo';
+import { antipodeOf, type GeoPoint } from './geography';
 import {
   findNearestMajorCity,
   type GeoNamesCity,

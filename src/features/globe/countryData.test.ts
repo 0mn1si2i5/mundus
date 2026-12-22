@@ -3,13 +3,12 @@ import { geoContains } from 'd3-geo';
 import surnameDataset from '../../data/generated/surnames-by-country.json';
 import labelAnchors from '../../data/generated/country-label-anchors.json';
 import atlas50 from '../../data/generated/mundus-countries-50m.json';
+import { countryFeaturesFromTopology, getCountryDataset } from './countryData';
 import {
-  countryFeaturesFromTopology,
   getBoundedTextureAnisotropy,
-  getCountryDataset,
   getCountryHighlightTextureWidth,
   getCountryTextureStyle,
-} from './countryData';
+} from './countryTexture';
 import {
   getCountryLabelAngularFootprintDegrees,
   getCountryLabelWorldWidth,

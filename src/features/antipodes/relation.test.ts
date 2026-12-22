@@ -20,15 +20,6 @@ function city(
     population,
     featureCode: 'PPL',
     aliases: [],
-    search: {
-      nameEn: name.toLowerCase(),
-      nameZh: name.toLowerCase(),
-      countryEn: '',
-      countryZh: '',
-      adminEn: '',
-      adminZh: '',
-      aliases: [],
-    },
   };
 }
 

@@ -96,8 +96,8 @@ export function solarPosition(timestampMs: number): SolarPosition {
 export function observeSun(
   point: GeoPoint,
   timestampMs: number,
+  position = solarPosition(timestampMs),
 ): SolarObservation {
-  const position = solarPosition(timestampMs);
   const latitude = degToRad(point.latitude);
   const declination = degToRad(position.declinationDegrees);
   const date = new Date(timestampMs);
