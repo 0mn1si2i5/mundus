@@ -8,6 +8,8 @@ import {
   REGION_NAMES,
   areaNameZh,
   geonamesCountryNameZh,
+  ghslCountryNameZh,
+  ghslCountryById,
 } from '../src/features/globe/countryNames.ts';
 
 const HAN = /\p{Script=Han}/u;
@@ -68,9 +70,9 @@ export async function verifyCountryNames(root = process.cwd()) {
     `${reshapedManifest.derivedAssets['units.json'].path}`,
   );
   for (const unit of reshapedUnits.units)
-    assert.equal(
-      COUNTRY_NAMES[unit.id]?.en,
-      unit.name.en,
+    assert.deepEqual(
+      COUNTRY_NAMES[unit.id],
+      unit.name,
       `Reshaped Earth unit ${unit.id} is not in the country table`,
     );
 
@@ -84,14 +86,19 @@ export async function verifyCountryNames(root = process.cwd()) {
     );
   }
 
-  const ghslNames = new Set([
-    ...isolation.cities.map((row) => isolation.strings[row[6]]),
-    ...reach.cities.map((city) => city.country.en),
-  ]);
-  for (const name of ghslNames)
+  for (const row of isolation.cities) {
+    const name = isolation.strings[row[6]];
+    assert.ok(GHSL_COUNTRY_AREAS[name], `Unknown GHSL country ${name}`);
+    assert.equal(
+      isolation.strings[row[7]],
+      ghslCountryNameZh(name),
+      `Urban Proximity city ${row[0]} needs the reviewed name for ${name}`,
+    );
+  }
+  for (const id of reach.countries)
     assert.ok(
-      GHSL_COUNTRY_AREAS[name],
-      `GHSL country ${name} has no reviewed Chinese name`,
+      ghslCountryById(id),
+      `City reach country ${id} has no reviewed name`,
     );
   return Object.keys(COUNTRY_NAMES).length + Object.keys(REGION_NAMES).length;
 }

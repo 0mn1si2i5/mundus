@@ -89,16 +89,15 @@ export interface DecodedOwnerTile {
   y: number;
   width: number;
   height: number;
-  /** Raw data bytes: north-first rows, no colour conversion, alpha fixed at 255. */
-  rgba: Uint8Array;
+  /** North-first owner codes, shared with the GPU as low/high byte pairs. */
   owners: Uint16Array;
 }
 
 export interface DecodedDensityTexture {
   width: number;
   height: number;
-  /** Shared across all levels; density is in R, G/B are zero, alpha is opaque. */
-  rgba: Uint8Array;
+  /** One R8 density value per pixel, shared across all levels. */
+  values: Uint8Array;
 }
 
 export interface CityReachFrame {

@@ -1,3 +1,4 @@
+import { ownerTextureBytes } from './cityReachPixels';
 import { webcrypto } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,15 +13,18 @@ import {
 } from './cityReachData';
 import { CITY_REACH_LEVELS } from './cityReachLevel';
 import type {
+  CityReachCity,
   CityReachFrame,
   CityReachTextureAsset,
   CityReachQuality,
   CityReachQualityTier,
 } from './cityReachTypes';
+import { encodeCityTable } from './cityReachTable';
+import { GHSL_COUNTRY_AREAS } from '../globe/countryNames';
 
 function sourceFixture() {
   const cities = {
-    formatVersion: 1,
+    formatVersion: 2,
     referenceYear: 2025,
     universeMinPopulation: 100_000,
     cities: [
@@ -87,10 +91,10 @@ function sourceFixture() {
           stride,
           width,
           height,
-          gpuBytes: width * height * 4,
-          densityGpuBytes: width * height * 4,
+          gpuBytes: width * height * 2,
+          densityGpuBytes: width * height,
           cpuOwnerBytes: width * height * 2,
-          transitionGpuBytes: width * height * 12,
+          transitionGpuBytes: width * height * 5,
         },
       ];
     }),
@@ -128,6 +132,7 @@ function sourceFixture() {
     levels: [...CITY_REACH_LEVELS],
     cityAsset: {
       path: 'src/data/generated/city-reach.json',
+      formatVersion: 2,
       sha256: '0'.repeat(64),
       rawBytes: 1,
       gzipBytes: 1,
@@ -156,6 +161,14 @@ function sourceFixture() {
     },
   };
   return { cities, manifest };
+}
+
+function table(fixture: ReturnType<typeof sourceFixture>) {
+  return encodeCityTable(
+    fixture.cities,
+    fixture.cities.cities as CityReachCity[],
+    GHSL_COUNTRY_AREAS,
+  );
 }
 
 async function identity(bytes: Uint8Array) {
@@ -191,14 +204,14 @@ describe('city reach metadata and owner images', () => {
 
   it('loads the raw city source only when asked and rejects altered original UTF8 bytes', async () => {
     const fixture = sourceFixture();
-    const text = `${JSON.stringify(fixture.cities)}\n`;
+    const text = `${JSON.stringify(table(fixture))}\n`;
     fixture.manifest.cityAsset = {
       ...fixture.manifest.cityAsset,
       ...(await identity(new TextEncoder().encode(text))),
     };
     const sources = {
       manifest: vi.fn(async () => JSON.stringify(fixture.manifest)),
-      cities: vi.fn(async () => text),
+      cities: vi.fn(async () => new TextEncoder().encode(text)),
     };
     expect(sources.cities).not.toHaveBeenCalled();
     const metadata = await loadCityReachMetadata(undefined, sources);
@@ -211,7 +224,9 @@ describe('city reach metadata and owner images', () => {
       zh: null,
     });
     expect(cityReachInspectCity(metadata, 673)?.ownerIndex).toBe(1);
-    sources.cities.mockResolvedValue(text.replace('Conakry', 'Conakrz'));
+    sources.cities.mockResolvedValue(
+      new TextEncoder().encode(text.replace('Conakry', 'Conakrz')),
+    );
     await expect(loadCityReachMetadata(undefined, sources)).rejects.toThrow(
       /SHA-256/,
     );
@@ -230,7 +245,7 @@ describe('city reach metadata and owner images', () => {
       city.name.zh = null;
       city.nameMatchType = 'none';
     }
-    const metadata = decodeCityReachMetadata(fixture.manifest, fixture.cities);
+    const metadata = decodeCityReachMetadata(fixture.manifest, table(fixture));
     expect(metadata.inspectableCities.map((city) => city.id)).toEqual([
       673, 9001, 42,
     ]);
@@ -247,17 +262,17 @@ describe('city reach metadata and owner images', () => {
   it('rejects unknown parents, duplicate GHSL ids, and missing texture coverage', () => {
     const a = sourceFixture();
     a.cities.cities[0]!.parentId = 5;
-    expect(() => decodeCityReachMetadata(a.manifest, a.cities)).toThrow(
+    expect(() => decodeCityReachMetadata(a.manifest, table(a))).toThrow(
       /parent/,
     );
     const b = sourceFixture();
     b.cities.cities[1]!.id = 673;
-    expect(() => decodeCityReachMetadata(b.manifest, b.cities)).toThrow(
+    expect(() => decodeCityReachMetadata(b.manifest, table(b))).toThrow(
       /identity/,
     );
     const c = sourceFixture();
     c.manifest.ownershipAssets[4]!.low![0]!.width = 1;
-    expect(() => decodeCityReachMetadata(c.manifest, c.cities)).toThrow(
+    expect(() => decodeCityReachMetadata(c.manifest, table(c))).toThrow(
       /Incomplete/,
     );
   });
@@ -289,7 +304,10 @@ describe('city reach metadata and owner images', () => {
     }) as typeof document.createElement);
     const decoded = await decodeCityReachOwnerPng(bytes, asset, 300);
     expect([...decoded.owners]).toEqual([1, 256]);
-    expect([...decoded.rgba]).toEqual([...rgba]);
+    const rg = ownerTextureBytes(decoded.owners);
+    expect(rg.byteLength).toBe(4);
+    expect([...rg]).toEqual([1, 0, 0, 1]);
+    expect([rg[0], rg[1], 0, 255, rg[2], rg[3], 0, 255]).toEqual([...rgba]);
     expect(close).toHaveBeenCalledOnce();
     expect(canvases[0]!.width).toBe(0);
     expect(canvases[0]!.height).toBe(0);
@@ -378,7 +396,7 @@ describe('city reach metadata and owner images', () => {
         await identity(bytes),
       );
     Object.assign(fixture.manifest.densityAsset, await identity(densityBytes));
-    const metadata = decodeCityReachMetadata(fixture.manifest, fixture.cities);
+    const metadata = decodeCityReachMetadata(fixture.manifest, table(fixture));
     const fetcher = vi.fn(async (url: URL) => {
       const response = url.pathname.endsWith('density-low.png')
         ? densityBytes
@@ -408,12 +426,10 @@ describe('city reach metadata and owner images', () => {
       getImageData,
     } as unknown as CanvasRenderingContext2D);
     const controller = new AbortController();
-    const frame = await loadCityReachFrame(
-      metadata,
-      4,
-      'low',
-      controller.signal,
-    );
+    const pending = loadCityReachFrame(metadata, 4, 'low', controller.signal);
+    // Both transfers start together, before either response is awaited.
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const frame = await pending;
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls.map(([url]) => url.pathname)).toEqual([
       expect.stringMatching(/\/data\/city-reach\/population-4-low-0-0\.png$/),
@@ -425,7 +441,10 @@ describe('city reach metadata and owner images', () => {
     expect(frame.stride).toBe(4);
     expect(frame.ownerIds).toEqual(new Set([1, 2]));
     expect(frame.grid).toEqual(fixture.manifest.grid);
-    expect([...frame.density.rgba]).toEqual([...densityRgba]);
+    expect(frame.density.values.byteLength).toBe(2);
+    expect(
+      [...frame.density.values].flatMap((value) => [value, 0, 0, 255]),
+    ).toEqual([...densityRgba]);
     const next = await loadCityReachFrame(
       metadata,
       8,
@@ -489,7 +508,7 @@ describe('city reach point lookup', () => {
     frame: CityReachFrame;
   } {
     const source = sourceFixture();
-    const metadata = decodeCityReachMetadata(source.manifest, source.cities);
+    const metadata = decodeCityReachMetadata(source.manifest, table(source));
     const frame: CityReachFrame = {
       level: 4,
       quality: 'low',
@@ -508,10 +527,7 @@ describe('city reach point lookup', () => {
       density: {
         width: 4,
         height: 2,
-        rgba: new Uint8Array([
-          0, 0, 0, 255, 20, 0, 0, 255, 30, 0, 0, 255, 40, 0, 0, 255, 255, 0, 0,
-          255, 40, 0, 0, 255, 50, 0, 0, 255, 60, 0, 0, 255,
-        ]),
+        values: new Uint8Array([0, 20, 30, 40, 255, 40, 50, 60]),
       },
       tiles: [
         {
@@ -520,9 +536,6 @@ describe('city reach point lookup', () => {
           width: 2,
           height: 2,
           owners: new Uint16Array([1, 2, 0, 1]),
-          rgba: new Uint8Array([
-            1, 0, 0, 255, 2, 0, 0, 255, 0, 0, 0, 255, 1, 0, 0, 255,
-          ]),
         },
         {
           x: 2,
@@ -530,9 +543,6 @@ describe('city reach point lookup', () => {
           width: 2,
           height: 2,
           owners: new Uint16Array([65535, 2, 2, 1]),
-          rgba: new Uint8Array([
-            255, 255, 0, 255, 2, 0, 0, 255, 2, 0, 0, 255, 1, 0, 0, 255,
-          ]),
         },
       ],
     };
@@ -603,11 +613,10 @@ describe('city reach point lookup', () => {
     frame.width = 2;
     frame.height = 1088;
     const owners = new Uint16Array(2176).fill(1);
-    const rgba = new Uint8Array(2176 * 4);
     owners[500 * 2] = 2;
     owners[1087 * 2 + 1] = 2;
-    frame.tiles = [{ x: 0, y: 0, width: 2, height: 1088, owners, rgba }];
-    frame.density = { width: 2, height: 1088, rgba: new Uint8Array(2176 * 4) };
+    frame.tiles = [{ x: 0, y: 0, width: 2, height: 1088, owners }];
+    frame.density = { width: 2, height: 1088, values: new Uint8Array(2176) };
     const point = { latitude: 85 - 2000.1 / 30, longitude: 0.01 };
     expect(cityReachPointSelection(point, metadata, frame)).toMatchObject({
       row: 500,
@@ -651,10 +660,9 @@ describe('city reach point lookup', () => {
         width: 2,
         height: 1,
         owners: new Uint16Array([1, 2]),
-        rgba: new Uint8Array(8),
       },
     ];
-    frame.density = { width: 2, height: 1, rgba: new Uint8Array(8) };
+    frame.density = { width: 2, height: 1, values: new Uint8Array(2) };
     for (const longitude of [-180, 180])
       expect(
         cityReachPointSelection({ latitude: 60, longitude }, metadata, frame),

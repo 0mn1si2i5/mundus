@@ -1,7 +1,9 @@
+import { cityReachTextureBudget } from './cityReachPixels';
 import { z } from 'zod';
 import type { Locale } from '../../i18n/messages';
 import type { GeoPoint } from '../globe/geo';
-import { ghslCountryNameZh } from '../globe/countryNames';
+import { ghslCountryById, ghslCountryNameZh } from '../globe/countryNames';
+import { CITY_TABLE_FORMAT_VERSION, expandCityTable } from './cityReachTable';
 import {
   CITY_REACH_DEFAULT,
   CITY_REACH_LEVELS,
@@ -21,46 +23,16 @@ import type {
 } from './cityReachTypes';
 export type * from './cityReachTypes';
 
-const manifestImporters = Object.values(
-  import.meta.glob<string>('../../data/manifests/city-reach.json', {
-    query: '?raw',
-    import: 'default',
-  }),
+const manifestUrl = new URL(
+  '../../data/manifests/city-reach.json',
+  import.meta.url,
 );
-const cityImporters = Object.values(
-  import.meta.glob<string>('../../data/generated/city-reach.json', {
-    query: '?raw',
-    import: 'default',
-  }),
+const citiesUrl = new URL(
+  '../../data/generated/city-reach.json',
+  import.meta.url,
 );
 
 const positiveInteger = z.number().int().positive();
-const pointSchema = z.object({
-  latitude: z.number().finite().min(-90).max(90),
-  longitude: z.number().finite().min(-180).max(180),
-});
-const nameSchema = z.object({ en: z.string(), zh: z.string().nullable() });
-const citySchema = z.object({
-  id: positiveInteger,
-  ownerIndex: positiveInteger,
-  name: nameSchema,
-  country: nameSchema,
-  nameMatchType: z.enum(['override', 'exact', 'none']),
-  population: z.number().finite().min(100_000),
-  point: pointSchema,
-  centrePoint: pointSchema.nullable(),
-  threshold: z.number().finite().nonnegative().nullable(),
-  parentId: positiveInteger.nullable(),
-  status: z.enum([
-    'ok',
-    'root',
-    'no_larger_reachable',
-    'merged_at_resolution',
-    'transport_missing',
-    'disputed',
-  ]),
-  mergedIntoId: positiveInteger.nullable(),
-});
 const assetSchema = z.object({
   path: z.string(),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -103,7 +75,9 @@ const manifestSchema = z.object({
     wrapLongitude: z.boolean(),
   }),
   levels: z.array(z.number()),
-  cityAsset: assetSchema,
+  cityAsset: assetSchema.extend({
+    formatVersion: z.literal(CITY_TABLE_FORMAT_VERSION),
+  }),
   densityAsset: textureSchema,
   qualityTiers: z
     .object({
@@ -152,14 +126,7 @@ export function decodeCityReachMetadata(
     (grid.wrapLongitude && Math.abs(grid.width * grid.step - 360) > 1e-8)
   )
     throw new Error('Invalid city reach grid coverage');
-  const asset = z
-    .object({
-      formatVersion: z.literal(1),
-      referenceYear: z.literal(2025),
-      universeMinPopulation: z.literal(100_000),
-      cities: z.array(citySchema).min(1).max(65534),
-    })
-    .parse(rawCities);
+  const asset = expandCityTable(rawCities, ghslCountryById);
   if (asset.cities.length !== manifest.recordCount)
     throw new Error('City reach record count mismatch');
   const cities: readonly CityReachCity[] = asset.cities;
@@ -208,14 +175,15 @@ export function decodeCityReachMetadata(
   }
   for (const [quality, stride] of [['low', 4]] as const) {
     const tier = manifest.qualityTiers[quality];
+    const budget = cityReachTextureBudget(tier.width * tier.height);
     if (
       tier.stride !== stride ||
       tier.width !== Math.ceil(grid.width / stride) ||
       tier.height !== Math.ceil(grid.height / stride) ||
-      tier.gpuBytes !== tier.width * tier.height * 4 ||
-      tier.densityGpuBytes !== tier.gpuBytes ||
-      tier.cpuOwnerBytes !== tier.width * tier.height * 2 ||
-      tier.transitionGpuBytes !== tier.gpuBytes * 3
+      tier.gpuBytes !== budget.gpuBytes ||
+      tier.densityGpuBytes !== budget.densityGpuBytes ||
+      tier.cpuOwnerBytes !== budget.cpuOwnerBytes ||
+      tier.transitionGpuBytes !== budget.transitionGpuBytes
     )
       throw new Error('Invalid city reach quality budget');
     const density = manifest.densityAsset;
@@ -263,6 +231,15 @@ function throwIfAborted(signal?: AbortSignal) {
     throw new DOMException('City reach loading cancelled', 'AbortError');
 }
 
+// A fetch already owns the complete buffer. Views into pooled storage must
+// cover only their own bytes for both digest verification and PNG decoding.
+function assetBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteLength === bytes.buffer.byteLength
+    ? bytes.buffer
+    : new Uint8Array(bytes).buffer;
+}
+
 async function verifyBytes(
   bytes: Uint8Array,
   expected: { rawBytes: number; sha256: string },
@@ -271,11 +248,9 @@ async function verifyBytes(
   throwIfAborted(signal);
   if (bytes.length !== expected.rawBytes)
     throw new Error('City reach asset byte length mismatch');
-  const buffer = bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+  const hash = new Uint8Array(
+    await crypto.subtle.digest('SHA-256', assetBuffer(bytes)),
+  );
   throwIfAborted(signal);
   if (
     [...hash].map((byte) => byte.toString(16).padStart(2, '0')).join('') !==
@@ -285,26 +260,42 @@ async function verifyBytes(
 }
 
 export interface CityReachMetadataSources {
-  manifest(): Promise<string>;
-  cities(): Promise<string>;
+  manifest(signal?: AbortSignal): Promise<string>;
+  cities(signal?: AbortSignal): Promise<Uint8Array>;
 }
+
+async function fetchMetadata(url: URL, signal?: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok)
+    throw new Error(`City reach metadata request failed (${response.status})`);
+  return response;
+}
+
+const staticSources: CityReachMetadataSources = {
+  manifest: async (signal) => (await fetchMetadata(manifestUrl, signal)).text(),
+  cities: async (signal) =>
+    new Uint8Array(
+      await (await fetchMetadata(citiesUrl, signal)).arrayBuffer(),
+    ),
+};
 
 export async function loadCityReachMetadata(
   signal?: AbortSignal,
-  sources?: CityReachMetadataSources,
+  sources: CityReachMetadataSources = staticSources,
 ): Promise<CityReachMetadata> {
   throwIfAborted(signal);
-  const manifest = sources?.manifest ?? manifestImporters[0];
-  const cities = sources?.cities ?? cityImporters[0];
-  if (!manifest || !cities)
-    throw new Error('City reach reviewed assets are not available');
-  const rawManifest = JSON.parse(await manifest());
+  const [manifest, bytes] = await Promise.all([
+    sources.manifest(signal),
+    sources.cities(signal),
+  ]);
   throwIfAborted(signal);
-  const text = await cities();
-  throwIfAborted(signal);
+  const rawManifest = JSON.parse(manifest);
   const identity = assetSchema.parse(rawManifest.cityAsset);
-  await verifyBytes(new TextEncoder().encode(text), identity, signal);
-  return decodeCityReachMetadata(rawManifest, JSON.parse(text));
+  await verifyBytes(bytes, identity, signal);
+  return decodeCityReachMetadata(
+    rawManifest,
+    JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)),
+  );
 }
 
 async function imagePixels(
@@ -313,11 +304,7 @@ async function imagePixels(
   height: number,
   signal?: AbortSignal,
 ): Promise<Uint8Array> {
-  const buffer = bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
-  const blob = new Blob([buffer], { type: 'image/png' });
+  const blob = new Blob([assetBuffer(bytes)], { type: 'image/png' });
   let bitmap: ImageBitmap | null = null;
   let image: HTMLImageElement | null = null;
   let objectUrl: string | null = null;
@@ -404,9 +391,6 @@ async function decodeCityReachRgbPng(
   const rgba = await imagePixels(bytes, asset.width, asset.height, signal);
   if (rgba.length !== asset.width * asset.height * 4)
     throw new Error('City reach PNG pixel length mismatch');
-  for (let index = 3; index < rgba.length; index += 4)
-    if (rgba[index] !== 255)
-      throw new Error('City reach data PNG must remain opaque');
   return rgba;
 }
 
@@ -415,6 +399,7 @@ export async function decodeCityReachOwnerPng(
   asset: CityReachTextureAsset,
   cityCount: number,
   signal?: AbortSignal,
+  seen?: Uint8Array,
 ): Promise<DecodedOwnerTile> {
   const rgba = await decodeCityReachRgbPng(bytes, asset, signal);
   const owners = new Uint16Array(asset.width * asset.height);
@@ -424,7 +409,10 @@ export async function decodeCityReachOwnerPng(
       throw new Error('City reach PNG refers to an unknown owner');
     if (rgba[index * 4 + 2] !== 0)
       throw new Error('City reach owner PNG must have a zero B channel');
+    if (rgba[index * 4 + 3] !== 255)
+      throw new Error('City reach data PNG must remain opaque');
     owners[index] = owner;
+    if (seen && owner !== 65535) seen[owner] = 1;
   }
   throwIfAborted(signal);
   return {
@@ -432,7 +420,6 @@ export async function decodeCityReachOwnerPng(
     y: asset.y,
     width: asset.width,
     height: asset.height,
-    rgba,
     owners,
   };
 }
@@ -443,10 +430,15 @@ export async function decodeCityReachDensityPng(
   signal?: AbortSignal,
 ): Promise<DecodedDensityTexture> {
   const rgba = await decodeCityReachRgbPng(bytes, asset, signal);
-  for (let index = 0; index < rgba.length; index += 4)
+  const values = new Uint8Array(asset.width * asset.height);
+  for (let index = 0; index < rgba.length; index += 4) {
+    values[index / 4] = rgba[index]!;
+    if (rgba[index + 3] !== 255)
+      throw new Error('City reach data PNG must remain opaque');
     if (rgba[index + 1] !== 0 || rgba[index + 2] !== 0)
       throw new Error('City reach density PNG must have zero G/B channels');
-  return { width: asset.width, height: asset.height, rgba };
+  }
+  return { width: asset.width, height: asset.height, values };
 }
 
 async function fetchTexture(
@@ -474,30 +466,39 @@ export async function loadCityReachFrame(
   if (!isCityReachLevel(level)) throw new Error('Unsupported city reach level');
   const tier = metadata.manifest.qualityTiers[quality];
   const tiles: DecodedOwnerTile[] = [];
+  // Mark owners while reading RGB bytes instead of scanning millions of
+  // pixels again with a Set lookup for each one.
+  const seen = new Uint8Array(metadata.cities.length + 1);
   const ownerIds = new Set<number>();
-  // Sequential decoding limits temporary bitmap/canvas memory to one tile.
-  for (const asset of metadata.manifest.ownershipAssets[level][quality]) {
+  // Overlap the compressed transfers. Decode one bitmap at a time so the
+  // temporary canvas and RGBA readback never span two full-sized textures.
+  const assets = metadata.manifest.ownershipAssets[level][quality];
+  const [owners, densityBytes] = await Promise.all([
+    Promise.all(assets.map((asset) => fetchTexture(asset, signal))),
+    sharedDensity ? null : fetchTexture(metadata.manifest.densityAsset, signal),
+  ]);
+  for (const [index, asset] of assets.entries()) {
     throwIfAborted(signal);
     const tile = await decodeCityReachOwnerPng(
-      await fetchTexture(asset, signal),
+      owners[index]!,
       asset,
       metadata.cities.length,
       signal,
+      seen,
     );
-    for (const owner of tile.owners) {
-      if (owner === 0 || owner === 65535) continue;
-      if (ownerIds.has(owner)) continue;
-      const city = metadata.cities[owner - 1];
-      if (!city || !reviewed(city))
-        throw new Error('City reach texture has an unreviewed owner');
-      ownerIds.add(owner);
-    }
     tiles.push(tile);
+  }
+  for (let owner = 1; owner < seen.length; owner++) {
+    if (!seen[owner]) continue;
+    const city = metadata.cities[owner - 1];
+    if (!city || !reviewed(city))
+      throw new Error('City reach texture has an unreviewed owner');
+    ownerIds.add(owner);
   }
   const density =
     sharedDensity ??
     (await decodeCityReachDensityPng(
-      await fetchTexture(metadata.manifest.densityAsset, signal),
+      densityBytes!,
       metadata.manifest.densityAsset,
       signal,
     ));
@@ -544,7 +545,7 @@ export function cityReachPointSelection(
   const index = (sampleRow - tile.y) * tile.width + sampleColumn - tile.x;
   const owner = tile.owners[index]!;
   const rawDensity =
-    frame.density.rgba[(sampleRow * frame.width + sampleColumn) * 4]!;
+    frame.density.values[sampleRow * frame.width + sampleColumn]!;
   const sampled = {
     row: sampleRow,
     column: sampleColumn,
