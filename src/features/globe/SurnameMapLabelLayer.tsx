@@ -32,10 +32,24 @@ import { WordmarkSurface } from './WordmarkSurface';
 import { type SurnameLabelEntry } from './surnameLabelLayout';
 
 interface SurnameLayoutSample {
-  key: string;
+  center: Vector3;
   positions: readonly [number, number, number][];
   points: SurnameSurfaceProjectionPoint[];
-  triangles: SurnameSurfaceTriangle[];
+}
+
+// Each curved label uses the same 2×2 grid for horizon clipping.
+const sampleTriangles: SurnameSurfaceTriangle[] = [];
+for (let row = 0; row < 2; row += 1) {
+  for (let column = 0; column < 2; column += 1) {
+    const lowerLeft = row * 3 + column;
+    const lowerRight = lowerLeft + 1;
+    const upperLeft = lowerLeft + 3;
+    const upperRight = upperLeft + 1;
+    sampleTriangles.push(
+      { a: lowerLeft, b: lowerRight, c: upperLeft },
+      { a: lowerRight, b: upperRight, c: upperLeft },
+    );
+  }
 }
 
 export function SurnameMapLabelLayer({
@@ -59,8 +73,11 @@ export function SurnameMapLabelLayer({
   pointerActiveRef: MutableRefObject<boolean>;
   globeGroupRef: MutableRefObject<Group | null>;
 }) {
-  const layoutSamples = useRef(new Map<string, SurnameLayoutSample>());
-  const preferredLabelIdsRef = useRef<ReadonlySet<string>>(new Set());
+  // Placement entries are immutable. A retry only replaces the affected
+  // entry, so its neighbours keep their centre and mutable projection buffers.
+  const layoutSamples = useRef(
+    new WeakMap<SurnameLabelEntry, SurnameLayoutSample>(),
+  );
   const previousBlockedEvidence = useRef('');
   const previousStructuralEvidence = useRef('');
   const layoutDirty = useRef(true);
@@ -171,13 +188,12 @@ export function SurnameMapLabelLayer({
     let minimumCornerRadius = Number.POSITIVE_INFINITY;
 
     for (const entry of entries) {
-      const width = getSurnameWordmarkWorldWidth(
-        entry.slot.maxAngularDegrees,
-        entry.wordmark,
-      );
-      const sampleKey = `${entry.slot.center.latitude},${entry.slot.center.longitude}:${entry.slot.rotationDegrees}:${width}:${entry.wordmark.value}`;
-      let sample = layoutSamples.current.get(entry.label.countryId);
-      if (!sample || sample.key !== sampleKey) {
+      let sample = layoutSamples.current.get(entry);
+      if (!sample) {
+        const width = getSurnameWordmarkWorldWidth(
+          entry.slot.maxAngularDegrees,
+          entry.wordmark,
+        );
         const sourcePoints = createSphericalSurnameLabelPoints({
           center: entry.slot.center,
           angularRadiusDegrees: getSurnameWordmarkAngularFootprintDegrees(
@@ -197,27 +213,14 @@ export function SurnameMapLabelLayer({
           y: 0,
           visibility: -1,
         }));
-        const triangles: SurnameSurfaceTriangle[] = [];
-        for (let row = 0; row < 2; row += 1) {
-          for (let column = 0; column < 2; column += 1) {
-            const lowerLeft = row * 3 + column;
-            const lowerRight = lowerLeft + 1;
-            const upperLeft = lowerLeft + 3;
-            const upperRight = upperLeft + 1;
-            triangles.push(
-              { a: lowerLeft, b: lowerRight, c: upperLeft },
-              { a: lowerRight, b: upperRight, c: upperLeft },
-            );
-          }
-        }
-        sample = { key: sampleKey, positions, points, triangles };
-        layoutSamples.current.set(entry.label.countryId, sample);
+        sample = {
+          center: geoToVector3(entry.slot.center, SURNAME_LABEL_SURFACE_LIFT),
+          positions,
+          points,
+        };
+        layoutSamples.current.set(entry, sample);
       }
-      const center = geoToVector3(
-        entry.slot.center,
-        SURNAME_LABEL_SURFACE_LIFT,
-      ).applyMatrix4(globeMatrix);
-      worldPosition.copy(center);
+      worldPosition.copy(sample.center).applyMatrix4(globeMatrix);
       const centerFrontFacing =
         normal
           .copy(worldPosition)
@@ -252,7 +255,7 @@ export function SurnameMapLabelLayer({
       }
       const visibleBounds = computeVisibleSurnameSurfaceBounds(
         sample.points,
-        sample.triangles,
+        sampleTriangles,
       );
       if (visibleBounds) {
         left = visibleBounds.left;
@@ -281,24 +284,17 @@ export function SurnameMapLabelLayer({
             0.25 ||
             centerFrontFacing),
         selected: entry.label.countryId === selectedCountryId,
-        countryArea: entry.slot.areaSteradians ?? 0,
-        centerDistance: Math.hypot(
-          projectedCenterX - size.width / 2,
-          projectedCenterY - size.height / 2,
-        ),
       });
     }
 
     const layout = computeSurnameLabelLayout(rectangles, obstacles.current, {
       width: size.width,
       height: size.height,
-      preferredIds: preferredLabelIdsRef.current,
       // Every front-facing country keeps its wordmark. Country slots already
       // size the text against neighbouring land; projected screen overlap is
       // preferable to silently dropping a country's surname.
       allowCollisions: true,
     });
-    preferredLabelIdsRef.current = layout.visibleIds;
     const selectedHiddenReason = selectedCountryId
       ? (layout.hiddenReasons.get(selectedCountryId) ?? null)
       : null;

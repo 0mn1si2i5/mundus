@@ -80,6 +80,21 @@ describe('country dataset', () => {
     expect(dataset.findCountry({ latitude: 0, longitude: -140 })).toBeNull();
   });
 
+  it('picks both sides of a wrapped extent without filling its gap', () => {
+    for (const [latitude, longitude, expected] of [
+      [67, 179, 'ne-643'],
+      [68, -179, 'ne-643'],
+      [66.5, 184, 'ne-643'],
+      [39.74, -104.99, 'ne-840'],
+      [50, -35, null],
+    ] as const) {
+      const point = { latitude, longitude };
+      const hit = dataset.findCountry(point);
+      expect(hit?.countryId ?? null).toBe(expected);
+      expect(dataset.findCountry({ ...point })).toBe(hit);
+    }
+  });
+
   it('keeps surname label anchors inside their country geometry', () => {
     for (const [countryId, surnameCountry] of Object.entries(
       surnameDataset.countries,

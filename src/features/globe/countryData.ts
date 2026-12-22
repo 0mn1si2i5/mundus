@@ -21,6 +21,8 @@ export type CountryFeature = Feature<Geometry, CountryFeatureProperties>;
 
 interface IndexedCountry {
   feature: CountryFeature;
+  west: number;
+  east: number;
   south: number;
   north: number;
 }
@@ -49,25 +51,35 @@ export function getCountryDataset(): CountryDataset {
     features: [...countryFeaturesFromTopology(atlas)],
   };
   const index: IndexedCountry[] = countries.features.map((country) => {
-    const [[, south], [, north]] = geoBounds(country);
-    return { feature: country, south, north };
+    const [[west, south], [east, north]] = geoBounds(country);
+    return { feature: country, west, east, south, north };
   });
+
+  // A click and the independent keyboard/URL selection resolver can ask
+  // about the same point in succession. Keep just that last result.
+  let last: (GeoPoint & { result: CountryRef | null }) | undefined;
 
   const dataset: CountryDataset = {
     countries,
     findCountry: ({ latitude, longitude }) => {
+      if (last && latitude === last.latitude && longitude === last.longitude)
+        return last.result;
+      const point: [number, number] = [longitude, latitude];
       const match = index.find(
-        ({ feature: candidate, south, north }) =>
+        ({ feature, west, east, south, north }) =>
           latitude >= south &&
           latitude <= north &&
-          geoContains(candidate, [longitude, latitude]),
+          // D3 encodes extents that cross the antimeridian with west > east.
+          // Leave wrapped longitudes to geoContains, as before.
+          (Math.abs(longitude) >= 180 ||
+            (west > east
+              ? longitude >= west || longitude <= east
+              : longitude >= west && longitude <= east)) &&
+          geoContains(feature, point),
       );
-      return match
-        ? {
-            countryId: match.feature.properties.countryId,
-            name: match.feature.properties.name,
-          }
-        : null;
+      const result = match ? match.feature.properties : null;
+      last = { latitude, longitude, result };
+      return result;
     },
   };
 

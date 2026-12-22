@@ -10,6 +10,7 @@ export function observeWordmarkObstacles(
   let scheduled: number | undefined;
   let panels: HTMLElement[] = [];
   let discover = true;
+  let previous: SurnameLabelObstacle[] | undefined;
   const schedule = () => {
     scheduled ??= requestAnimationFrame(measure);
   };
@@ -33,25 +34,53 @@ export function observeWordmarkObstacles(
         bottom: rect.bottom - origin.top,
       };
     });
-    onChange(
-      rectangles.filter(
-        (rect) => rect.right > rect.left && rect.bottom > rect.top,
-      ),
+    const next = rectangles.filter(
+      (rect) => rect.right > rect.left && rect.bottom > rect.top,
     );
+    if (
+      previous?.length === next.length &&
+      previous.every((rect, i) => {
+        const other = next[i]!;
+        return (
+          rect.left === other.left &&
+          rect.right === other.right &&
+          rect.top === other.top &&
+          rect.bottom === other.bottom
+        );
+      })
+    )
+      return;
+    previous = next;
+    onChange(next);
+  }
+  // Hover labels, diagnostics and changing panel text do not add obstacles.
+  // ResizeObserver already reports any resulting change to a panel's size.
+  function includesPanel(nodes: NodeList) {
+    for (const node of nodes) {
+      if (
+        node instanceof Element &&
+        (node.matches(selector) || node.querySelector(selector))
+      )
+        return true;
+    }
+    return false;
   }
   const mutation = new MutationObserver((records) => {
     for (const record of records) {
       if (
-        record.type === 'childList' ||
-        record.attributeName === 'data-surname-label-obstacle'
+        record.attributeName === 'data-surname-label-obstacle' ||
+        (record.type === 'childList' &&
+          (includesPanel(record.addedNodes) ||
+            includesPanel(record.removedNodes)))
       ) {
         discover = true;
         schedule();
         return;
       }
       if (
-        record.target.contains(canvas) ||
-        panels.some((panel) => record.target.contains(panel))
+        record.type === 'attributes' &&
+        (record.target.contains(canvas) ||
+          panels.some((panel) => record.target.contains(panel)))
       )
         schedule();
     }

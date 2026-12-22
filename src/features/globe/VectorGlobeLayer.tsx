@@ -1,7 +1,7 @@
 import { useAppStore } from '../../state/appStore';
 import type { ViewportDiagnostics } from './viewportDiagnostics';
 import { addAfterEffect, useThree } from '@react-three/fiber';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type {
   Mesh,
   MeshStandardMaterial,
@@ -17,26 +17,16 @@ import {
   getVectorLineMaterialProps,
 } from './rendering';
 import type { QualityProfile } from './quality';
-import {
-  createVectorGlobeResources,
-  updateVectorPalette,
-  type VectorGlobeResources,
-} from './vectorGlobe';
-import { loadVectorGlobe } from './vectorGlobeLoader';
+import { updateVectorPalette, type VectorGlobeResources } from './vectorGlobe';
 import { COUNTRY_TEXTURE_STYLE } from './countryData';
 import { ignoreRaycast } from './sceneUtils';
-
-export type VectorGlobeState = 'loading' | 'ready' | 'error';
 
 interface VectorGlobeLayerProps {
   profile: QualityProfile;
   selectedCountryId: string | null;
   countryColors: ReadonlyMap<string, string> | null;
   dragActive: boolean;
-  onStateChange: (
-    state: VectorGlobeState,
-    resources: VectorGlobeResources | null,
-  ) => void;
+  resources: VectorGlobeResources;
   diagnostics: ViewportDiagnostics;
   sunlineActive: boolean;
   renderSampleKey: number;
@@ -88,12 +78,11 @@ export function VectorGlobeLayer({
   selectedCountryId,
   countryColors,
   dragActive,
-  onStateChange,
+  resources,
   diagnostics,
   sunlineActive,
   renderSampleKey,
 }: VectorGlobeLayerProps) {
-  const [resources, setResources] = useState<VectorGlobeResources | null>(null);
   const oceanMesh = useRef<Mesh>(null);
   const landMesh = useRef<Mesh>(null);
   const material = useRef<ShaderMaterial>(null);
@@ -108,7 +97,7 @@ export function VectorGlobeLayer({
   const surfaceRenderOrders = getVectorSurfaceRenderOrders(dragActive);
   const vectorLineMaterials = getVectorLineMaterialProps(dragActive);
   const selectedCountryIndex =
-    resources?.countries.find(
+    resources.countries.find(
       (country) => country.countryId === selectedCountryId,
     )?.countryIndex ?? -1;
   function countVectorDraw(renderer: WebGLRenderer) {
@@ -139,38 +128,11 @@ export function VectorGlobeLayer({
     [diagnostics, gl],
   );
   useEffect(() => {
-    if (resources) requestRenderEvidence();
+    requestRenderEvidence();
   }, [renderSampleKey, resources]);
 
   useEffect(() => {
-    let active = true;
-    let allocated: VectorGlobeResources | null = null;
-    onStateChange('loading', null);
-    void loadVectorGlobe(profile.vectorDetail)
-      .then((decoded) => {
-        if (!active) return;
-        allocated = createVectorGlobeResources(decoded);
-        setResources(allocated);
-        onStateChange('ready', allocated);
-        invalidate();
-      })
-      .catch(() => {
-        if (!active) return;
-        setResources(null);
-        onStateChange('error', null);
-        invalidate();
-      });
-    return () => {
-      active = false;
-      allocated?.dispose();
-      setResources(null);
-    };
-  }, [invalidate, onStateChange, profile.vectorDetail]);
-
-  useEffect(() => {
-    if (!resources) return;
     function refresh(hoveredCountryId: string | null) {
-      if (!resources) return;
       updateVectorPalette(
         resources,
         hoveredCountryId,
@@ -234,8 +196,6 @@ export function VectorGlobeLayer({
     );
     requestRenderEvidence();
   }, [invalidate, diagnostics, selectedCountryIndex, sunlineActive]);
-
-  if (!resources) return null;
 
   return (
     <>

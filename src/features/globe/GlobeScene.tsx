@@ -6,7 +6,6 @@ import {
   useCallback,
   useMemo,
   useRef,
-  useState,
   lazy,
   Suspense,
   type MutableRefObject,
@@ -37,8 +36,8 @@ import {
 } from './rendering';
 import type { GeoPoint } from './geo';
 import type { AntipodeRelation } from '../antipodes/relation';
-import { VectorGlobeLayer, type VectorGlobeState } from './VectorGlobeLayer';
-import type { VectorGlobeResources } from './vectorGlobe';
+import { VectorGlobeLayer } from './VectorGlobeLayer';
+import { useVectorSurface, type VectorGlobeState } from './useVectorSurface';
 import type { MapWordmarkLabel } from './mapWordmark';
 import { CRIME_MIN_CAMERA_DISTANCE, GLOBE_CAMERA_DISTANCE } from './camera';
 import { useReducedMotion } from './useReducedMotion';
@@ -170,10 +169,6 @@ export function GlobeScene({
   const setSelectedCountry = useAppStore((state) => state.setSelectedCountry);
   const setHoveredCountry = useAppStore((state) => state.setHoveredCountry);
   const group = useRef<Group>(null);
-  const [vectorReady, setVectorReady] = useState(false);
-  const [vectorFailed, setVectorFailed] = useState(false);
-  const [vectorResources, setVectorResources] =
-    useState<VectorGlobeResources | null>(null);
   const { gl, invalidate } = useThree();
   const graphicsUnavailable = useAppStore(
     (state) => state.reshapedGraphicsUnavailable,
@@ -189,6 +184,15 @@ export function GlobeScene({
     reshapedData?.ids &&
     reshapedData.inverse,
   );
+  const { resources: vectorResources, state: vectorState } = useVectorSurface(
+    !reshapedRenderable,
+    profile.vectorDetail,
+    vectorSurfaceRetryKey,
+    onVectorStateChange,
+    diagnostics,
+  );
+  const vectorReady = vectorState === 'ready';
+  const vectorFailed = vectorState === 'error';
   useEffect(() => {
     setGraphicsUnavailable(
       Boolean(reshaped) &&
@@ -261,16 +265,6 @@ export function GlobeScene({
     manualCameraInteraction: cameraGestureActiveRef,
     lastUserGestureAt,
   });
-  const handleVectorStateChange = useCallback(
-    (state: VectorGlobeState, resources: VectorGlobeResources | null) => {
-      setVectorReady(state === 'ready');
-      setVectorFailed(state === 'error');
-      setVectorResources(resources);
-      onVectorStateChange(state);
-      diagnostics.vectorSurface(resources?.surface.uuid ?? null);
-    },
-    [diagnostics, onVectorStateChange],
-  );
   useEffect(() => {
     if (!vectorFailed || isolation?.view !== 'field') return;
     const frame = isolation.field.pendingFrame ?? isolation.field.frame;
@@ -425,19 +419,18 @@ export function GlobeScene({
               onPatchesReady={reshaped.data.onPatchesReady}
             />
           </Suspense>
-        ) : (
+        ) : vectorResources ? (
           <VectorGlobeLayer
-            key={`vector-surface:${vectorSurfaceRetryKey}`}
+            resources={vectorResources}
             profile={profile}
             selectedCountryId={selectedCountry?.countryId ?? null}
             countryColors={countryColors}
             dragActive={antipodeDragActive}
-            onStateChange={handleVectorStateChange}
             diagnostics={diagnostics}
             sunlineActive={Boolean(sunline)}
             renderSampleKey={vectorRenderSampleKey}
           />
-        )}
+        ) : null}
         {vectorReady && surnameLabelEntries.length > 0 ? (
           <Suspense fallback={null}>
             <SurnameMapLabelLayer

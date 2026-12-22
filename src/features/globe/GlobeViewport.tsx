@@ -21,7 +21,7 @@ import { getRuntimeQualityProfile } from './quality';
 import { SUNLINE_RENDERING } from './rendering';
 import { getRuntimeWebGLSupport } from './webgl';
 import styles from './GlobeViewport.module.css';
-import { type VectorGlobeState } from './VectorGlobeLayer';
+import type { VectorGlobeState } from './useVectorSurface';
 import type { GlobePresentation } from '../modes/useModePresentation';
 import { messages } from '../../i18n/messages';
 import {
@@ -132,7 +132,7 @@ export function GlobeViewport({
     const previous = previousFieldStatus.current;
     previousFieldStatus.current = fieldStatus;
     // Card and control Retry actions also recover the failed surface. Only
-    // an explicit field retry (error -> loading) remounts it; failure is final.
+    // an explicit field retry (error -> loading) reloads it; failure is final.
     if (
       vectorState === 'error' &&
       previous === 'error' &&
