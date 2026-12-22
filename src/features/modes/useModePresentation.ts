@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSharedReshapedData } from '../reshaped/useReshapedDataset';
+import { useReshapedDataset } from '../reshaped/useReshapedDataset';
 import { useAppStore } from '../../state/appStore';
 import type { GeoPoint } from '../globe/geo';
 import type { CountryRef } from '../globe/countryData';
@@ -133,6 +133,7 @@ export interface IsolationGlobePresentation {
   radiusKm: number | null;
   cityId: string;
   competitorId: string;
+  arc: readonly GeoPoint[];
   arcStatus: 'drawn' | 'none' | 'antipodal';
 }
 
@@ -242,9 +243,7 @@ export type ModePresentation =
  * neutral lobby. Inactive-mode resources stay idle and inactive-mode
  * computations are skipped.
  */
-export function useModePresentation(
-  sharedReshapedData?: ReshapedLoadState,
-): ModePresentation | null {
+export function useModePresentation(): ModePresentation | null {
   const activeMode = useAppStore((state) => state.activeMode);
   const point = useAppStore((state) => state.point);
   const selectedCountry = useAppStore((state) => state.selectedCountry);
@@ -273,7 +272,10 @@ export function useModePresentation(
   const reshapedMetric = useAppStore(
     (state) => state.reshapedMetric ?? RESHAPED_DEFAULT_METRIC,
   );
-  const reshapedLoad = useSharedReshapedData(sharedReshapedData);
+  const reshapedLoad = useReshapedDataset(
+    activeMode === 'reshaped',
+    reshapedMetric,
+  );
   const values = reshapedLoad.data?.values;
   const topTen = useMemo(
     () =>

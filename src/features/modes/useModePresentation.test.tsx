@@ -7,7 +7,13 @@ import { loadSurnameDataset } from '../surnames/useSurnameDataset';
 import { resolveSurnameWordmark } from '../surnames/surnameWordmark';
 import { useModePresentation } from './useModePresentation';
 import { useGlobePresentation } from './useGlobePresentation';
-import { useSharedReshapedData } from '../reshaped/useReshapedDataset';
+import { useReshapedDataset } from '../reshaped/useReshapedDataset';
+
+function useCurrentReshapedDataset() {
+  const enabled = useAppStore((state) => state.activeMode === 'reshaped');
+  const metric = useAppStore((state) => state.reshapedMetric ?? 'population');
+  return useReshapedDataset(enabled, metric);
+}
 
 function useCurrentGlobe() {
   return useGlobePresentation(useModePresentation());
@@ -160,7 +166,7 @@ describe('current Reshaped Earth field', () => {
     loadReshapedData.mockReset();
   });
 
-  it('uses the semantic country selection when a low-quality raster samples ocean', () => {
+  it('uses the semantic country selection when a low-quality raster samples ocean', async () => {
     const unit = {
       id: 'ne-048',
       rasterId: 48,
@@ -198,12 +204,12 @@ describe('current Reshaped Earth field', () => {
       selectedCountry: { countryId: unit.id, name: 'Bahrain' },
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(() =>
-      useModePresentation({
-        status: 'ready',
-        data: dataset,
-        retry: vi.fn(),
-      }),
+    loadReshapedData.mockResolvedValueOnce(dataset);
+    const { result } = renderHook(useModePresentation);
+    await waitFor(() =>
+      expect(
+        result.current?.id === 'reshaped' && result.current.data.status,
+      ).toBe('ready'),
     );
     expect(result.current?.id).toBe('reshaped');
     expect(
@@ -236,7 +242,7 @@ describe('current Reshaped Earth field', () => {
       activeMode: 'reshaped',
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(useSharedReshapedData);
+    const { result } = renderHook(useCurrentReshapedDataset);
     await waitFor(() => expect(requests).toHaveLength(1));
     await act(async () => requests[0]!.resolve(dataset('population')));
     expect(result.current.data?.metric).toBe('population');
@@ -274,7 +280,7 @@ describe('current Reshaped Earth field', () => {
       activeMode: 'reshaped',
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(useSharedReshapedData);
+    const { result } = renderHook(useCurrentReshapedDataset);
     await waitFor(() => expect(result.current.status).toBe('ready'));
     act(() => useAppStore.getState().setReshapedMetric('gdp'));
     await waitFor(() => expect(result.current.status).toBe('error'));

@@ -34,8 +34,20 @@ function useIsolationGlobe(
       dataset?.focalIndices.map((index) => dataset.cities[index]!.point) ?? []
     );
   }, [dataset, metadata, owners]);
+  const selection = mode?.selection;
+  const city = selection && dataset?.cities[selection.cityIndex];
+  const competitor =
+    selection?.competitor && dataset?.cities[selection.competitor.index];
+  // One sampled arc serves both the layer and the viewport diagnostics.
+  const arc = useMemo(
+    () =>
+      city && competitor
+        ? greatCircleArcPoints(city.point, competitor.point)
+        : [],
+    [city, competitor],
+  );
   if (!mode) return null;
-  const { alpha, view, field, fieldSelection, selection } = mode;
+  const { alpha, view, field, fieldSelection } = mode;
   if (view === 'field') {
     const city =
       fieldSelection?.status === 'owned' ? fieldSelection.city : null;
@@ -50,15 +62,11 @@ function useIsolationGlobe(
       radiusKm: null,
       cityId: city ? String(city.id) : '',
       competitorId: '',
+      arc,
       arcStatus: 'none',
     };
   }
-  if (!dataset || !selection) return null;
-  const city = dataset.cities[selection.cityIndex];
-  if (!city) return null;
-  const competitor = selection.competitor
-    ? dataset.cities[selection.competitor.index]
-    : null;
+  if (!selection || !city) return null;
   return {
     alpha,
     view,
@@ -70,11 +78,8 @@ function useIsolationGlobe(
     radiusKm: selection.competitor?.distanceKm ?? null,
     cityId: city.id,
     competitorId: competitor?.id ?? '',
-    arcStatus: !competitor
-      ? 'none'
-      : greatCircleArcPoints(city.point, competitor.point).length > 1
-        ? 'drawn'
-        : 'antipodal',
+    arc,
+    arcStatus: !competitor ? 'none' : arc.length > 1 ? 'drawn' : 'antipodal',
   };
 }
 

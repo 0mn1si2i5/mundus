@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/appStore';
 import { parseUrlState, serializeUrlState } from '../../state/urlState';
+import * as datasetHook from './useReshapedDataset';
 import { useModePresentation } from '../modes/useModePresentation';
 import {
   displayIdRaster,
@@ -18,6 +19,7 @@ const initialState = useAppStore.getState();
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   useAppStore.setState(initialState, true);
 });
 
@@ -163,9 +165,12 @@ describe('shared Reshaped Earth display raster', () => {
       point,
       reshapedSelectedUnitId: units[displayedId - 1]!.id,
     });
-    const { result } = renderHook(() =>
-      useModePresentation({ status: 'ready', data: dataset, retry: vi.fn() }),
-    );
+    vi.spyOn(datasetHook, 'useReshapedDataset').mockReturnValue({
+      status: 'ready',
+      data: dataset,
+      retry: vi.fn(),
+    });
+    const { result } = renderHook(useModePresentation);
     expect(
       result.current?.id === 'reshaped' && result.current.selectedUnit?.id,
     ).toBe('ne-036');

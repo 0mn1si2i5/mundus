@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useResource } from '../../state/useResource';
 import {
   createResourceStore,
   type ResourceLoadState,
@@ -20,12 +20,5 @@ export function resetCircleDatasetStore(): void {
 }
 
 export function useCircleDataset(enabled: boolean): CircleLoadState {
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  useEffect(() => {
-    if (!enabled) return;
-    store.register();
-    return () => store.unregister();
-  }, [enabled]);
-  if (!enabled) return { status: 'idle', data: null };
-  return snapshot;
+  return useResource(store, enabled);
 }

@@ -3,16 +3,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   BufferGeometry,
-  Float32BufferAttribute,
+  BufferAttribute,
   Vector3,
   type Group,
   type PerspectiveCamera,
 } from 'three';
 import type { IsolationGlobePresentation } from '../modes/useModePresentation';
-import {
-  greatCircleArcPoints,
-  smallCirclePoints,
-} from '../isolation/isolationGeometry';
+import { smallCirclePoints } from '../isolation/isolationGeometry';
 import { geoToVector3 } from './geo';
 import { ignoreRaycast } from './sceneUtils';
 import { cssPixelsToWorldUnits } from './screenSpace';
@@ -25,16 +22,11 @@ export function IsolationLayer({
 }) {
   const focalPositions = useMemo(() => {
     const geometry = new BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new Float32BufferAttribute(
-        isolation.focalPoints.flatMap((point) => {
-          const vector = geoToVector3(point, 1.008);
-          return [vector.x, vector.y, vector.z];
-        }),
-        3,
-      ),
-    );
+    const positions = new Float32Array(isolation.focalPoints.length * 3);
+    isolation.focalPoints.forEach((point, i) => {
+      geoToVector3(point, 1.008).toArray(positions, i * 3);
+    });
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
     return geometry;
   }, [isolation.focalPoints]);
   useEffect(() => () => focalPositions.dispose(), [focalPositions]);
@@ -45,15 +37,12 @@ export function IsolationLayer({
         : smallCirclePoints(
             isolation.city,
             isolation.radiusKm / EARTH_RADIUS_KM,
-          ),
+          ).map((point) => geoToVector3(point, 1.012)),
     [isolation.city, isolation.radiusKm],
   );
   const arc = useMemo(
-    () =>
-      isolation.competitor && isolation.city
-        ? greatCircleArcPoints(isolation.city, isolation.competitor)
-        : [],
-    [isolation.city, isolation.competitor],
+    () => isolation.arc.map((point) => geoToVector3(point, 1.016)),
+    [isolation.arc],
   );
   return (
     <>
@@ -75,7 +64,7 @@ export function IsolationLayer({
       ) : null}
       {isolation.view === 'city' && ring.length > 1 ? (
         <Line
-          points={ring.map((point) => geoToVector3(point, 1.012))}
+          points={ring}
           color="#b88746"
           lineWidth={1.2}
           transparent
@@ -86,7 +75,7 @@ export function IsolationLayer({
       ) : null}
       {isolation.view === 'city' && arc.length > 1 ? (
         <Line
-          points={arc.map((point) => geoToVector3(point, 1.016))}
+          points={arc}
           color="#79bba9"
           lineWidth={1.15}
           transparent

@@ -1,9 +1,9 @@
 /**
  * A small ref-counted store for a lazy, shared resource load.
  *
- * The app renders two consumers of the same mode resource at once (the globe
- * presentation and the mode experience). A resource is loaded once, its result
- * is cached for reuse, and a failure can be retried. While any consumer
+ * The mode presentation shares a single snapshot with the globe and card.
+ * A resource is loaded once, its result is cached for reuse, and a failure
+ * can be retried. While any consumer
  * remains mounted and enabled, an in-flight request is never aborted. When the
  * last consumer leaves, a still-pending request is cancelled, and an abort is
  * never surfaced as a user-visible data failure.
