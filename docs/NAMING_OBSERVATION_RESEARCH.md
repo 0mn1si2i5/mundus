@@ -223,7 +223,7 @@ table `src/data/generated/surname-label-slots.json` (builder schema 9, asset sch
 stay inside their own country, prefer its visual centre unless that costs
 much size, follow the local parallel by default, and
 rotate along the principal axis only for elongated countries when that makes
-the word materially larger. The slot table loads only with a wordmark observation. The browser does not
+the word materially larger. Only the compact positions load with a wordmark observation. The browser does not
 load the 50m topology for wordmark placement or search country polygons. Countries without a usable slot keep
 their record in the side result but have no map wordmark.
 
@@ -250,8 +250,12 @@ the pinned 50m topology. It stores only candidate indices and safe radii in
 `wordmark-layouts.json`, keyed by country, layout and exact text. Three generic
 aspect classes alone cannot guarantee the fit of an actual coastal wordmark.
 The compiler shrinks unsafe envelopes offline and rejects missing coverage.
-The exact-text table has a 45 KiB gzip budget; the position table has a 90 KiB
-budget. Together these replace the former roughly 470 kB gzip topology runtime.
+The exact-text table has a 45 KiB gzip budget. The same build emits
+`wordmark-slots.json` (24 KiB gzip budget) with each country's scale and
+area, followed by full-precision centres, angles and ocean directions in the
+original candidate order. A null position preserves an unavailable index.
+The full 90 KiB search table and polygon tests stay offline. Verification
+reconstructs the compact table from the search records and checks equality.
 
 The asset records hashes of its topology, positions, source records and layout
 code. `pnpm data:verify` fails if these inputs change without regeneration.
