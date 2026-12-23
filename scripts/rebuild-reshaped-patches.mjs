@@ -1,15 +1,18 @@
 /** Rebuild only local detail from hash-verified published inputs and pinned geometry. */
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { format, resolveConfig } from 'prettier';
 import { SOURCES, mundusCountryFeatures } from './build-mundus-countries.mjs';
-import { buildPatchAtlas } from './reshaped-earth/patches.mjs';
+import {
+  buildPatchAtlas,
+  encodePatchManifest,
+} from './reshaped-earth/patches.mjs';
 import { decodePngRgb } from '../src/features/reshaped/pngCore.mjs';
-import { publishAssetSet } from './publish-asset-set.mjs';
+import { publishVerifiedPatches } from './reshaped-earth/publication.mjs';
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const sourceIndex = process.argv.indexOf('--source-dir');
@@ -25,12 +28,16 @@ for (const key of ['chn', 'default']) {
     throw new Error(`Source identity mismatch: ${key}`);
   sources[key] = JSON.parse(bytes);
 }
+const target = resolve('src/data/generated/reshaped-earth');
 const manifestPath = resolve('src/data/manifests/reshaped-earth.json');
 const manifestBytes = await readFile(manifestPath);
 const manifest = JSON.parse(manifestBytes);
 const assets = new Map();
 for (const [name, descriptor] of Object.entries(manifest.derivedAssets)) {
-  const bytes = await readFile(resolve(descriptor.path));
+  const path = resolve(descriptor.path);
+  if (dirname(path) !== target || basename(path) !== name)
+    throw new Error(`Unexpected published asset path: ${name}`);
+  const bytes = await readFile(path);
   if (bytes.length !== descriptor.rawBytes || sha(bytes) !== descriptor.sha256)
     throw new Error(`Published input identity mismatch: ${name}`);
   assets.set(name, bytes);
@@ -81,23 +88,9 @@ const atlas = await buildPatchAtlas({
   countryFeatures: mundusCountryFeatures(sources.chn, sources.default),
   baseRaster,
 });
-const descriptor = Buffer.from(
-  JSON.stringify({
-    formatVersion: 1,
-    encoding: 'country-padding-distance-rgb8-atlas',
-    width: atlas.width,
-    height: atlas.height,
-    scale: 8,
-    patches: atlas.entries,
-    selection: atlas.selection,
-    retainedSelection: atlas.retainedSelection,
-    removals: atlas.removals,
-    budgetSteps: atlas.budgetSteps,
-  }) + '\n',
-);
 const replacements = new Map([
   ['ids-patches.png', atlas.png],
-  ['ids-patches.json', descriptor],
+  ['ids-patches.json', encodePatchManifest(atlas)],
 ]);
 for (const [name, bytes] of replacements) {
   const entry = manifest.derivedAssets[name];
@@ -135,24 +128,14 @@ try {
     ],
     { stdio: 'inherit' },
   );
-  // Do not overwrite inputs changed while the offline atlas was building.
-  if (!(await readFile(manifestPath)).equals(manifestBytes))
-    throw new Error('Published manifest changed during rebuild');
-  for (const [name, bytes] of assets) {
-    if (
-      !(await readFile(resolve(manifest.derivedAssets[name].path))).equals(
-        bytes,
-      )
-    )
-      throw new Error(`Published input changed during rebuild: ${name}`);
-  }
-  await publishAssetSet([
-    ...[...replacements].map(([name, bytes]) => ({
-      path: resolve(manifest.derivedAssets[name].path),
-      bytes,
-    })),
-    { path: manifestPath, bytes: Buffer.from(candidateManifest) },
-  ]);
+  await publishVerifiedPatches({
+    target,
+    manifestPath,
+    manifestBytes,
+    assets,
+    replacements,
+    candidateManifest,
+  });
   console.log(
     JSON.stringify({
       patches: atlas.entries.length,

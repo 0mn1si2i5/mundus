@@ -96,8 +96,9 @@ pixel transition band. Overlapping expanded envelopes are clustered across
 countries and islands until globally disjoint; distant islands may use separate
 blocks. The 64-block limit applies after clustering. If gzip exceeds the budget,
 larger candidates are removed first; Hong Kong, Macao, Singapore, Monaco, Bahrain
-and Malta are protected. The accepted atlas retains 22 of 27 candidates in 19 blocks, including every previously retained
-small-country candidate and added detail for Belgium, Taiwan and Israel.
+and Malta are protected. The accepted atlas retains 22 of 27 candidates in 19
+blocks. It covers all 19 units from the previous atlas and adds Belgium,
+Taiwan and Israel.
 The base/local colour blend uses a 16-local-pixel smoothstep band; CPU picking
 uses local classification at weight ≥0.5. The atlas loads after the first mesh
 draw; loading or failure retains the base map, and leaving the mode releases it.
@@ -112,11 +113,12 @@ borders. Country borders use one dark ink with a symmetric light casing: warm
 brown `#241f18` and warm white `#fbf7ee` at 85% on parchment, navy `#0b1424`
 and cool grey `#9aa7b8` at 35% for night lights. Selection adds an orange
 `#e8562a` or ice-blue `#7fd3ff` ring. Ink is about 1 screen pixel, casing is
-about 0.75 pixels on each side, and selection is about 3 pixels; antialiasing preserves these widths for base and local maps. The analytic
-gradient of the winning bilinear signed distance is projected through the local
-UV Jacobian to measure width perpendicular to the edge. Tangential cartogram
-stretch no longer broadens country ink or selection rings. Flat/quantized cells
-use a finite UV-footprint fallback; saturated interiors still draw no border.
+about 0.75 pixels on each side, and selection is about 3 pixels. On both the
+base map and the atlas, the shader projects the gradient of the winning
+bilinear signed distance through the local UV Jacobian. This measures width
+perpendicular to the edge, so stretch along a border leaves the ink and
+selection ring widths unchanged. Flat or quantized cells use the UV footprint
+as a fallback. Saturated interiors draw no border.
 The antialias transition scales with the actual framebuffer pixel ratio.
 Classification and CPU picking retain the same four-texel distance scores.
 Selected boundaries also carry the emphasis colour, so selection stays visible
@@ -174,24 +176,28 @@ skipped padding countries remain in the accepted build cache.
 Use Node 22 and pnpm 11.7. The ordinary source gate is `pnpm check:source`.
 `pnpm data:reshaped --offline --phase=publish` only repackages the accepted
 `~/.cache/mundus-data/reshaped-earth/country-v4` fields and fails on a missing,
-stale or non-deterministic cache. For a patch-only update without the full solver cache, place the two pinned
-Natural Earth source files in an external directory as `chn.geojson` and
-`default.geojson`, then run:
+stale or non-deterministic cache. The full rebuilding phases are `all`, `units`,
+`aggregate`, `coverage` and `fields`. Keep raw downloads and large caches outside
+the repository. Follow the resource gate before starting a large or unbounded
+job.
+
+For a patch-only update without the solver cache, use the pinned Natural Earth
+files from `SOURCES` in `scripts/build-mundus-countries.mjs`. Save them as
+`chn.geojson` and `default.geojson` in an external directory and run
 
 ```bash
 node scripts/rebuild-reshaped-patches.mjs --source-dir /external/source-directory
 ```
 
-This verifies source hashes and every published input, reconstructs patch
-selection from the published lossless area ratios and base ID/padding raster,
-checks the staged assets with the full data verifier, and atomically publishes
-only the atlas PNG, atlas metadata and manifest. Statistical values, base raster
-and inverse fields remain byte-identical. Repeated runs must be byte-identical.
-
-`all`, `units`, `aggregate`, `coverage` and
-`fields` are the rebuilding phases. Raw downloads and large caches stay outside
-the repository; follow the repository resource gate before starting unknown or
-machine-intensive work.
+The script checks the source hashes and every published input, reconstructs
+patch selection from the published area ratios and base ID/padding raster,
+then runs the full data verifier on a staged candidate. Both publishers lock
+the generated directory and manifest during replacement and rollback. The
+patch publisher also locks each input file and rechecks all bytes before
+writing. If any input changed, it rejects the candidate. Only the atlas PNG,
+atlas metadata and manifest can change. Statistical values, units, the base
+raster and inverse fields stay byte-identical. Repeated builds from the same
+inputs must produce identical bytes.
 
 Limits and caveats: the exhibit is educational, not a legal boundary, census,
 transport or navigation product. Extreme zoom can still expose the frozen base

@@ -9,7 +9,7 @@ import {
   stat,
 } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { format, resolveConfig } from 'prettier';
@@ -25,7 +25,8 @@ import { reshapedEarthManifestSchema } from '../../src/data/manifestSchemas.ts';
 import { loadCountryRaster } from './padding.mjs';
 import { mundusCountryFeatures } from '../build-mundus-countries.mjs';
 import { buildCountryDistanceField } from './distance-field.mjs';
-import { buildPatchAtlas } from './patches.mjs';
+import { buildPatchAtlas, encodePatchManifest } from './patches.mjs';
+import { publishAssetSet, withAssetSetLock } from '../publish-asset-set.mjs';
 import { resourceMonitor } from './resources.mjs';
 
 const METRICS = ['population', 'gdp', 'co2', 'lights'];
@@ -151,12 +152,52 @@ function assertProductionFields(
   }
 }
 
+// A full build swaps the entire directory. The directory lock lives next to
+// it and must be shared with partial publishers throughout swap and rollback.
+function publishVerifiedAssets(options) {
+  return withAssetSetLock(
+    [options.target, options.manifestPath],
+    () => swapVerifiedAssets(options),
+    options.operations,
+  );
+}
+
+export function publishVerifiedPatches({
+  target,
+  manifestPath,
+  manifestBytes,
+  assets,
+  replacements,
+  candidateManifest,
+  operations,
+}) {
+  const entries = (files) =>
+    Array.from(files, ([name, bytes]) => ({
+      path: join(target, name),
+      bytes,
+    }));
+  return publishAssetSet(
+    [
+      ...entries(replacements),
+      { path: manifestPath, bytes: Buffer.from(candidateManifest) },
+    ],
+    {
+      ...operations,
+      lockPaths: [target],
+      expectedInputs: [
+        { path: manifestPath, bytes: manifestBytes },
+        ...entries(assets),
+      ],
+    },
+  );
+}
+
 /**
  * Replace the already verified candidate while keeping every rename on the
  * filesystem that owns its destination. The cache copy is retained for
  * recovery and inspection, but is never part of the atomic swap.
  */
-async function publishVerifiedAssets({
+async function swapVerifiedAssets({
   target,
   prepared,
   manifestPath,
@@ -327,20 +368,7 @@ export async function publishProductionAssets({
     patches: patchAtlas.entries.length,
     gpuBytes: patchAtlas.width * patchAtlas.height * 3,
   });
-  const patchManifest = Buffer.from(
-    JSON.stringify({
-      formatVersion: 1,
-      encoding: 'country-padding-distance-rgb8-atlas',
-      width: patchAtlas.width,
-      height: patchAtlas.height,
-      scale: 8,
-      patches: patchAtlas.entries,
-      selection: patchAtlas.selection,
-      retainedSelection: patchAtlas.retainedSelection,
-      removals: patchAtlas.removals,
-      budgetSteps: patchAtlas.budgetSteps,
-    }) + '\n',
-  );
+  const patchManifest = encodePatchManifest(patchAtlas);
   await describe('ids-patches.json', patchManifest, {
     kind: 'metadata',
     content: 'patches',
@@ -503,27 +531,38 @@ export async function publishProductionAssets({
   const prepared = await mkdtemp(
     join(dirname(target), '.reshaped-earth-publication-'),
   );
-  for (const name of Object.keys(derivedAssets))
-    await copyFile(join(stage, name), join(prepared, name));
   const manifestPath = resolve('src/data/manifests/reshaped-earth.json');
-  await writeFile(
-    `${manifestPath}.building`,
-    await format(JSON.stringify(manifest), {
-      ...(await resolveConfig(manifestPath)),
-      filepath: manifestPath,
-    }),
-  );
-  const { retainedBackup } = await publishVerifiedAssets({
-    target,
-    prepared,
-    manifestPath,
-    manifestBuilding: `${manifestPath}.building`,
-    cacheDir,
-  });
+  const manifestBuilding = `${manifestPath}.building-${randomUUID()}`;
+  let publication;
+  try {
+    for (const name of Object.keys(derivedAssets))
+      await copyFile(join(stage, name), join(prepared, name));
+    await writeFile(
+      manifestBuilding,
+      await format(JSON.stringify(manifest), {
+        ...(await resolveConfig(manifestPath)),
+        filepath: manifestPath,
+      }),
+      { flag: 'wx' },
+    );
+    publication = await publishVerifiedAssets({
+      target,
+      prepared,
+      manifestPath,
+      manifestBuilding,
+      cacheDir,
+    });
+  } catch (error) {
+    if (!error.recoveryRequired) {
+      await rm(prepared, { recursive: true, force: true });
+      await rm(manifestBuilding, { force: true });
+    }
+    throw error;
+  }
   console.log(
     JSON.stringify({
       published: target,
-      previousGeneratedRetained: retainedBackup,
+      previousGeneratedRetained: publication.retainedBackup,
       cacheAllocatedBytes: cacheBudget(),
     }),
   );
