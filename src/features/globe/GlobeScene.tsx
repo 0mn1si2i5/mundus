@@ -446,6 +446,7 @@ export function GlobeScene({
           diagnostics={diagnostics}
         />
         <GeographicGraticule
+          underWordmarks={wordmarkMode}
           sunline={Boolean(sunline)}
           lightsTheme={reshaped?.metric === 'lights'}
           reshapedMapping={reshaped ? reshapedMapping : undefined}

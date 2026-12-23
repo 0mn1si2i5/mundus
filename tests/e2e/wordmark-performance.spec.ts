@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { graticuleBatches } from '../../src/features/globe/surfaceLines';
 import { globeRegion, switchMode } from './helpers';
 import {
   installReshapedResourceProbe,
@@ -12,12 +13,34 @@ for (const mode of ['names', 'surnames']) {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.addInitScript(() => {
+    const segments = graticuleBatches(1).map(
+      (batch) => batch.points.length / 2,
+    );
+    await page.addInitScript((segments) => {
       const counts = { buffers: 0, textures: 0 };
       (
         window as typeof window & { wordmarkUploads: UploadCounts }
       ).wordmarkUploads = counts;
       const prototype = WebGL2RenderingContext.prototype;
+      // Inspect each instanced grid draw once. The opaque earth must still
+      // occlude the grid, but label strokes drawn afterwards must survive it.
+      const grid = new Set(segments);
+      const draw = prototype.drawElementsInstanced;
+      prototype.drawElementsInstanced = function (
+        mode,
+        count,
+        type,
+        offset,
+        instances,
+      ) {
+        if (grid.delete(instances)) {
+          document.documentElement.dataset['gridDepth' + instances] = [
+            this.isEnabled(this.DEPTH_TEST),
+            this.getParameter(this.DEPTH_WRITEMASK),
+          ].join(',');
+        }
+        draw.call(this, mode, count, type, offset, instances);
+      };
       for (const method of [
         'bufferData',
         'texImage2D',
@@ -32,7 +55,7 @@ for (const mode of ['names', 'surnames']) {
           },
         });
       }
-    });
+    }, segments);
     await page.goto(`./?v=2&mode=${mode}`);
     await expect(globeRegion(page)).toHaveAttribute(
       'data-vector-state',
@@ -49,6 +72,12 @@ for (const mode of ['names', 'surnames']) {
         ...(window as typeof window & { wordmarkUploads: UploadCounts })
           .wordmarkUploads,
       }));
+    for (const n of segments) {
+      await expect(page.locator('html')).toHaveAttribute(
+        `data-grid-depth${n}`,
+        'true,false',
+      );
+    }
     const before = await counts();
     await page.getByRole('button', { name: '关于', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
