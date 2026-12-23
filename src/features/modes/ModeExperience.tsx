@@ -1,8 +1,8 @@
+import { Fragment, useLayoutEffect } from 'react';
 import type { Locale } from '../../i18n/messages';
 import type { GeoPoint } from '../globe/geo';
 import { ModeControls } from './ModeControls';
 import { ModeResult } from './ModeResult';
-import { useLayoutEffect } from 'react';
 import type { StoreApi } from 'zustand';
 import {
   useModePresentation,
@@ -36,14 +36,17 @@ export function ModeExperience({
   useLayoutEffect(() => () => globe.setState(LOBBY_GLOBE, true), [globe]);
   if (presentation === null) return null;
 
+  // A suspended lazy panel normally hides its predecessor, preserving that
+  // panel's state and effects. Leave the previous observation immediately,
+  // even on a round trip faster than the next controls chunk can load.
   return (
-    <>
+    <Fragment key={presentation.id}>
       <ModeResult
         locale={locale}
         presentation={presentation}
         onCameraFocus={onCameraFocus}
       />
       <ModeControls locale={locale} presentation={presentation} />
-    </>
+    </Fragment>
   );
 }
