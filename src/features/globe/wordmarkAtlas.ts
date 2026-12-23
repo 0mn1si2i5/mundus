@@ -84,14 +84,16 @@ export function packWordmarks(
   return pages;
 }
 
+// Rasterize white on opaque black. The red channel alone then preserves the
+// antialiased outline, including coverage at the transparent edge of a glyph.
 export function wordmarkPageSvg(page: WordmarkPage) {
   const content = page.tiles
     .map(
       ({ x, y, entry, width }) =>
-        `<g transform="translate(${x} ${y})">${createSurnameWordmarkSvg(entry.wordmark, width)}</g>`,
+        `<g transform="translate(${x} ${y})">${createSurnameWordmarkSvg(entry.wordmark, width, 'mask')}</g>`,
     )
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${page.width}" height="${page.height}">${content}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${page.width}" height="${page.height}"><rect width="100%" height="100%" fill="#000"/>${content}</svg>`;
 }
 
 export function wordmarkPageGeometry(page: WordmarkPage) {

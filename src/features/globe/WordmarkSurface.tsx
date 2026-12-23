@@ -2,10 +2,12 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import {
   LinearMipmapLinearFilter,
-  SRGBColorSpace,
+  Color,
+  RedFormat,
   TextureLoader,
   type Texture,
 } from 'three';
+import { WORDMARK_INK } from '../surnames/surnameWordmark';
 import { ignoreRaycast } from './sceneUtils';
 import type { SurnameLabelEntry } from './surnameLabelLayout';
 import {
@@ -13,6 +15,23 @@ import {
   wordmarkPageGeometry,
   wordmarkPageSvg,
 } from './wordmarkAtlas';
+
+const ink = new Color(WORDMARK_INK);
+const vertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+const fragmentShader = `
+  uniform sampler2D uCoverage;
+  uniform vec3 uInk;
+  varying vec2 vUv;
+  void main() {
+    gl_FragColor = vec4(uInk, texture2D(uCoverage, vUv).r);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
 interface AtlasTexture {
   texture: Texture;
@@ -23,7 +42,7 @@ interface AtlasTexture {
 type Cache = Map<string, AtlasTexture>;
 
 // Cache only recently used scripts within one observation. Bound the cost of
-// inactive RGBA textures, including when a placement needs several retries.
+// inactive R8 textures, including when a placement needs several retries.
 const SPARE_PIXELS = 4 * 1024 * 1024;
 
 function atlasTexture(
@@ -52,7 +71,10 @@ function atlasTexture(
       complete(null);
     },
   );
-  texture.colorSpace = SRGBColorSpace;
+  // The ink is constant. Store coverage at native resolution in one linear
+  // byte per texel and filter that value, including at lower mip levels.
+  texture.format = RedFormat;
+  texture.unpackAlignment = 1;
   texture.generateMipmaps = true;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.anisotropy = Math.min(4, anisotropy);
@@ -126,7 +148,13 @@ export function WordmarkSurface({
         renderOrder={6}
         raycast={ignoreRaycast}
       >
-        <meshBasicMaterial map={texture} transparent depthWrite={false} />
+        <shaderMaterial
+          vertexShader={vertexShader}
+          fragmentShader={fragmentShader}
+          uniforms={{ uCoverage: { value: texture }, uInk: { value: ink } }}
+          transparent
+          depthWrite={false}
+        />
       </mesh>
     ) : null;
   });

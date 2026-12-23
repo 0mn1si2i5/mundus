@@ -41,6 +41,30 @@ for (const mode of ['names', 'surnames']) {
         }
         draw.call(this, mode, count, type, offset, instances);
       };
+      // Bind the format check to the SVG itself. Other layers can upload
+      // single-channel data, too, and cannot be evidence for the atlas.
+      const upload = prototype.texSubImage2D;
+      Object.defineProperty(prototype, 'texSubImage2D', {
+        value: function (this: WebGL2RenderingContext, ...args: unknown[]) {
+          const result = Reflect.apply(upload, this, args);
+          const source = args.at(-1);
+          if (
+            source instanceof HTMLImageElement &&
+            source.src.startsWith('data:image/svg+xml') &&
+            source.src.includes('%3Ctext')
+          ) {
+            document.documentElement.dataset.wordmarkMask = [
+              args.at(-3) === this.RED,
+              args.at(-2) === this.UNSIGNED_BYTE,
+              this.getTexParameter(
+                this.TEXTURE_2D,
+                this.TEXTURE_IMMUTABLE_LEVELS,
+              ) > 1,
+            ].join(',');
+          }
+          return result;
+        },
+      });
       for (const method of [
         'bufferData',
         'texImage2D',
@@ -78,6 +102,10 @@ for (const mode of ['names', 'surnames']) {
         'true,false',
       );
     }
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-wordmark-mask',
+      'true,true,true',
+    );
     const before = await counts();
     await page.getByRole('button', { name: '关于', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();

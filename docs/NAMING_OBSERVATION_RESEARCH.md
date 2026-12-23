@@ -223,9 +223,16 @@ table `src/data/generated/surname-label-slots.json` (builder schema 9, asset sch
 stay inside their own country, prefer its visual centre unless that costs
 much size, follow the local parallel by default, and
 rotate along the principal axis only for elongated countries when that makes
-the word materially larger. Only the compact positions load with a wordmark observation. The browser does not
-load the 50m topology for wordmark placement or search country polygons. Countries without a usable slot keep
-their record in the side result but have no map wordmark.
+the word materially larger. Only the compact positions load with a wordmark
+observation. The browser does not load the 50m topology for wordmark placement
+or search country polygons. Countries without a usable slot keep their record
+in the side result but have no map wordmark.
+
+The renderer packs the original SVG glyphs at native resolution into padded
+pages. Each page needs one decode and one draw. A single linear R8 channel
+stores stroke coverage, so mipmaps filter the edges independently of the ink
+colour. The cache keeps at most 4,194,304 inactive pixels while switching
+scripts and releases its textures when the observation closes.
 
 ### Offline wordmark placement
 

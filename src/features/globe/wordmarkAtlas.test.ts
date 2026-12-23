@@ -54,10 +54,12 @@ it('keeps SVG text and padding inside bounded pages even on a 2048px device', ()
       wordmarkPageSvg(page),
       'image/svg+xml',
     );
+    expect(doc.querySelector('svg > rect')?.getAttribute('fill')).toBe('#000');
     const glyphs = doc.querySelectorAll('g > svg');
     expect(glyphs).toHaveLength(page.tiles.length);
     page.tiles.forEach((tile, i) => {
       const node = glyphs[i]!;
+      expect(node.querySelector('g')?.getAttribute('fill')).toBe('#fff');
       expect(node.textContent).toBe(tile.entry.wordmark.value);
       expect(node.getAttribute('width')).toBe(String(tile.width));
       expect(node.getAttribute('height')).toBe(String(tile.height));

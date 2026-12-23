@@ -247,7 +247,8 @@ export function escapeSvgText(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-/** Creates a transparent, borderless SVG wordmark texture with one word only. */
+export const WORDMARK_INK = '#183f40';
+
 // Raster resolution per unit of globe radius. A wordmark one radius wide
 // spans roughly 1400 device pixels at the closest zoom on a high-DPI screen.
 const WORDMARK_PIXELS_PER_RADIUS = 1400;
@@ -270,9 +271,11 @@ export function getSurnameWordmarkTexturePixelWidth(worldWidth: number) {
   );
 }
 
+/** One transparent, borderless word or its white coverage mask. */
 export function createSurnameWordmarkSvg(
   wordmark: SurnameWordmark,
   pixelWidth?: number,
+  paint: 'ink' | 'mask' = 'ink',
 ): string {
   const text = escapeSvgText(wordmark.value);
   const metrics = getSurnameWordmarkMetrics(wordmark);
@@ -288,5 +291,5 @@ export function createSurnameWordmarkSvg(
     1,
     Math.round((rasterWidth * WORDMARK_CANVAS_HEIGHT) / metrics.width),
   );
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${rasterWidth}" height="${rasterHeight}" viewBox="0 0 ${metrics.width} ${WORDMARK_CANVAS_HEIGHT}"><g fill="#183f40" font-family="${fontFamily}" font-size="${fontSize}" font-weight="600" letter-spacing="${WORDMARK_LETTER_SPACING}">${glyph}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${rasterWidth}" height="${rasterHeight}" viewBox="0 0 ${metrics.width} ${WORDMARK_CANVAS_HEIGHT}"><g fill="${paint === 'mask' ? '#fff' : WORDMARK_INK}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="600" letter-spacing="${WORDMARK_LETTER_SPACING}">${glyph}</g></svg>`;
 }

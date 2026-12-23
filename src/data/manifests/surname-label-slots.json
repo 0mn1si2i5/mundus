@@ -32,9 +32,9 @@
   "boundaryPolicy": "Ordinary candidates remain inside their own country. Isolated-country candidates may extend into ocean within an area-scaled cap, but are rejected when their aspect-specific spherical glyph envelope approaches another country's land geometry.",
   "wordmarkLayouts": {
     "path": "src/data/generated/wordmark-layouts.json",
-    "sha256": "3f881ab8bc8b3fa0c515e6b0bbd5f717a268934d1df6b0db68ff059ff79c4f72",
+    "sha256": "449b10be786a56a7f58dcfed2fd9ff4c475a34d4eefb0239ca91ec15bbd7003e",
     "rawBytes": 143943,
-    "gzipBytes": 36157,
+    "gzipBytes": 36161,
     "wordCount": 1131
   },
   "wordmarkSlots": {
