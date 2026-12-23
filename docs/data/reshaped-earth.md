@@ -57,10 +57,10 @@ the others. Only GDP may be omitted on failure; population, CO₂ or night-light
 failure stops publication.
 
 The inverse is a 1024×512 cell grid with 1025×513 periodic nodes. MRE3 stores
-Int16 longitude and sine-latitude deltas with meshopt compression. Runtime accepts
-only the validated MRE3 header and rejects prototype formats. Fifteen reviewed
-quantization choices are tested; the smallest gzip-6 candidate meeting source,
-display and raw-file limits is selected. CPU picking, markers and GLSL use the
+Int16 longitude and sine-latitude deltas with meshopt compression. The build
+validates the MRE3 envelope and rejects prototype formats. Of fifteen reviewed
+quantization choices, the smallest gzip-6 candidate meeting source, display and
+raw-file limits is selected. CPU picking, markers and GLSL use the
 same node-aligned bilinear interpolation and pole conventions.
 The source quantization error must be <0.01°; 400,000 fixed-seed equal-area
 display samples must have p99 ≤0.1° and p99.9 ≤0.5°. Maximum display error is
@@ -79,9 +79,9 @@ stores counts, maxima, area-error bounds and a SHA-256 over those records.
 
 `ids-country.png` stores country ID in R, stable metric padding bits in G
 (population 0, GDP 1, CO₂ 2, lights 3), and vector-boundary distance in B. Ocean
-has ID 0 and no padding. The streaming PNG decoder writes the base map
-directly into the RG8 and R8 arrays used by both the picker and the GPU,
-and the patch atlas directly into RGB8. Each map uses three bytes per
+has ID 0 and no padding. The delivery decoder writes the base map directly
+into the RG8 and R8 arrays used by both the picker and the GPU, and the patch
+atlas directly into RGB8. Each map uses three bytes per
 displayed pixel in CPU memory. The shader desaturates padding and draws diagonal
 stripes in globe coordinates; hatching fades in during reshaping and metric
 transitions and is absent in true shape. The legend, result panel and ranking
@@ -102,6 +102,38 @@ Taiwan and Israel.
 The base/local colour blend uses a 16-local-pixel smoothstep band; CPU picking
 uses local classification at weight ≥0.5. The atlas loads after the first mesh
 draw; loading or failure retains the base map, and leaving the mode releases it.
+
+## Browser delivery
+
+The canonical snapshots remain in `src/data/generated/reshaped-earth/`.
+The Vite delivery plugin invokes `scripts/reshaped-earth/delivery.mjs` to
+check byte lengths and SHA-256 hashes against the source manifest before
+packing. Each build decodes the resulting packets and compares every display byte, including
+the Float32 field buffers, with the canonical decoder. A mismatch stops the
+build. The dev server uses the same encoder and serves its output from memory.
+
+- The country map has separate 4096×2048 and 2048×1024 packets. The low profile
+  keeps the existing odd pixel in each axis and rounds the distance divided by
+  two, including its cap. The other profiles retain every source pixel.
+- Both maps and the full 2048×656 local atlas use runs of country ID, padding
+  bits and distance saturation. Unsaturated distances use a reversible
+  signed prediction from the previous two pixels with byte residuals.
+- The field packet carries all 1025×513 pairs of Int16 nodes. Starting at
+  64-cell intervals, midpoint predictions and signed residuals restore the
+  integer grid exactly. Both decoders use the original MRE3 steps, seam and
+  pole checks and Float32 expansion. The interpolation in the shader is unchanged.
+- Each binary payload is a zlib stream. The lazy module contains its relative
+  URL, compressed and uncompressed lengths, SHA-256 and dimensions or field
+  header. The browser verifies each download before bounded decompression.
+  The JSON metadata is unchanged and also verified.
+
+Only the active observation requests these assets. A direct link queues
+the data loader alongside the renderer and panels. One visit shares the
+country map and metadata even if the metric changes during the first
+download. Switching metrics cancels the previous field and exiting cancels
+all pending work. A retry after failure uses fresh requests. The CPU picker
+can use the country map without WebGL. A browser without
+`DecompressionStream` retains the metadata and rankings.
 
 ## Rendering and colour contract
 
@@ -163,10 +195,14 @@ not physical-display calibration.
 | Night lights | 0.4726% / 4.5932%  | 0.2928% / 3.0945%    |             3.523e-12 | 0.0142° / 0.0629° |         0.00923° | 6 / 29                     |
 
 All four fields retain positive triangles, total-area error below `1e-9`, and
-two byte-identical builds. The country ID raster is ≤1.2 MB gzip; the local
-atlas is 134,431 bytes gzip; inverse fields are 436–504 KB gzip. The largest
-simultaneous inverse transition plus ID textures and palette is about 35.9 MiB,
-under the 40 MiB GPU limit. The initial population payload is about 1.72 MB.
+two byte-identical builds. The canonical country ID raster is ≤1.2 MB gzip,
+the local atlas is 134,431 bytes gzip and inverse fields are 436–504 KB gzip.
+The largest simultaneous inverse transition plus ID textures and palette is
+about 35.9 MiB, under the 40 MiB GPU limit. Separate delivery tests cap the
+packed country maps at 730,000 and 235,000 bytes, the local atlas at 85,000
+bytes and each field at 225,000 bytes. See the
+[loading measurements](../performance/2026-12-23-reshaped-loading.md).
+
 All fields stopped on raw acceptance. Exact values, hashes and acceptance
 parameters remain in the generated manifest; detailed aggregation metadata and
 skipped padding countries remain in the accepted build cache.

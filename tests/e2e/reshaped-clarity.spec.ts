@@ -218,16 +218,16 @@ for (const detail of RESHAPED_DETAIL_CASES) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     // The base map alone can restore the country name. Verify that this
     // particular place also falls inside the delivered high-detail atlas.
-    const [metadata, png] = await Promise.all([
+    const [metadata, packet] = await Promise.all([
       page.waitForResponse(/\/ids-patches[^/]*\.json(?:\?|$)/u),
-      page.waitForResponse(/\/ids-patches[^/]*\.png(?:\?|$)/u),
+      page.waitForResponse(/\/ids-patches[^/]*\.bin(?:\?|$)/u),
       page.goto(
         `./?v=2&mode=reshaped&metric=lights&point=${encodeURIComponent(detail.point)}`,
       ),
     ]);
     expect(metadata.ok()).toBe(true);
-    expect(png.ok()).toBe(true);
-    expect(await png.finished()).toBeNull();
+    expect(packet.ok()).toBe(true);
+    expect(await packet.finished()).toBeNull();
     const { patches } = (await metadata.json()) as Pick<
       ReshapedPatchAtlas,
       'patches'

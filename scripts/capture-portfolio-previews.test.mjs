@@ -87,12 +87,14 @@ test('Reshaped Earth waits for its own raster instead of the vector surface', ()
   assert.equal(reshaped.attributes['data-morph-state'], 'settled');
   const atlas = new RegExp(reshaped.resource);
   assert.ok(
-    atlas.test('https://example.test/mundus/assets/ids-patches-DPuG-Xww.png'),
+    atlas.test('https://example.test/mundus/assets/ids-patches-DPuG-Xww.bin'),
   );
   assert.ok(
     !atlas.test('https://example.test/mundus/assets/ids-patches-BC6pWg7Q.json'),
   );
   assert.ok(
-    !atlas.test('https://example.test/mundus/assets/ids-country-CY5AXMxY.png'),
+    !atlas.test(
+      'https://example.test/mundus/assets/ids-country-4096-CY5AXMxY.bin',
+    ),
   );
 });

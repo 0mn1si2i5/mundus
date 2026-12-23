@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useReshapedDataset } from '../reshaped/useReshapedDataset';
 import { useAppStore } from '../../state/appStore';
 import type { GeoPoint } from '../globe/geo';
 import type { CountryRef } from '../globe/countryData';
@@ -243,7 +242,9 @@ export type ModePresentation =
  * neutral lobby. Inactive-mode resources stay idle and inactive-mode
  * computations are skipped.
  */
-export function useModePresentation(): ModePresentation | null {
+export function useModePresentation(
+  reshapedLoad: ReshapedLoadState,
+): ModePresentation | null {
   const activeMode = useAppStore((state) => state.activeMode);
   const point = useAppStore((state) => state.point);
   const selectedCountry = useAppStore((state) => state.selectedCountry);
@@ -271,10 +272,6 @@ export function useModePresentation(): ModePresentation | null {
   );
   const reshapedMetric = useAppStore(
     (state) => state.reshapedMetric ?? RESHAPED_DEFAULT_METRIC,
-  );
-  const reshapedLoad = useReshapedDataset(
-    activeMode === 'reshaped',
-    reshapedMetric,
   );
   const values = reshapedLoad.data?.values;
   const topTen = useMemo(

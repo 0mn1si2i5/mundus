@@ -34,7 +34,7 @@ export function globeReadiness(id) {
           'data-reshaped-renderer-active': 'true',
           'data-morph-state': 'settled',
         },
-        resource: '/ids-patches-[^/]*\\.png$',
+        resource: '/ids-patches-[^/]*\\.bin$',
       }
     : { attributes: { 'data-vector-state': 'ready' }, resource: null };
 }

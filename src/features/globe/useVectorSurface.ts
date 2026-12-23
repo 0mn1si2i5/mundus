@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import type { QualityProfile } from './quality';
-import { loadVectorGlobe } from './vectorGlobeLoader';
 import {
   createVectorGlobeResources,
   type VectorGlobeResources,
@@ -36,9 +35,12 @@ export function useVectorSurface(
     if (!enabled) return;
     let active = true;
     let resources: VectorGlobeResources | null = null;
-    void loadVectorGlobe(detail)
+    // Direct cartograms never need the vector decoder unless they fall back.
+    // Ordinary views already start this import alongside the viewport in App.
+    void import('./vectorGlobeLoader')
+      .then(({ loadVectorGlobe }) => (active ? loadVectorGlobe(detail) : null))
       .then((decoded) => {
-        if (!active) return;
+        if (!active || !decoded) return;
         resources = createVectorGlobeResources(decoded);
         setSurface({ detail, retryKey, resources });
       })

@@ -4,6 +4,7 @@ import {
   Component,
   lazy,
   Suspense,
+  type ComponentProps,
   type ErrorInfo,
   type ReactNode,
   useEffect,
@@ -13,6 +14,9 @@ import {
 import { MODE_DEFINITIONS, type ModeId } from '../features/modes/modeRegistry';
 import { createStore } from 'zustand';
 import { ModeSwitcher } from '../features/modes/ModeSwitcher';
+import type { GlobeViewport } from '../features/globe/GlobeViewport';
+import type { ModeExperienceProps } from '../features/modes/ModeExperience';
+import { useReshapedDataset } from '../features/reshaped/useReshapedDataset';
 import { useViewModule } from '../features/modes/useViewModule';
 import { LOBBY_GLOBE } from '../features/modes/globePresentation';
 import { shareSnapshot } from '../features/share/shareUrl';
@@ -42,19 +46,22 @@ const ShareDialog = lazy(() =>
 const loadMode = () => import('../features/modes/ModeExperience');
 const loadViewport = () => import('../features/globe/GlobeViewport');
 
-function DeferredView<T>({
-  load,
-  fallback,
-  children,
-}: {
-  load: () => Promise<T>;
-  fallback: ReactNode;
-  children: (module: T) => ReactNode;
-}) {
+function useDeferredModule<T>(load: () => Promise<T>) {
   const result = useViewModule(load);
-  if (!result) return fallback;
-  if (result.status === 'failed') throw result.error;
-  return children(result.value);
+  if (result?.status === 'failed') throw result.error;
+  return result?.value;
+}
+
+function DeferredViewport({
+  loadingLabel,
+  ...props
+}: ComponentProps<typeof GlobeViewport> & { loadingLabel: string }) {
+  const viewport = useDeferredModule(loadViewport);
+  return viewport ? (
+    <viewport.GlobeViewport {...props} />
+  ) : (
+    <GlobeFallback label={loadingLabel} />
+  );
 }
 
 interface ErrorBoundaryProps {
@@ -291,24 +298,18 @@ export function App() {
             />
           }
         >
-          <DeferredView
-            load={loadViewport}
-            fallback={<GlobeFallback label={t.loadingGlobe} />}
-          >
-            {({ GlobeViewport }) => (
-              <GlobeViewport
-                diagnosticResetKey={`${activeMode ?? 'lobby'}:${point.latitude},${point.longitude}`}
-                fallbackLabel={t.fallback}
-                contextLostLabel={t.contextLost}
-                ariaLabel={t.globeLabel}
-                keyboardInstructions={t.globeKeyboard}
-                keyboardMovedLabel={t.globeMoved}
-                keyboardZoomedLabel={t.globeZoomed}
-                keyboardSelectedLabel={t.globeSelected}
-                globe={globe}
-              />
-            )}
-          </DeferredView>
+          <DeferredViewport
+            loadingLabel={t.loadingGlobe}
+            diagnosticResetKey={`${activeMode ?? 'lobby'}:${point.latitude},${point.longitude}`}
+            fallbackLabel={t.fallback}
+            contextLostLabel={t.contextLost}
+            ariaLabel={t.globeLabel}
+            keyboardInstructions={t.globeKeyboard}
+            keyboardMovedLabel={t.globeMoved}
+            keyboardZoomedLabel={t.globeZoomed}
+            keyboardSelectedLabel={t.globeSelected}
+            globe={globe}
+          />
         </ErrorBoundary>
         <FirstInteractionHint locale={locale} inLobby={activeMode === null} />
       </div>
@@ -321,18 +322,11 @@ export function App() {
           returnLabel={t.returnToLobby}
           onReturnToLobby={returnToLobby}
         >
-          <DeferredView
-            load={loadMode}
-            fallback={<div hidden data-mode-pending />}
-          >
-            {({ ModeExperience }) => (
-              <ModeExperience
-                locale={locale}
-                globe={globe}
-                onCameraFocus={requestCameraFocus}
-              />
-            )}
-          </DeferredView>
+          <DeferredMode
+            locale={locale}
+            globe={globe}
+            onCameraFocus={requestCameraFocus}
+          />
         </ModeBoundary>
       ) : null}
 
@@ -416,6 +410,18 @@ function GlobeFallback({ label }: { label: string }) {
       <div />
       <p>{label}</p>
     </section>
+  );
+}
+
+// Queue the active cartogram before the panel imports so that a busy
+// connection can fetch its inputs while the rest of the view loads.
+function DeferredMode(props: ModeExperienceProps) {
+  const reshaped = useReshapedDataset();
+  const mode = useDeferredModule(loadMode);
+  return mode ? (
+    <mode.ModeExperience {...props} reshaped={reshaped} />
+  ) : (
+    <div hidden data-mode-pending />
   );
 }
 
