@@ -11,8 +11,89 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+// Population counts and the offline audit need the full 24-bit range.
+// Narrow rasters below write straight into the arrays used by WebGL.
+export function decodePngRgb(buffer, options = {}) {
+  const sample = options.sample ?? 1;
+  return decodePngRows(buffer, sample, (width, height) => {
+    const ids = new Uint32Array(width * height);
+    return {
+      raster: { width, height, ids },
+      write(row, target) {
+        for (let i = (sample - 1) * 3; i < row.length; i += 3 * sample)
+          ids[target++] = row[i] * 65536 + row[i + 1] * 256 + row[i + 2];
+      },
+    };
+  });
+}
+
+// Categorical IDs use only blue. Check the entire value before narrowing
+// so corruption in either high byte cannot turn into a plausible class.
+export function decodePngByteIds(buffer, maxId) {
+  if (!Number.isInteger(maxId) || maxId < 0 || maxId > 255)
+    throw new RangeError('Invalid byte ID limit');
+  return decodePngRows(buffer, 1, (width, height) => {
+    const ids = new Uint8Array(width * height);
+    return {
+      raster: { width, height, ids },
+      write(row, target) {
+        for (let i = 0; i < row.length; i += 3) {
+          if (row[i] !== 0 || row[i + 1] !== 0 || row[i + 2] > maxId)
+            throw new Error('Invalid categorical PNG value');
+          ids[target++] = row[i + 2];
+        }
+      },
+    };
+  });
+}
+
+function checkCountryChannels(id, bits) {
+  if (id > 239 || bits > 15 || (id === 0 && bits !== 0))
+    throw new Error('Invalid country/padding PNG channels');
+}
+
+export function decodeCountryPaddingRaster(buffer, sample = 1) {
+  return decodePngRows(buffer, sample, (width, height) => {
+    const idPadding = new Uint8Array(width * height * 2);
+    const distance = new Uint8Array(width * height);
+    return {
+      raster: {
+        width,
+        height,
+        idPadding,
+        distance,
+        distanceCap: Math.round(255 / sample),
+      },
+      write(row, target) {
+        for (let i = (sample - 1) * 3; i < row.length; i += 3 * sample) {
+          const id = row[i],
+            bits = row[i + 1];
+          checkCountryChannels(id, bits);
+          idPadding[target * 2] = id;
+          idPadding[target * 2 + 1] = bits;
+          distance[target++] = Math.round(row[i + 2] / sample);
+        }
+      },
+    };
+  });
+}
+
+export function decodePatchRaster(buffer) {
+  return decodePngRows(buffer, 1, (width, height) => {
+    const rgb = new Uint8Array(width * height * 3);
+    return {
+      raster: { width, height, rgb },
+      write(row, target) {
+        for (let i = 0; i < row.length; i += 3)
+          checkCountryChannels(row[i], row[i + 1]);
+        rgb.set(row, target * 3);
+      },
+    };
+  });
+}
+
 /** Opaque ID bytes never pass through canvas or browser colour management. */
-export async function decodePngRgb(buffer, options = {}) {
+async function decodePngRows(buffer, sample, allocate) {
   const bytes = new Uint8Array(buffer);
   if (bytes.length < 33 || !SIGNATURE.every((value, i) => bytes[i] === value))
     throw new Error('Invalid ID PNG signature');
@@ -22,7 +103,6 @@ export async function decodePngRgb(buffer, options = {}) {
     height = 0,
     ended = false;
   const chunks = [];
-  let compressedLength = 0;
   while (offset < bytes.length) {
     if (offset + 12 > bytes.length) throw new Error('Truncated ID PNG chunk');
     const length = view.getUint32(offset);
@@ -55,7 +135,6 @@ export async function decodePngRgb(buffer, options = {}) {
     } else if (type === 'IDAT') {
       if (!width) throw new Error('ID PNG data before header');
       chunks.push(bytes.subarray(start, start + length));
-      compressedLength += length;
     } else if (type === 'IEND') {
       if (length !== 0 || offset + 12 !== bytes.length)
         throw new Error('Invalid ID PNG ending');
@@ -67,29 +146,24 @@ export async function decodePngRgb(buffer, options = {}) {
   if (!ended || !chunks.length) throw new Error('Incomplete ID PNG');
   if (typeof DecompressionStream !== 'function')
     throw new Error('DECOMPRESSION_UNAVAILABLE');
-  const compressed = new Uint8Array(compressedLength);
-  let cursor = 0;
-  for (const chunk of chunks) {
-    compressed.set(chunk, cursor);
-    cursor += chunk.length;
-  }
-  const sample = options.sample ?? 1;
   if (![1, 2].includes(sample) || width % sample || height % sample)
     throw new Error('Unsupported ID PNG sample factor');
-  const reader = new Blob([compressed])
+  const reader = new Blob(chunks)
     .stream()
     .pipeThrough(new DecompressionStream('deflate'))
     .getReader();
   const outputWidth = width / sample,
     outputHeight = height / sample,
-    ids = new Uint32Array(outputWidth * outputHeight),
+    { raster, write } = allocate(outputWidth, outputHeight),
     stride = width * 3,
-    previous = new Uint8Array(stride),
-    row = new Uint8Array(stride),
     scanline = new Uint8Array(stride + 1);
-  let scanlineOffset = 0,
+  let previous = new Uint8Array(stride),
+    row = new Uint8Array(stride),
+    scanlineOffset = 0,
     rowIndex = 0;
   const decodeRow = () => {
+    if (rowIndex >= height)
+      throw new Error('ID PNG decompressed length mismatch');
     const filter = scanline[0];
     if (filter > 4) throw new Error('Unsupported ID PNG filter');
     const filtered = scanline.subarray(1);
@@ -121,13 +195,12 @@ export async function decodePngRgb(buffer, options = {}) {
     }
     if (rowIndex % sample === sample - 1) {
       const outputY = (rowIndex - (sample - 1)) / sample;
-      for (let x = sample - 1; x < width; x += sample) {
-        const outputX = (x - (sample - 1)) / sample;
-        ids[outputY * outputWidth + outputX] =
-          row[x * 3] * 65536 + row[x * 3 + 1] * 256 + row[x * 3 + 2];
-      }
+      write(row, outputY * outputWidth);
     }
-    previous.set(row);
+    // Each filter writes a complete row. Reuse the older buffer as scratch.
+    const scratch = previous;
+    previous = row;
+    row = scratch;
     rowIndex += 1;
   };
   try {
@@ -157,5 +230,5 @@ export async function decodePngRgb(buffer, options = {}) {
   }
   if (rowIndex !== height || scanlineOffset !== 0)
     throw new Error('ID PNG decompressed length mismatch');
-  return { width: outputWidth, height: outputHeight, ids };
+  return raster;
 }

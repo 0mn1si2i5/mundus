@@ -162,6 +162,51 @@ test('projects Sunline diagnostics through idle globe rotation only when sampled
   );
 });
 
+test('loading Sunline controls preserves the globe size and projected point', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const controls = /\/SunlineControls-[^/]+\.js$/u;
+  await page.route(controls, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  const geometry = () =>
+    globe.evaluate((el) => ({
+      width: el.clientWidth,
+      height: el.clientHeight,
+      point: el.dataset.sunlineSelectedProjectedCenter,
+    }));
+  let initial;
+  try {
+    await Promise.all([
+      page.waitForRequest(controls),
+      page.goto('./?mode=sunline&point=0%2C0&time=2024-03-20T12%3A00Z&v=1'),
+    ]);
+    await expect(globe).toHaveAttribute(
+      'data-sunline-selected-projected-center',
+      /.+/,
+    );
+    await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+    initial = await geometry();
+  } finally {
+    release();
+  }
+  if (testInfo.project.name === 'mobile') {
+    await expect(
+      page.getByRole('button', { name: '展开日照线控件' }),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByRole('slider', { name: /UTC 时间/ })).toBeVisible();
+  }
+  expect(await geometry()).toEqual(initial);
+});
+
 test('resamples Sunline projections once for fixed-time and playback changes', async ({
   page,
 }, testInfo) => {
@@ -178,9 +223,17 @@ test('resamples Sunline projections once for fixed-time and playback changes', a
     /.+/,
   );
   if (testInfo.project.name === 'mobile') {
-    // Expanding the panel shrinks the globe stage; the canvas picks up the new
-    // size a frame later, so take the baseline only after that resample.
+    // Require a new sample after expansion. Initial layout can have
+    // produced an earlier resize with the same reason.
+    const collapsedRevision = Number(
+      await globe.getAttribute('data-sunline-diagnostic-revision'),
+    );
     await page.getByRole('button', { name: '展开日照线控件' }).click();
+    await expect
+      .poll(async () =>
+        Number(await globe.getAttribute('data-sunline-diagnostic-revision')),
+      )
+      .toBeGreaterThan(collapsedRevision);
     await expect(globe).toHaveAttribute(
       'data-sunline-diagnostic-reason',
       'resize',

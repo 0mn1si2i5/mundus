@@ -20,8 +20,8 @@
   "missingValuePolicy": "Missing Chinese city names and country ISO codes remain null; empty names at or above the universe threshold remain in the immutable input, and a referenced unnamed competitor fails the build unless it has a reviewed override.",
   "boundaryPolicy": "Cities are GHSL urban centres; no runtime geographic boundary matching is performed.",
   "recordCount": 1282,
-  "rawBytes": 126290,
-  "gzipBytes": 54033,
+  "rawBytes": 126284,
+  "gzipBytes": 54032,
   "immutableBuildInput": {
     "path": "src/data/generated/urban-isolation-input.json",
     "schemaVersion": 1,
@@ -30,8 +30,8 @@
   },
   "derivedAsset": {
     "path": "src/data/generated/urban-isolation.json",
-    "sha256": "0ce2608345352ce2c36f8e96dd4887f4f7ef2de72bc20402726f3446a159619e",
-    "rawBytes": 126290,
+    "sha256": "565484c5e15ee8a3d6767f1abc370f2f43940cbd239140f87d6b1b5ff78c8d36",
+    "rawBytes": 126284,
     "formatVersion": 1
   },
   "sourceAssets": {

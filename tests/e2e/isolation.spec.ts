@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
@@ -9,6 +10,8 @@ import type {
   CityReachManifest,
   CityReachTextureAsset,
 } from '../../src/features/isolation/cityReachTypes';
+import { expandCityTable } from '../../src/features/isolation/cityReachTable';
+import { ghslCountryById } from '../../src/features/globe/countryNames';
 import {
   globeRegion,
   globeCenter,
@@ -38,12 +41,15 @@ function readReachAssets(level: ReachLevel = 4): ReachAssets {
       'utf8',
     ),
   ) as CityReachManifest;
-  const { cities } = JSON.parse(
-    readFileSync(
-      new URL(`../../${manifest.cityAsset.path}`, import.meta.url),
-      'utf8',
+  const { cities }: { cities: CityReachCity[] } = expandCityTable(
+    JSON.parse(
+      readFileSync(
+        new URL(`../../${manifest.cityAsset.path}`, import.meta.url),
+        'utf8',
+      ),
     ),
-  ) as { cities: CityReachCity[] };
+    ghslCountryById,
+  );
   const tiles = manifest.ownershipAssets[level].low.map((asset) => {
     // Independent Node PNG parser, not the browser's decoder or selection code.
     const decoded = decodeOwnerPng(
@@ -267,6 +273,12 @@ test('loads city and traffic-region assets only after entering their view', asyn
     .click();
   await expectReachRendered(page, assets);
   expect(
+    requests.filter((url) => /\/assets\/city-reach-[^/]+\.json$/.test(url)),
+  ).toHaveLength(2);
+  expect(
+    requests.filter((url) => /\/assets\/city-reach-[^/]+\.js$/.test(url)),
+  ).toHaveLength(0);
+  expect(
     requests.filter(
       (url) => url.includes('/city-reach/') && url.endsWith('.png'),
     ),
@@ -274,6 +286,66 @@ test('loads city and traffic-region assets only after entering their view', asyn
   expect(
     requests.filter((url) => url.endsWith('/density-low.png')),
   ).toHaveLength(1);
+});
+
+test('uploads full-resolution RG8 owners and R8 density with every reviewed byte intact', async ({
+  page,
+}) => {
+  const assets = readReachAssets();
+  expect(assets.tiles).toHaveLength(1);
+  const tile = assets.tiles[0]!;
+  const { width, height } = tile;
+  const expectedRg = Buffer.alloc(tile.owners.length * 2);
+  for (let i = 0; i < tile.owners.length; i++)
+    expectedRg.writeUInt16LE(tile.owners[i]!, i * 2);
+  const sha256 = (bytes: Uint8Array) =>
+    createHash('sha256').update(bytes).digest('hex');
+  await page.addInitScript(
+    ({ width, height }) => {
+      const gl = WebGL2RenderingContext.prototype;
+      const upload = gl.texSubImage2D;
+      gl.texSubImage2D = function (
+        this: WebGL2RenderingContext,
+        ...args: unknown[]
+      ) {
+        const result = Reflect.apply(upload, this, args);
+        const bytes = args[8];
+        if (
+          args[4] === width &&
+          args[5] === height &&
+          args[7] === this.UNSIGNED_BYTE &&
+          bytes instanceof Uint8Array
+        ) {
+          const attr =
+            args[6] === this.RG
+              ? 'ownerUpload'
+              : args[6] === this.RED
+                ? 'densityUpload'
+                : null;
+          if (attr)
+            void crypto.subtle
+              .digest('SHA-256', new Uint8Array(bytes))
+              .then((digest) => {
+                document.documentElement.dataset[attr] = [
+                  ...new Uint8Array(digest),
+                ]
+                  .map((byte) => byte.toString(16).padStart(2, '0'))
+                  .join('');
+              });
+        }
+        return result;
+      } as typeof upload;
+    },
+    { width, height },
+  );
+  await page.goto('./?v=2&mode=isolation&view=field');
+  await expectReachRendered(page, assets);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-owner-upload', sha256(expectedRg));
+  await expect(root).toHaveAttribute(
+    'data-density-upload',
+    sha256(tile.density),
+  );
 });
 
 test('traffic regions change k with the keyboard while preserving alpha, sharing, reload and history', async ({

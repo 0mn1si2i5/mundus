@@ -27,8 +27,7 @@ export default defineConfig({
           if (
             id.includes('/node_modules/d3-geo/') ||
             id.includes('/node_modules/topojson-client/') ||
-            // Only the 110m picking topology is shared; the 50m topology
-            // belongs to the lazily loaded Surname Atlas runtime chunk.
+            // Picking uses 110m. The wordmark builder reads 50m offline.
             id.includes('/src/data/generated/mundus-countries-110m.json')
           ) {
             return 'geo';

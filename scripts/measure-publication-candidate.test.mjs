@@ -293,3 +293,85 @@ test('cleanup attempts every resource even when an earlier close fails', async (
   );
   assert.deepEqual(closed, ['page', 'context', 'browser']);
 });
+
+function currentResult() {
+  const current = result();
+  current.schemaVersion = 5;
+  current.scenarioIdentity = 'mundus-lobby-and-other-side-v5';
+  for (const profile of Object.values(current.scenarios)) {
+    for (const sample of profile.samples) {
+      sample.geonames.firstFocus.lookupMs = 1.3;
+      sample.lobby = {
+        firstContentfulPaintMs: 25,
+        vectorReadyMs: 110,
+        vectorAsset: sample.vector.asset,
+        entryScripts: [
+          {
+            name: '/mundus/assets/index-1.js',
+            encodedBodyBytes: 100,
+            decodedBodyBytes: 300,
+          },
+          {
+            name: '/mundus/assets/react-vendor-1.js',
+            encodedBodyBytes: 200,
+            decodedBodyBytes: 500,
+          },
+        ],
+        unexpectedRequests: [],
+      };
+    }
+  }
+  return current;
+}
+
+test('checks both cold entry points without mixing older single-entry measurements', () => {
+  const first = currentResult();
+  const second = structuredClone(first);
+  second.executionIdentity = 'execution-two';
+  second.scenarios.desktop.samples[0].lobby.firstContentfulPaintMs = 19;
+  assert.doesNotThrow(() => validateRepeatability(first, second));
+  assert.throws(
+    () => validateRepeatability(result(), second),
+    /Schema version changed/u,
+  );
+});
+
+test('separates city lookup CPU time from the first focus round trip', () => {
+  const measured = currentResult();
+  const focus = measured.scenarios.desktop.samples[0].geonames.firstFocus;
+  focus.lookupMs = 0;
+  assert.doesNotThrow(() => validateMeasurementResult(measured));
+  for (const invalid of [undefined, null, -1, Number.NaN]) {
+    focus.lookupMs = invalid;
+    assert.throws(
+      () => validateMeasurementResult(measured),
+      /lookup duration/u,
+    );
+  }
+});
+
+test('rejects eager globe dependencies or lobby observation fetches and requires script evidence', () => {
+  for (const name of ['geo', 'react-three', 'three', 'GlobeViewport']) {
+    const measured = currentResult();
+    measured.scenarios.desktop.samples[1].lobby.entryScripts[0].name = `/mundus/assets/${name}-1.js`;
+    assert.throws(
+      () => validateMeasurementResult(measured),
+      /synchronous globe dependency/u,
+    );
+  }
+  for (const [field, value, message] of [
+    [
+      'unexpectedRequests',
+      ['/mundus/assets/geonames-major-cities-1.json'],
+      /observation or dialog/u,
+    ],
+    ['entryScripts', [], /script sizes/u],
+    ['vectorAsset', 'unrelated.mvg', /different vector assets/u],
+    ['firstContentfulPaintMs', null, /lobby paint/u],
+    ['vectorReadyMs', 0, /vector timing/u],
+  ]) {
+    const measured = currentResult();
+    measured.scenarios.pixel7.samples[1].lobby[field] = value;
+    assert.throws(() => validateMeasurementResult(measured), message);
+  }
+});

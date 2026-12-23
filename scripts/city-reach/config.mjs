@@ -1,3 +1,4 @@
+import { cityReachTextureBudget } from '../../src/features/isolation/cityReachPixels.ts';
 export const EARTH_RADIUS_METRES = 6_371_008.8;
 export const MIN_POPULATION = 100_000;
 export const LEVELS = Object.freeze([0.25, 0.5, 1, 2, 4, 8, 16]);
@@ -95,14 +96,14 @@ export function estimateResources(grid = GLOBAL_GRID, cityCount = 5_944) {
         const pixels =
           Math.ceil(grid.width / tier.stride) *
           Math.ceil(grid.height / tier.stride);
+        const { transitionGpuBytes, ...storage } =
+          cityReachTextureBudget(pixels);
         return [
           name,
           {
             pixels,
-            gpuBytes: pixels * 4,
-            densityGpuBytes: pixels * 4,
-            cpuOwnerBytes: pixels * 2,
-            peakTransitionGpuBytes: pixels * 12,
+            ...storage,
+            peakTransitionGpuBytes: transitionGpuBytes,
           },
         ];
       }),

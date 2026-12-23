@@ -707,6 +707,23 @@ export function ghslCountryNameZh(name: string): string | null {
   return area ? areaNameZh(area) : null;
 }
 
+// The city-reach asset stores reviewed area IDs. Some GHSL display names
+// differ from the Natural Earth names. Preserve their exact source spelling.
+let ghslNamesById: ReadonlyMap<string, CountryName> | undefined;
+export function ghslCountryById(id: string): CountryName | undefined {
+  if (!ghslNamesById) {
+    const names = new Map<string, CountryName>();
+    for (const [en, area] of Object.entries(GHSL_COUNTRY_AREAS)) {
+      const zh = areaNameZh(area);
+      if (!zh || names.has(area))
+        throw new Error(`Invalid GHSL country id: ${area}`);
+      names.set(area, { en, zh });
+    }
+    ghslNamesById = names;
+  }
+  return ghslNamesById.get(id);
+}
+
 /** A country unit's display name; Chinese always comes from the reviewed table. */
 export function displayCountryName(
   country: CountryRef,

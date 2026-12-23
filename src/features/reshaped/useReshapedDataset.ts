@@ -1,24 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useAppStore } from '../../state/appStore';
 import type { ReshapedDataset, ReshapedPatchAtlas } from './reshapedData';
-import { RESHAPED_DEFAULT_METRIC, type ReshapedMetricId } from './metrics';
+import type { ReshapedMetricId } from './metrics';
 import type { ReshapedLoadState } from '../modes/useModePresentation';
 
-export function useSharedReshapedData(
-  override?: ReshapedLoadState,
-): ReshapedLoadState {
-  const activeMode = useAppStore((state) => state.activeMode);
-  const metric = useAppStore(
-    (state) => state.reshapedMetric ?? RESHAPED_DEFAULT_METRIC,
-  );
-  const local = useReshapedDataset(
-    activeMode === 'reshaped' && !override,
-    metric,
-  );
-  return override ?? local;
-}
-
-function useReshapedDataset(
+export function useReshapedDataset(
   enabled: boolean,
   metric: ReshapedMetricId,
 ): ReshapedLoadState {
@@ -59,6 +44,7 @@ function useReshapedDataset(
       })
       .catch(() => {
         if (!controller.signal.aborted) {
+          controller.abort();
           previous.current = undefined;
           setState({ status: 'error' });
         }

@@ -58,10 +58,10 @@
   },
   "cityAsset": {
     "path": "src/data/generated/city-reach.json",
-    "sha256": "f650124353aa3b705843af56ca7593a31a18d7fc956fd168541bb20d24568d3c",
-    "rawBytes": 2285107,
-    "gzipBytes": 440441,
-    "formatVersion": 1
+    "sha256": "0487765e6389dff35a787431e3344cfed98469cb21d01385fd396d6107243d40",
+    "rawBytes": 852502,
+    "gzipBytes": 305516,
+    "formatVersion": 2
   },
   "sourceCapture": {
     "path": "src/data/generated/city-reach-source-summary.json",
@@ -223,10 +223,10 @@
       "tileRows": 1,
       "width": 2700,
       "height": 1088,
-      "gpuBytes": 11750400,
-      "densityGpuBytes": 11750400,
+      "gpuBytes": 5875200,
+      "densityGpuBytes": 2937600,
       "cpuOwnerBytes": 5875200,
-      "transitionGpuBytes": 35251200
+      "transitionGpuBytes": 14688000
     }
   },
   "ownershipAssets": {

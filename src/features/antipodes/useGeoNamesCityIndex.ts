@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useResource } from '../../state/useResource';
 import {
   configureGeoNamesCityImporter,
   loadGeoNamesCityIndex,
@@ -22,12 +22,7 @@ export type GeoNamesCityLoadState =
   | { status: 'ready'; data: readonly GeoNamesCity[] }
   | { status: 'error'; data: null; retry: () => void };
 
-/**
- * One shared GeoNames city-index load. The globe presentation and the mode
- * experience both subscribe to the same store, so a retry from either surface
- * restores both, and the underlying fetch is really aborted only when the last
- * enabled consumer leaves while the request is still pending.
- */
+/** Share the city index across Other Side and Climate Twins. */
 const store = createResourceStore<readonly GeoNamesCity[]>((signal) =>
   loadGeoNamesCityIndex(signal),
 );
@@ -37,16 +32,7 @@ export function resetGeoNamesCityIndexStore() {
 }
 
 export function useGeoNamesCityIndex(enabled: boolean): GeoNamesCityLoadState {
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
-
-  useEffect(() => {
-    if (!enabled) return;
-    store.register();
-    return () => store.unregister();
-  }, [enabled]);
-
-  if (!enabled || snapshot.status === 'idle') {
-    return { status: 'idle', data: null, load: store.load };
-  }
+  const snapshot = useResource(store, enabled);
+  if (snapshot.status === 'idle') return { ...snapshot, load: store.load };
   return snapshot;
 }

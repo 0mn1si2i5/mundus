@@ -22,6 +22,9 @@ import { ignoreRaycast } from './sceneUtils';
 import type { ViewportDiagnostics } from './viewportDiagnostics';
 
 const RASTER_DELAY_MS = 150;
+// Direct cartograms decode an inverse and the base ID raster together. Give
+// them time to finish before drawing a temporary map for a slow connection.
+const CARTOGRAM_RASTER_DELAY_MS = 1000;
 
 // Keep one neutral sphere while the selected vector asset loads. Rasterizing
 // the entire atlas synchronously is only worthwhile on a slow or failed load.
@@ -30,6 +33,7 @@ export function GlobeSurfaces({
   countries,
   vectorReady,
   vectorFailed,
+  awaitingCartogram,
   reshaped,
   showAntipodes,
   antipodeDragActive,
@@ -40,6 +44,7 @@ export function GlobeSurfaces({
   countries: CountryDataset;
   vectorReady: boolean;
   vectorFailed: boolean;
+  awaitingCartogram: boolean;
   reshaped: boolean | null;
   showAntipodes: boolean;
   antipodeDragActive: boolean;
@@ -71,9 +76,12 @@ export function GlobeSurfaces({
   if (!fallbackVisible && slow) setSlow(false);
   useEffect(() => {
     if (!fallbackVisible || vectorFailed) return;
-    const timer = window.setTimeout(() => setSlow(true), RASTER_DELAY_MS);
+    const timer = window.setTimeout(
+      () => setSlow(true),
+      awaitingCartogram ? CARTOGRAM_RASTER_DELAY_MS : RASTER_DELAY_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [fallbackVisible, vectorFailed]);
+  }, [awaitingCartogram, fallbackVisible, vectorFailed]);
 
   const needed = fallbackVisible && (slow || vectorFailed);
   const maps = useMemo(() => {

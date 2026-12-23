@@ -52,7 +52,6 @@ interface CameraOptions {
   groupRef: RefObject<Group | null>;
   reshapedMapping: RefObject<ReshapedMappingHandle | null>;
   keyboardController: Ref<GlobeKeyboardController>;
-  cameraGestureCancelRef: RefObject<(() => void) | null>;
   minimumDistance: number;
   reducedMotion: boolean;
   autoRotate: boolean;
@@ -67,7 +66,6 @@ export function useGlobeCamera({
   groupRef,
   reshapedMapping,
   keyboardController,
-  cameraGestureCancelRef,
   minimumDistance,
   reducedMotion,
   autoRotate,
@@ -105,14 +103,6 @@ export function useGlobeCamera({
     interactionStart.current = null;
     useAppStore.getState().clearCameraTarget();
   }, [stopFocus]);
-  useEffect(() => {
-    cameraGestureCancelRef.current = cancelCameraGesture;
-    return () => {
-      if (cameraGestureCancelRef.current === cancelCameraGesture)
-        cameraGestureCancelRef.current = null;
-    };
-  }, [cameraGestureCancelRef, cancelCameraGesture]);
-
   useEffect(() => {
     if (!cameraTarget) {
       stopFocus();

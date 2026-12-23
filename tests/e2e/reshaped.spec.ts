@@ -433,6 +433,10 @@ test('@smoke renders Reshaped Earth with its canvas, native controls and semanti
   page,
 }) => {
   const errors: string[] = [];
+  const vectors: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('.mvg')) vectors.push(request.url());
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -448,6 +452,137 @@ test('@smoke renders Reshaped Earth with its canvas, native controls and semanti
     10,
   );
   expect(errors).toEqual([]);
+  expect(vectors).toEqual([]);
+});
+
+for (const fromLobby of [false, true]) {
+  test(`a slow cartogram ${fromLobby ? 'retains the lobby surface' : 'falls back to a raster on direct entry'}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const globe = globeRegion(page);
+    let vectors = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('.mvg')) vectors++;
+    });
+    const inverse = /\/inverse-population[^/]*\.bin(?:\?|$)/u;
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(inverse, async (route) => {
+      await pending;
+      await route.continue();
+    });
+    try {
+      if (fromLobby) {
+        await page.goto('./');
+        await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+        await expect(globe).toHaveAttribute('data-vector-geometry-id', /.+/);
+        const id = await globe.getAttribute('data-vector-geometry-id');
+        await Promise.all([
+          page.waitForRequest(inverse),
+          switchMode(page, '变形地球'),
+        ]);
+        await expect(globe).toHaveAttribute(
+          'data-reshaped-renderer-active',
+          'false',
+        );
+        await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+        await expect(globe).toHaveAttribute('data-vector-geometry-id', id!);
+        await expect(globe).toHaveAttribute(
+          'data-raster-highlight-visible',
+          'false',
+        );
+      } else {
+        await Promise.all([
+          page.waitForRequest(inverse),
+          page.goto('./?v=2&mode=reshaped'),
+        ]);
+        await expect(globe).toHaveAttribute(
+          'data-raster-highlight-visible',
+          'true',
+        );
+        await expect(globe).toHaveAttribute('data-vector-state', 'inactive');
+        await expect(globe).toHaveAttribute(
+          'data-vector-raster-fallback-visible',
+          'true',
+        );
+      }
+      expect(vectors).toBe(fromLobby ? 1 : 0);
+    } finally {
+      release();
+    }
+    await ready(page);
+    await expect(globe).toHaveAttribute(
+      'data-raster-highlight-visible',
+      'false',
+    );
+    await expect(globe).toHaveAttribute('data-vector-state', 'inactive');
+    await expect(globe).not.toHaveAttribute('data-vector-geometry-id', /.+/);
+    await switchMode(page, '地球另一端');
+    await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+    expect(vectors).toBe(1);
+  });
+}
+
+test('a cartogram starts its fields and renderer while metadata is pending', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const units = /\/units-[^/]+\.json$/u;
+  await page.route(units, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await Promise.all([
+      page.waitForRequest(units),
+      page.goto('./?v=2&mode=reshaped'),
+    ]);
+    await expect
+      .poll(() => requests)
+      .toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/\/ids-country-[^/]+\.png$/u),
+          expect.stringMatching(/\/inverse-population-[^/]+\.bin$/u),
+          expect.stringMatching(/\/ReshapedLayer-[^/]+\.js$/u),
+        ]),
+      );
+    expect(requests.some((url) => url.endsWith('.mvg'))).toBe(false);
+    await expect(globeRegion(page)).toHaveAttribute(
+      'data-reshaped-renderer-active',
+      'false',
+    );
+  } finally {
+    release();
+  }
+  await ready(page);
+});
+
+test('a missing cartogram layer keeps rankings and the ordinary globe usable', async ({
+  page,
+}) => {
+  await page.route('**/ReshapedLayer-*.js', (route) => route.abort());
+  await page.goto('./?v=2&mode=reshaped');
+  await expect(
+    page.getByText('此设备无法显示变形地图，仍可查看数值和排行。'),
+  ).toBeVisible();
+  await expect(globeRegion(page)).toHaveAttribute('data-vector-state', 'ready');
+  await expect(globeRegion(page)).toHaveAttribute(
+    'data-reshaped-renderer-active',
+    'false',
+  );
+  await expect(result(page).getByRole('list').getByRole('button')).toHaveCount(
+    10,
+  );
+  await switchMode(page, '地球另一端');
+  await expect(page.getByText('穿过地心', { exact: true })).toBeVisible();
 });
 
 test('the lobby makes no Reshaped Earth chunk or data requests until entry', async ({
@@ -1558,7 +1693,7 @@ test.describe('label GPU agreement', () => {
       distance: new Uint8Array(4).fill(128),
       distanceCap: 128,
     };
-    const atlas: ReshapedPatchAtlas = {
+    const atlas: ReshapedPatchAtlas<DecodedIdRaster> = {
       width: 140,
       height: 70,
       scale: 8,

@@ -1,3 +1,4 @@
+import { createLandBorderGraph } from './landBorderGraph';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import asset from '../../data/generated/land-borders.json';
@@ -8,11 +9,7 @@ import {
   CROSSING_BANDS,
   ROUTE_COLORS,
 } from './bordersPalette';
-import {
-  createLandBorderGraph,
-  findRoute,
-  summarizeReach,
-} from './landBorders';
+import { findRoute, summarizeReach } from './landBorders';
 
 const graph = createLandBorderGraph(asset);
 const ready = { status: 'ready' as const, data: graph };

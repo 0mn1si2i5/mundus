@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { createServer } from 'vite';
+import { compactWordmarkSlots } from './wordmark-slots.mjs';
 import { feature } from 'topojson-client';
 
 // SSR only: no listening HTTP server, browser, or network input.
@@ -13,7 +14,7 @@ const server = await createServer({
 });
 try {
   const { isSurnameLabelSlotAllowed } = await server.ssrLoadModule(
-    '/src/features/globe/surnameLabelSlots.ts',
+    '/scripts/wordmark-geometry.ts',
   );
   const { LITERAL_NAMES } = await server.ssrLoadModule(
     '/src/features/names/literalNames.ts',
@@ -38,8 +39,11 @@ try {
     'src/features/globe/sphericalSurnameLabel.ts',
     'src/features/antipodes/geography.ts',
     'scripts/build-wordmark-layouts.mjs',
+    'scripts/wordmark-geometry.ts',
+    'scripts/wordmark-slots.mjs',
     'pnpm-lock.yaml',
     'src/features/surnames/surnameData.ts',
+    'src/features/surnames/surnameRecords.ts',
   ];
   const inputs = Object.fromEntries(
     await Promise.all(
@@ -150,6 +154,17 @@ try {
   };
   if (!process.env.WORDMARK_LAYOUT_OUTPUT) {
     manifest.wordmarkLayouts = descriptor;
+    const table = compactWordmarkSlots(slots);
+    const positions = `${JSON.stringify(table)}\n`;
+    const path = 'src/data/generated/wordmark-slots.json';
+    await writeFile(path, positions);
+    manifest.wordmarkSlots = {
+      path,
+      sha256: createHash('sha256').update(positions).digest('hex'),
+      rawBytes: Buffer.byteLength(positions),
+      gzipBytes: gzipSync(positions, { level: 9 }).length,
+      recordCount: Object.keys(table.slots).length,
+    };
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   console.log(

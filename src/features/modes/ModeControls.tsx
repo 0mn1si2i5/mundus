@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { PendingModePanel } from '../controls/ModePanel';
 import type { Locale } from '../../i18n/messages';
 import type { ModePresentation } from './useModePresentation';
 
@@ -89,7 +90,7 @@ export function ModeControls({
     default:
       return assertNever(presentation);
   }
-  return <Suspense fallback={null}>{controls}</Suspense>;
+  return <Suspense fallback={<PendingModePanel />}>{controls}</Suspense>;
 }
 
 function assertNever(value: never): never {

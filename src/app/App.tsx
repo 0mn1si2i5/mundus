@@ -13,6 +13,7 @@ import {
 import { MODE_DEFINITIONS, type ModeId } from '../features/modes/modeRegistry';
 import { createStore } from 'zustand';
 import { ModeSwitcher } from '../features/modes/ModeSwitcher';
+import { useViewModule } from '../features/modes/useViewModule';
 import { LOBBY_GLOBE } from '../features/modes/globePresentation';
 import { shareSnapshot } from '../features/share/shareUrl';
 import { Dialog } from '../features/controls/Dialog';
@@ -27,11 +28,6 @@ import { displayCountryName } from '../features/globe/countryNames';
 const CountrySelection = lazy(
   () => import('../features/globe/CountrySelection'),
 );
-const ModeExperience = lazy(() =>
-  import('../features/modes/ModeExperience').then(({ ModeExperience }) => ({
-    default: ModeExperience,
-  })),
-);
 const AboutDialog = lazy(() =>
   import('../features/about/AboutDialog').then(({ AboutDialog }) => ({
     default: AboutDialog,
@@ -43,11 +39,23 @@ const ShareDialog = lazy(() =>
   })),
 );
 
-const GlobeViewport = lazy(() =>
-  import('../features/globe/GlobeViewport').then((module) => ({
-    default: module.GlobeViewport,
-  })),
-);
+const loadMode = () => import('../features/modes/ModeExperience');
+const loadViewport = () => import('../features/globe/GlobeViewport');
+
+function DeferredView<T>({
+  load,
+  fallback,
+  children,
+}: {
+  load: () => Promise<T>;
+  fallback: ReactNode;
+  children: (module: T) => ReactNode;
+}) {
+  const result = useViewModule(load);
+  if (!result) return fallback;
+  if (result.status === 'failed') throw result.error;
+  return children(result.value);
+}
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -131,7 +139,10 @@ export function App() {
   useEffect(() => {
     // Overlap the quality-selected asset with the renderer imports. The
     // surface owns errors and fallback, including a failed module download.
+    // A direct cartogram link has its own surface. The scene will request
+    // ordinary geography on fallback or when leaving that observation.
     if (
+      useAppStore.getState().activeMode === 'reshaped' ||
       typeof WebGL2RenderingContext === 'undefined' ||
       !getRuntimeWebGLSupport()
     )
@@ -280,19 +291,24 @@ export function App() {
             />
           }
         >
-          <Suspense fallback={<GlobeFallback label={t.loadingGlobe} />}>
-            <GlobeViewport
-              diagnosticResetKey={`${activeMode ?? 'lobby'}:${point.latitude},${point.longitude}`}
-              fallbackLabel={t.fallback}
-              contextLostLabel={t.contextLost}
-              ariaLabel={t.globeLabel}
-              keyboardInstructions={t.globeKeyboard}
-              keyboardMovedLabel={t.globeMoved}
-              keyboardZoomedLabel={t.globeZoomed}
-              keyboardSelectedLabel={t.globeSelected}
-              globe={globe}
-            />
-          </Suspense>
+          <DeferredView
+            load={loadViewport}
+            fallback={<GlobeFallback label={t.loadingGlobe} />}
+          >
+            {({ GlobeViewport }) => (
+              <GlobeViewport
+                diagnosticResetKey={`${activeMode ?? 'lobby'}:${point.latitude},${point.longitude}`}
+                fallbackLabel={t.fallback}
+                contextLostLabel={t.contextLost}
+                ariaLabel={t.globeLabel}
+                keyboardInstructions={t.globeKeyboard}
+                keyboardMovedLabel={t.globeMoved}
+                keyboardZoomedLabel={t.globeZoomed}
+                keyboardSelectedLabel={t.globeSelected}
+                globe={globe}
+              />
+            )}
+          </DeferredView>
         </ErrorBoundary>
         <FirstInteractionHint locale={locale} inLobby={activeMode === null} />
       </div>
@@ -305,13 +321,18 @@ export function App() {
           returnLabel={t.returnToLobby}
           onReturnToLobby={returnToLobby}
         >
-          <Suspense fallback={<div hidden data-mode-pending />}>
-            <ModeExperience
-              locale={locale}
-              globe={globe}
-              onCameraFocus={requestCameraFocus}
-            />
-          </Suspense>
+          <DeferredView
+            load={loadMode}
+            fallback={<div hidden data-mode-pending />}
+          >
+            {({ ModeExperience }) => (
+              <ModeExperience
+                locale={locale}
+                globe={globe}
+                onCameraFocus={requestCameraFocus}
+              />
+            )}
+          </DeferredView>
         </ModeBoundary>
       ) : null}
 

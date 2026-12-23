@@ -1,3 +1,4 @@
+import { ownerTextureBytes } from '../isolation/cityReachPixels';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
@@ -8,6 +9,9 @@ import {
   NearestFilter,
   NoColorSpace,
   RGBAFormat,
+  RGFormat,
+  RedFormat,
+  type PixelFormat,
   Scene,
   ShaderMaterial,
   UnsignedByteType,
@@ -101,12 +105,17 @@ void main() {
 }`;
 }
 
-function byteTexture(bytes: Uint8Array, width: number, height: number) {
+function byteTexture(
+  bytes: Uint8Array,
+  width: number,
+  height: number,
+  format: PixelFormat,
+) {
   const texture = new DataTexture(
     bytes,
     width,
     height,
-    RGBAFormat,
+    format,
     UnsignedByteType,
   );
   texture.minFilter = NearestFilter;
@@ -158,7 +167,12 @@ function prepareFrame(
         tile.height > renderer.capabilities.maxTextureSize
       )
         throw new Error('City-reach texture exceeds this renderer');
-      const texture = byteTexture(tile.rgba, tile.width, tile.height);
+      const texture = byteTexture(
+        ownerTextureBytes(tile.owners),
+        tile.width,
+        tile.height,
+        RGFormat,
+      );
       textures.push(texture);
       uniforms[`uOwner${index}`] = { value: texture };
       uniforms[`uBounds${index}`] = {
@@ -174,9 +188,10 @@ function prepareFrame(
     if (!sharedDensity) {
       sharedDensity = {
         texture: byteTexture(
-          frame.density.rgba,
+          frame.density.values,
           frame.density.width,
           frame.density.height,
+          RedFormat,
         ),
         references: 0,
       };
@@ -214,7 +229,12 @@ function prepareFrame(
         city.ownerIndex * 4,
       );
     });
-    const palette = byteTexture(paletteBytes, paletteWidth, paletteHeight);
+    const palette = byteTexture(
+      paletteBytes,
+      paletteWidth,
+      paletteHeight,
+      RGBAFormat,
+    );
     textures.push(palette);
     uniforms.uPalette = { value: palette };
     uniforms.uPaletteSize = { value: [paletteWidth, paletteHeight] };

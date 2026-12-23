@@ -1,5 +1,4 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { z } from 'zod';
 import type { Locale } from '../../i18n/messages';
 import { useAppStore } from '../../state/appStore';
 import { ModePanel, type ModePanelHandle } from '../controls/ModePanel';
@@ -9,17 +8,11 @@ import { CityAutocomplete } from './CityAutocomplete';
 import type { GeoNamesCityLoadState } from './useGeoNamesCityIndex';
 import styles from './OtherSideControls.module.css';
 
-const requiredCoordinate = (minimum: number, maximum: number) =>
-  z.preprocess(
-    (value) =>
-      typeof value === 'string' && value.trim() === '' ? undefined : value,
-    z.coerce.number().min(minimum).max(maximum),
-  );
-
-const coordinateSchema = z.object({
-  latitude: requiredCoordinate(-90, 90),
-  longitude: requiredCoordinate(-180, 180),
-});
+function readCoordinate(value: FormDataEntryValue | null, limit: number) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
+}
 
 const COPY = {
   zh: {
@@ -81,15 +74,13 @@ export function OtherSideControls({
   function submitCoordinates(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const parsed = coordinateSchema.safeParse({
-      latitude: data.get('latitude'),
-      longitude: data.get('longitude'),
-    });
-    if (!parsed.success) {
+    const latitude = readCoordinate(data.get('latitude'), 90);
+    const longitude = readCoordinate(data.get('longitude'), 180);
+    if (latitude === null || longitude === null) {
       setError(copy.invalid);
       return;
     }
-    selectPoint(parsed.data);
+    selectPoint({ latitude, longitude });
     setError('');
   }
 

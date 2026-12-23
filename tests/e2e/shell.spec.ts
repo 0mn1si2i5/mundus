@@ -606,6 +606,11 @@ test('@smoke enters a mode from the lobby and only then loads its lazy resources
   expect(
     requests.filter((url) => url.includes('surnames-by-country')),
   ).toHaveLength(0);
+  expect(
+    requests.filter((url) =>
+      /\/(?:cityReachMetadata|landBorderGraph|surnameData)-/.test(url),
+    ),
+  ).toHaveLength(0);
 });
 
 test('exiting returns to the lobby and preserves the selected point', async ({

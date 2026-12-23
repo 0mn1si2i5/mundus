@@ -1,6 +1,8 @@
+import { cityReachTextureBudget } from '../../src/features/isolation/cityReachPixels.ts';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { isDeepStrictEqual } from 'node:util';
 import { format } from 'prettier';
 import { publishAssetSet } from '../publish-asset-set.mjs';
 import {
@@ -19,6 +21,15 @@ import { archiveAndSummarizeCapture } from './source-capture.mjs';
 import { sha256 } from './friction.mjs';
 import { validateCityAsset, validateCityReachManifest } from './schema.mjs';
 import { requireReviewedNames } from './names.mjs';
+import {
+  CITY_TABLE_FORMAT_VERSION,
+  encodeCityTable,
+  expandCityTable,
+} from '../../src/features/isolation/cityReachTable.ts';
+import {
+  GHSL_COUNTRY_AREAS,
+  ghslCountryById,
+} from '../../src/features/globe/countryNames.ts';
 
 export function bytesIdentity(path, bytes) {
   return {
@@ -44,7 +55,7 @@ export async function publishCityReach({
 }) {
   const nameById = new Map(names.map((city) => [city.id, city]));
   const cityAsset = validateCityAsset({
-    formatVersion: 1,
+    formatVersion: CITY_TABLE_FORMAT_VERSION,
     referenceYear: 2025,
     universeMinPopulation: MIN_POPULATION,
     cities: cities.map((city) => {
@@ -72,7 +83,16 @@ export async function publishCityReach({
       };
     }),
   });
-  const cityBytes = Buffer.from(`${JSON.stringify(cityAsset)}\n`);
+  const cityTable = encodeCityTable(
+    cityAsset,
+    cityAsset.cities,
+    GHSL_COUNTRY_AREAS,
+  );
+  if (
+    !isDeepStrictEqual(expandCityTable(cityTable, ghslCountryById), cityAsset)
+  )
+    throw new Error('City-reach columnar table does not round-trip');
+  const cityBytes = Buffer.from(`${JSON.stringify(cityTable)}\n`);
 
   const entries = [
     { path: 'src/data/generated/city-reach.json', bytes: cityBytes },
@@ -113,10 +133,7 @@ export async function publishCityReach({
         ...tier,
         width: output.width,
         height: output.height,
-        gpuBytes: output.width * output.height * 4,
-        densityGpuBytes: output.width * output.height * 4,
-        cpuOwnerBytes: output.width * output.height * 2,
-        transitionGpuBytes: output.width * output.height * 12,
+        ...cityReachTextureBudget(output.width * output.height),
       };
       ownershipAssets[level][quality] = output.tiles.map((tile) => {
         const path = `public/data/city-reach/population-${level}-${quality}-${tile.tileRow}-${tile.tileColumn}.png`;
@@ -193,7 +210,7 @@ export async function publishCityReach({
     densityAsset,
     cityAsset: {
       ...bytesIdentity(entries[0].path, cityBytes),
-      formatVersion: 1,
+      formatVersion: CITY_TABLE_FORMAT_VERSION,
     },
     sourceCapture: bytesIdentity(sourceSummaryPath, captureBytes),
     sourceAssets: {

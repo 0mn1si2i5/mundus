@@ -15,10 +15,12 @@ import type { ReshapedMappingHandle } from './ReshapedLayer';
 import { graticuleBatches } from './surfaceLines';
 
 export function GeographicGraticule({
+  underWordmarks,
   sunline,
   lightsTheme,
   reshapedMapping,
 }: {
+  underWordmarks: boolean;
   sunline: boolean;
   lightsTheme: boolean;
   reshapedMapping?: MutableRefObject<ReshapedMappingHandle | null>;
@@ -51,6 +53,8 @@ export function GeographicGraticule({
       }
   });
 
+  // The grid sits above the land labels. Leave depth intact for the
+  // later text pass so a meridian cannot cut through a letter.
   return lines.map((line, index) => (
     <Line
       ref={(value) => {
@@ -67,6 +71,7 @@ export function GeographicGraticule({
       }
       raycast={ignoreRaycast}
       depthTest
+      depthWrite={!underWordmarks}
       renderOrder={3}
     />
   ));

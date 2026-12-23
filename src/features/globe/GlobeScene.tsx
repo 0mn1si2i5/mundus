@@ -46,6 +46,7 @@ import { Marker } from './Marker';
 import { AntipodeCrossSection, CenterCandleGlow } from './AntipodeCrossSection';
 import { type ViewportDiagnostics } from './viewportDiagnostics';
 import type { IsolationGlobePresentation } from '../modes/useModePresentation';
+import { useViewModule } from '../modes/useViewModule';
 import type { ReshapedMappingHandle } from './ReshapedLayer';
 import type { GlobePresentation } from '../modes/useModePresentation';
 const SunlineLayer = lazy(() => import('./SunlineLayer'));
@@ -75,11 +76,7 @@ const SurnameMapLabelLayer = lazy(() =>
     default: module.SurnameMapLabelLayer,
   })),
 );
-const ReshapedLayer = lazy(() =>
-  import('./ReshapedLayer').then((module) => ({
-    default: module.ReshapedLayer,
-  })),
-);
+const loadReshapedLayer = () => import('./ReshapedLayer');
 const CrimeLayer = lazy(() => import('../crime/CrimeLayer'));
 const TrueSizeLayer = lazy(() => import('./TrueSizeLayer'));
 
@@ -106,7 +103,6 @@ interface GlobeSceneProps {
   countryColors: GlobePresentation['countryColors'];
   circle: GlobePresentation['circle'];
   climate: GlobePresentation['climate'];
-  cameraGestureCancelRef: MutableRefObject<(() => void) | null>;
   diagnostics: ViewportDiagnostics;
   onVectorStateChange: (state: VectorGlobeState) => void;
   vectorSurfaceRetryKey: number;
@@ -132,7 +128,6 @@ export function GlobeScene({
   countryColors,
   circle,
   climate,
-  cameraGestureCancelRef,
   onVectorStateChange,
   vectorSurfaceRetryKey,
   vectorRenderSampleKey,
@@ -170,22 +165,39 @@ export function GlobeScene({
   const setHoveredCountry = useAppStore((state) => state.setHoveredCountry);
   const group = useRef<Group>(null);
   const { gl, invalidate } = useThree();
-  const graphicsUnavailable = useAppStore(
-    (state) => state.reshapedGraphicsUnavailable,
-  );
+  // Load the shader in parallel with the cartogram's metadata and fields.
+  // Keep a warm globe visible until both the layer and data are ready.
+  const cartogramActive = activeMode === 'reshaped';
+  const canReshape =
+    cartogramActive &&
+    typeof DecompressionStream !== 'undefined' &&
+    gl.capabilities.maxTextureSize >= (profile.level === 'low' ? 2048 : 4096) &&
+    gl.getContext() instanceof WebGL2RenderingContext;
+  const layer = useViewModule(loadReshapedLayer, canReshape);
+  const ReshapedLayer =
+    layer?.status === 'ready' ? layer.value.ReshapedLayer : null;
+  const graphicsUnavailable =
+    cartogramActive && (!canReshape || layer?.status === 'failed');
   const setGraphicsUnavailable = useAppStore(
     (state) => state.setReshapedGraphicsUnavailable,
   );
+  useEffect(() => {
+    setGraphicsUnavailable(graphicsUnavailable);
+  }, [graphicsUnavailable, setGraphicsUnavailable]);
   const reshapedData = reshaped?.data.data;
-  const reshapedRenderable = Boolean(
+  const wantsCartogram =
+    cartogramActive &&
     !graphicsUnavailable &&
-    reshaped &&
-    reshaped.data.status !== 'error' &&
+    reshaped?.data.status !== 'error';
+  const reshapedRenderable = Boolean(
+    wantsCartogram &&
+    ReshapedLayer &&
     reshapedData?.ids &&
     reshapedData.inverse,
   );
+  const awaitingCartogram = wantsCartogram && !reshapedRenderable;
   const { resources: vectorResources, state: vectorState } = useVectorSurface(
-    !reshapedRenderable,
+    reshapedRenderable ? 'off' : awaitingCartogram ? 'keep' : 'load',
     profile.vectorDetail,
     vectorSurfaceRetryKey,
     onVectorStateChange,
@@ -193,14 +205,6 @@ export function GlobeScene({
   );
   const vectorReady = vectorState === 'ready';
   const vectorFailed = vectorState === 'error';
-  useEffect(() => {
-    setGraphicsUnavailable(
-      Boolean(reshaped) &&
-        (gl.capabilities.maxTextureSize <
-          (profile.level === 'low' ? 2048 : 4096) ||
-          !(gl.getContext() instanceof WebGL2RenderingContext)),
-    );
-  }, [gl, profile.level, reshaped, setGraphicsUnavailable]);
   const reducedMotion = useReducedMotion();
   const countries = useMemo(() => getCountryDataset(), []);
   // Surname Atlas and Literal Names share the surface wordmark layer.
@@ -235,7 +239,6 @@ export function GlobeScene({
     groupRef: group,
     reshapedMapping,
     keyboardController,
-    cameraGestureCancelRef,
     minimumDistance,
     reducedMotion,
     antipodeRelation,
@@ -396,17 +399,15 @@ export function GlobeScene({
           <sphereGeometry args={[1, ...profile.sphereSegments]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
-        {reshapedRenderable && reshaped && reshapedData ? (
-          <Suspense fallback={null}>
-            <ReshapedLayer
-              profile={profile}
-              shape={reshaped.shape}
-              data={reshapedData}
-              replayKey={reshaped.replayKey}
-              mappingRef={reshapedMapping}
-              onPatchesReady={reshaped.data.onPatchesReady}
-            />
-          </Suspense>
+        {ReshapedLayer && reshapedRenderable && reshaped && reshapedData ? (
+          <ReshapedLayer
+            profile={profile}
+            shape={reshaped.shape}
+            data={reshapedData}
+            replayKey={reshaped.replayKey}
+            mappingRef={reshapedMapping}
+            onPatchesReady={reshaped.data.onPatchesReady}
+          />
         ) : vectorResources ? (
           <VectorGlobeLayer
             resources={vectorResources}
@@ -439,6 +440,7 @@ export function GlobeScene({
           countries={countries}
           vectorReady={vectorReady}
           vectorFailed={vectorFailed}
+          awaitingCartogram={awaitingCartogram}
           reshaped={reshaped ? reshapedRenderable : null}
           showAntipodes={showAntipodes}
           antipodeDragActive={antipodeDragActive}
@@ -446,6 +448,7 @@ export function GlobeScene({
           diagnostics={diagnostics}
         />
         <GeographicGraticule
+          underWordmarks={wordmarkMode}
           sunline={Boolean(sunline)}
           lightsTheme={reshaped?.metric === 'lights'}
           reshapedMapping={reshaped ? reshapedMapping : undefined}

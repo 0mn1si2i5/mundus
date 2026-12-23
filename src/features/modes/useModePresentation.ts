@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSharedReshapedData } from '../reshaped/useReshapedDataset';
+import { useReshapedDataset } from '../reshaped/useReshapedDataset';
 import { useAppStore } from '../../state/appStore';
 import type { GeoPoint } from '../globe/geo';
 import type { CountryRef } from '../globe/countryData';
@@ -64,7 +64,6 @@ import {
   type LandBordersLoadState,
 } from '../borders/useLandBorders';
 import {
-  findRoute,
   summarizeReach,
   type ReachSummary,
   type RouteResult,
@@ -134,6 +133,7 @@ export interface IsolationGlobePresentation {
   radiusKm: number | null;
   cityId: string;
   competitorId: string;
+  arc: readonly GeoPoint[];
   arcStatus: 'drawn' | 'none' | 'antipodal';
 }
 
@@ -243,9 +243,7 @@ export type ModePresentation =
  * neutral lobby. Inactive-mode resources stay idle and inactive-mode
  * computations are skipped.
  */
-export function useModePresentation(
-  sharedReshapedData?: ReshapedLoadState,
-): ModePresentation | null {
+export function useModePresentation(): ModePresentation | null {
   const activeMode = useAppStore((state) => state.activeMode);
   const point = useAppStore((state) => state.point);
   const selectedCountry = useAppStore((state) => state.selectedCountry);
@@ -274,7 +272,10 @@ export function useModePresentation(
   const reshapedMetric = useAppStore(
     (state) => state.reshapedMetric ?? RESHAPED_DEFAULT_METRIC,
   );
-  const reshapedLoad = useSharedReshapedData(sharedReshapedData);
+  const reshapedLoad = useReshapedDataset(
+    activeMode === 'reshaped',
+    reshapedMetric,
+  );
   const values = reshapedLoad.data?.values;
   const topTen = useMemo(
     () =>
@@ -518,15 +519,16 @@ function useBordersAnalysis(
   startId: string | null,
   destination: string | null,
 ): { reach: ReachSummary | null; route: RouteResult | null } {
-  return useMemo(() => {
-    if (!enabled || data.status !== 'ready' || !startId) {
-      return { reach: null, route: null };
-    }
-    return {
-      reach: summarizeReach(data.data, startId),
-      route: destination ? findRoute(data.data, startId, destination) : null,
-    };
-  }, [data, destination, enabled, startId]);
+  const graph = enabled && data.status === 'ready' ? data.data : null;
+  const reach = useMemo(
+    () => (graph && startId ? summarizeReach(graph, startId) : null),
+    [graph, startId],
+  );
+  const route = useMemo(
+    () => (reach && destination ? reach.routeTo(destination) : null),
+    [reach, destination],
+  );
+  return { reach, route };
 }
 
 function assertNever(value: never): never {

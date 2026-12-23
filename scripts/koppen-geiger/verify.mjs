@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-import { decodePngRgb } from '../../src/features/reshaped/pngCore.mjs';
+import {
+  decodePngByteIds,
+  decodePngRgb,
+} from '../../src/features/reshaped/pngCore.mjs';
 import { SOURCE } from './source.mjs';
 import {
   ASSET_PATH,
@@ -38,9 +41,11 @@ export async function verifyKoppenGeiger() {
     asset.gzipBytes,
   );
   assert.ok(asset.gzipBytes <= 900 * 1024, 'Köppen-Geiger raster budget');
-  const raster = await decodePngRgb(
-    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  const buffer = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
   );
+  const raster = await decodePngRgb(buffer);
   assert.equal(raster.width, manifest.grid.width);
   assert.equal(raster.height, manifest.grid.height);
   const classes = new Uint8Array(raster.ids.length);
@@ -48,6 +53,12 @@ export async function verifyKoppenGeiger() {
     assert.ok(raster.ids[i] <= CLASS_COUNT, 'Köppen-Geiger class range');
     classes[i] = raster.ids[i];
   }
+  const packed = await decodePngByteIds(buffer, CLASS_COUNT);
+  assert.deepEqual(
+    packed.ids,
+    classes,
+    'Compact class IDs must match all source pixels',
+  );
   assert.deepEqual(
     landShares({ grid: manifest.grid, classes }),
     manifest.landShare,
