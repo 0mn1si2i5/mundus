@@ -11,7 +11,8 @@ import { chromium, devices } from '@playwright/test';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const dist = join(root, 'dist');
 const mountPath = '/mundus/';
-const scenarioIdentity = 'mundus-v1.1-publication-candidate-v4';
+const legacyScenario = 'mundus-v1.1-publication-candidate-v4';
+const scenarioIdentity = 'mundus-lobby-and-other-side-v5';
 
 export function median(values) {
   if (!values.length)
@@ -24,11 +25,17 @@ export function median(values) {
 }
 
 export function validateMeasurementResult(result) {
-  if (result.schemaVersion !== 4) {
+  const legacy = result.scenarioIdentity === legacyScenario;
+  if (result.schemaVersion !== 4 && result.schemaVersion !== 5) {
     throw new Error(`Unexpected schema version: ${result.schemaVersion}`);
   }
-  if (result.scenarioIdentity !== scenarioIdentity) {
+  if (!legacy && result.scenarioIdentity !== scenarioIdentity) {
     throw new Error(`Unexpected scenario identity: ${result.scenarioIdentity}`);
+  }
+  if (result.schemaVersion !== (legacy ? 4 : 5)) {
+    throw new Error(
+      `Unexpected schema version for ${result.scenarioIdentity}: ${result.schemaVersion}`,
+    );
   }
   if (!result.buildIdentity?.assets?.length) {
     throw new Error('Build asset identity is empty.');
@@ -42,6 +49,7 @@ export function validateMeasurementResult(result) {
       throw new Error(`${name} requires at least 3 samples.`);
     samples.forEach((sample, index) => {
       const label = `${name} sample ${index + 1}`;
+      if (!legacy) validateLobby(sample, label);
       const observation = sample.readinessObservation;
       if (observation?.mode !== 'concurrent-condition-polling') {
         throw new Error(
@@ -117,6 +125,41 @@ export function validateMeasurementResult(result) {
     if (identities.size !== 1)
       throw new Error(`${name} vector asset identity changed.`);
   }
+}
+
+function validateLobby({ lobby, vector }, label) {
+  if (
+    !Number.isFinite(lobby?.firstContentfulPaintMs) ||
+    lobby.firstContentfulPaintMs <= 0 ||
+    !Number.isFinite(lobby.vectorReadyMs) ||
+    lobby.vectorReadyMs <= 0
+  )
+    throw new Error(`${label} lacks lobby paint or vector timing.`);
+  if (lobby.vectorAsset !== vector.asset)
+    throw new Error(
+      `${label} lobby and Other Side selected different vector assets.`,
+    );
+  if (
+    !Array.isArray(lobby.entryScripts) ||
+    !lobby.entryScripts.length ||
+    lobby.entryScripts.some(
+      (asset) => !(asset.encodedBodyBytes > 0 && asset.decodedBodyBytes > 0),
+    )
+  )
+    throw new Error(`${label} lacks lobby entry script sizes.`);
+  for (const script of lobby.entryScripts) {
+    if (/\/(?:three|react-three|geo|GlobeViewport)-/u.test(script.name))
+      throw new Error(
+        `${label} has a synchronous globe dependency: ${script.name}`,
+      );
+  }
+  if (
+    !Array.isArray(lobby.unexpectedRequests) ||
+    lobby.unexpectedRequests.length
+  )
+    throw new Error(
+      `${label} expected no observation or dialog requests in the lobby.`,
+    );
 }
 
 export function validateRepeatability(first, second) {
@@ -302,6 +345,80 @@ async function heapBytes(cdp) {
   }
 }
 
+// Parse the original HTML. Vite adds preload links after React has started,
+// and counting those as entry dependencies hides the lazy loading boundary.
+async function measureLobby(browser, options, baseURL, observe) {
+  const page = await browser.newPage(options);
+  try {
+    observe(page);
+    const response = await page.goto(baseURL, {
+      waitUntil: 'domcontentloaded',
+    });
+    if (!response?.ok()) throw new Error('The lobby document failed to load.');
+    const ready = await page.waitForFunction(() => {
+      const globe = document.querySelector('[data-vector-state="ready"]');
+      return document.getElementById('lobby-heading') &&
+        Number(globe?.getAttribute('data-vector-renderer-calls')) >= 4
+        ? performance.now()
+        : false;
+    });
+    const vectorReadyMs = await ready.jsonValue();
+    const paint = await page.waitForFunction(
+      () =>
+        performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+    );
+    const paths = await page.evaluate(
+      (html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.from(
+          doc.querySelectorAll(
+            'script[type="module"][src],link[rel="modulepreload"][href]',
+          ),
+          (tag) =>
+            new URL(
+              tag.getAttribute('src') ?? tag.getAttribute('href'),
+              location.href,
+            ).pathname,
+        );
+      },
+      await response.text(),
+    );
+    const assets = (await resourceEntries(page)).map(resource);
+    const entryScripts = assets.filter((asset) => paths.includes(asset.name));
+    if (
+      paths.some((path) => !entryScripts.some((asset) => asset.name === path))
+    )
+      throw new Error('Missing lobby entry in the resource timeline.');
+    return {
+      firstContentfulPaintMs: await paint.jsonValue(),
+      vectorReadyMs,
+      vectorAsset: assets.find((asset) => asset.name.endsWith('.mvg'))?.name,
+      entryScripts,
+      unexpectedRequests: assets
+        .map((asset) => asset.name)
+        .filter((name) =>
+          /\/(?:ModeExperience|AboutDialog|ShareDialog|geonames-major-cities|city-reach|surnameAtlasRuntime|SunlineLayer)-/u.test(
+            name,
+          ),
+        ),
+      duplicateFetches: duplicateFetches(assets),
+    };
+  } finally {
+    await page.close();
+  }
+}
+
+function duplicateFetches(entries) {
+  const counts = new Map();
+  for (const entry of entries) {
+    const path = entry.name;
+    counts.set(path, (counts.get(path) ?? 0) + 1);
+  }
+  return [...counts]
+    .filter(([, count]) => count > 1)
+    .map(([path, count]) => ({ path, count }));
+}
+
 async function measureSample(baseURL, scenario, run) {
   let browser;
   let context;
@@ -311,12 +428,7 @@ async function measureSample(baseURL, scenario, run) {
   const consoleWarnings = [];
   const pageErrors = [];
   const requestFailures = [];
-  try {
-    browser = await chromium.launch({ headless: true });
-    context = await browser.newContext(scenario.context);
-    page = await context.newPage();
-    cdp = await context.newCDPSession(page);
-    await cdp.send('Performance.enable');
+  function observe(page) {
     page.on('console', (message) => {
       if (message.type() === 'error') consoleErrors.push(message.text());
       if (message.type() === 'warning') consoleWarnings.push(message.text());
@@ -328,8 +440,26 @@ async function measureSample(baseURL, scenario, run) {
         error: request.failure()?.errorText,
       }),
     );
+  }
+  try {
+    browser = await chromium.launch({ headless: true });
+    const lobby = await measureLobby(
+      browser,
+      scenario.context,
+      baseURL,
+      observe,
+    );
+    context = await browser.newContext(scenario.context);
+    page = await context.newPage();
+    cdp = await context.newCDPSession(page);
+    await cdp.send('Performance.enable');
+    observe(page);
 
-    await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    // Direct entry keeps the bilateral readiness and first-focus measurements
+    // cold, independently of lobby startup and its cached renderer modules.
+    await page.goto(new URL('?v=2&mode=antipodes', baseURL).href, {
+      waitUntil: 'domcontentloaded',
+    });
     const readinessObservationStartedAtMs = await page.evaluate(() =>
       performance.now(),
     );
@@ -382,14 +512,9 @@ async function measureSample(baseURL, scenario, run) {
     const warmSearchReadyMs = await page.evaluate(() => performance.now());
 
     const finalEntries = await resourceEntries(page);
-    const counts = new Map();
-    for (const entry of finalEntries) {
-      const path = new URL(entry.name).pathname;
-      counts.set(path, (counts.get(path) ?? 0) + 1);
-    }
-
     return {
       run,
+      lobby,
       firstUsableMs,
       readinessObservation: {
         startedAtMs: readinessObservationStartedAtMs,
@@ -432,9 +557,10 @@ async function measureSample(baseURL, scenario, run) {
       },
       failures: { consoleErrors, pageErrors, requestFailures },
       warnings: consoleWarnings,
-      duplicateFetches: [...counts]
-        .filter(([, count]) => count > 1)
-        .map(([path, count]) => ({ path, count })),
+      duplicateFetches: [
+        ...lobby.duplicateFetches,
+        ...duplicateFetches(finalEntries.map(resource)),
+      ],
     };
   } finally {
     await closeResources([
@@ -449,6 +575,26 @@ async function measureSample(baseURL, scenario, run) {
 function summarize(samples) {
   const values = (select) => samples.map(select);
   return {
+    lobbyFirstContentfulPaintMs: median(
+      values((sample) => sample.lobby.firstContentfulPaintMs),
+    ),
+    lobbyVectorReadyMs: median(values((sample) => sample.lobby.vectorReadyMs)),
+    lobbyEntryScriptBytes: median(
+      values((sample) =>
+        sample.lobby.entryScripts.reduce(
+          (sum, script) => sum + script.decodedBodyBytes,
+          0,
+        ),
+      ),
+    ),
+    lobbyEntryScriptGzipBytes: median(
+      values((sample) =>
+        sample.lobby.entryScripts.reduce(
+          (sum, script) => sum + script.encodedBodyBytes,
+          0,
+        ),
+      ),
+    ),
     firstUsableMs: median(values((sample) => sample.firstUsableMs)),
     initialCodeTransferBytes: median(
       values((sample) => sample.initialCode.transferBytes),
@@ -515,7 +661,7 @@ async function main() {
       },
     };
     const output = {
-      schemaVersion: 4,
+      schemaVersion: 5,
       executionIdentity: randomUUID(),
       scenarioIdentity,
       measuredAt: new Date().toISOString(),

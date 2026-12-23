@@ -84,6 +84,27 @@ quality loads 110m, while medium/high quality loads 50m. Country colors are
 supplied by a small palette texture, and the existing raster globe remains the
 loading and failure fallback.
 
+## Measure cold startup
+
+After building, measure the neutral lobby and a direct Other Side link in
+separate browser contexts. Each run collects at least three desktop and
+three Pixel 7 samples from a local gzip server. Run the browser suites
+separately so they do not compete for WebGL contexts.
+
+```bash
+reports=$(mktemp -d)
+pnpm measure:publication-candidate > "$reports/first.json"
+pnpm measure:publication-candidate > "$reports/second.json"
+pnpm measure:publication-candidate:compare "$reports/first.json" "$reports/second.json"
+```
+
+The lobby report separates scripts referenced by the original HTML, first
+contentful paint and vector readiness. The Other Side report measures the
+cold GeoNames load and the first search. The comparison checks build identity,
+environment and resource selection across runs. Timing differences are
+expected. Version 4 reports can still be compared with each other. Version 5
+adds the lobby and requires both entry points.
+
 ## Data and licensing
 
 The repository's MIT License covers Mundus source code only. Bundled datasets
