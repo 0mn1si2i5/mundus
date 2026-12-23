@@ -159,7 +159,14 @@
     box-shadow: none;
   }
   .content {
-    max-height: calc(38svh - 1.6rem - 2px);
+    max-height: clamp(7.5rem, 100svh - 30rem, 38svh - 1.6rem - 2px);
     gap: 0.65rem;
+  }
+
+  /* Keep the selection in view while the shape controls are open. The
+     remaining facts and rankings stay in the same scrollable result. */
+  .result:has(~ [data-mode-panel='reshaped-controls'][data-expanded='true'])
+    .content {
+    max-height: clamp(3.25rem, 100svh - 34rem, 7rem);
   }
 }

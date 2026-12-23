@@ -291,9 +291,8 @@ vec2 edgeFootprint(vec2 gradient, vec2 dx, vec2 dy, vec2 size) {
   if(normalWidth>0.00001) return vec2(normalWidth,abs(screenGradient.x)+abs(screenGradient.y));
   return vec2(max(length(dx*size),length(dy*size)),length((abs(dx)+abs(dy))*size));
 }
-vec4 shadeAt(vec2 uv, vec3 p, vec2 dx, vec2 dy, vec2 derivativeWidth, float stripeAa) {
+vec4 shadeAt(vec2 uv, vec3 p, vec2 dx, vec2 dy, float stripeAa) {
   vec2 baseSize=vec2(textureSize(uIds,0));
-  float footprint=max(length(dx*baseSize),length(dy*baseSize));
   vec2 patchUv; float patchWeight;
   int index=patchAt(uv,patchUv,patchWeight);
   bool usePatch=index>=0 && patchWeight>0.0;
@@ -319,8 +318,7 @@ void main() {
   vec2 uv=vec2((source.x+180.0)/360.0,(90.0-source.y)/180.0);
   vec2 dx=dFdx(uv),dy=dFdy(uv); if(abs(dx.x)>0.5)dx.x-=sign(dx.x); if(abs(dy.x)>0.5)dy.x-=sign(dy.x);
   // Derivatives must run for every fragment before patch, label and sampling
-  // branches. The seam-corrected sum is fwidth(uv) without a dateline spike.
-  vec2 derivativeWidth=abs(dx)+abs(dy);
+  // branches. Correct longitudinal derivatives at the dateline first.
   float stripeAa=max(fwidth(dot(p,vec3(1.0,1.0,0.35))*90.0),0.001);
   vec2 texelSize=vec2(textureSize(uIds,0)); float footprint=max(length(dx*texelSize),length(dy*texelSize));
   vec2 patchUv; float patchWeight; int patchIndex=patchAt(uv,patchUv,patchWeight);
@@ -338,7 +336,7 @@ void main() {
   for(int i=0;i<8;i++) {
     if(i>=sampleCount) break;
     vec2 offset=supersample?offsets[i]:vec2(0.0);
-    samples+=shadeAt(uv+dx*offset.x+dy*offset.y,p,dx,dy,derivativeWidth,stripeAa);
+    samples+=shadeAt(uv+dx*offset.x+dy*offset.y,p,dx,dy,stripeAa);
     // Four more samples near rendered boundaries reduce aliasing from the
     // casing. All derivatives above precede this per-fragment decision.
     if(i==3 && samples.a>0.0) sampleCount=8;

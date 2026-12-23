@@ -66,7 +66,7 @@ test('country ink keeps its screen width under tangential cartogram stretching',
         vec2 dx=vec2(stretch*cos(angle),normalScale*sin(angle))/32.0/uPixelRatio;
         vec2 dy=vec2(-stretch*sin(angle),normalScale*cos(angle))/32.0/uPixelRatio;
         vec2 uv=vec2(0.5,0.5)+(gl_FragCoord.x-32.0)*dx+(gl_FragCoord.y-64.0)*dy;
-        gl_FragColor=vec4(shadeAt(uv,vec3(0.0),dx,dy,abs(dx)+abs(dy),0.01).rgb,1.0);
+        gl_FragColor=vec4(shadeAt(uv,vec3(0.0),dx,dy,0.01).rgb,1.0);
       }`,
     );
     const program = gl.createProgram()!;
@@ -216,9 +216,33 @@ for (const detail of RESHAPED_DETAIL_CASES) {
     page,
   }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(
-      `./?v=2&mode=reshaped&metric=lights&point=${encodeURIComponent(detail.point)}`,
-    );
+    // The base map alone can restore the country name. Verify that this
+    // particular place also falls inside the delivered high-detail atlas.
+    const [metadata, png] = await Promise.all([
+      page.waitForResponse(/\/ids-patches[^/]*\.json(?:\?|$)/u),
+      page.waitForResponse(/\/ids-patches[^/]*\.png(?:\?|$)/u),
+      page.goto(
+        `./?v=2&mode=reshaped&metric=lights&point=${encodeURIComponent(detail.point)}`,
+      ),
+    ]);
+    expect(metadata.ok()).toBe(true);
+    expect(png.ok()).toBe(true);
+    expect(await png.finished()).toBeNull();
+    const { patches } = (await metadata.json()) as Pick<
+      ReshapedPatchAtlas,
+      'patches'
+    >;
+    const [lat, lon] = detail.point.split(',').map(Number) as [number, number];
+    expect(
+      patches.some(
+        ({ countryIds, bbox: [w, s, e, n] }) =>
+          countryIds.includes(detail.countryId) &&
+          lon >= w &&
+          lon <= e &&
+          lat >= s &&
+          lat <= n,
+      ),
+    ).toBe(true);
     const globe = globeRegion(page);
     await expect(globe).toHaveAttribute('data-morph-state', 'settled');
     const result = page.getByTestId('reshaped-result');
@@ -253,7 +277,7 @@ test('published detail atlas agrees with CPU ownership along every transition ba
   )?.[1];
   const patch = shader
     .match(/export const RESHAPED_PATCH_GLSL = `([\s\S]*?)`;/u)?.[1]
-    .replace('${360 / 4096.0}', String(360 / 4096))
+    ?.replace('${360 / 4096.0}', String(360 / 4096))
     .replace('${180 / 2048.0}', String(180 / 2048));
   if (!label || !patch) throw new Error('Production classifier missing');
   const source = `${label}\nfloat wrapLongitude(float x){return mod(x+180.0,360.0)-180.0;}\n${patch}`;
@@ -287,7 +311,7 @@ test('published detail atlas agrees with CPU ownership along every transition ba
       'utf8',
     ),
   );
-  const atlas: ReshapedPatchAtlas = {
+  const atlas: ReshapedPatchAtlas<DecodedIdRaster> = {
     ...descriptor,
     raster: await decode('ids-patches.png', 1),
   };
@@ -338,4 +362,52 @@ test('published detail atlas agrees with CPU ownership along every transition ba
     }),
     contentType: 'application/json',
   });
+});
+
+test('phone shape controls leave the focused place visible and pickable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto('./?v=2&mode=reshaped&metric=lights&point=50.8503%2C4.3517');
+  const globe = globeRegion(page);
+  await expect(globe).toHaveAttribute('data-camera-focus-state', 'complete');
+  const controls = page.getByRole('region', { name: '变形地球控件' });
+  await controls.getByRole('button', { name: '展开变形地球控件' }).click();
+  const replay = controls.getByRole('button', { name: '重播变形' });
+  const canvas = globe.locator('canvas');
+  for (const [width, height] of [
+    [412, 839],
+    [320, 568],
+    [375, 667],
+    [760, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await replay.scrollIntoViewIfNeeded();
+    await expect(replay).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        canvas.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const viewport = element
+            .closest('[data-reshaped-mode]')!
+            .getBoundingClientRect();
+          const x = box.x + box.width / 2;
+          const y = box.y + box.height / 2;
+          // Wait for the actual drawing surface to catch up with the resized
+          // stage. Intro text ignores pointer events but can still obscure a pin.
+          const intro = document.querySelector(
+            'section[data-mode="reshaped"]',
+          )!;
+          return (
+            Math.abs(box.height - viewport.height) < 1 &&
+            Math.abs(box.width - viewport.width) < 1 &&
+            intro.getBoundingClientRect().bottom < y &&
+            document.elementFromPoint(x, y) === element
+          );
+        }),
+      )
+      .toBe(true);
+    await expect(page.getByTestId('reshaped-result')).toContainText('比利时');
+  }
 });
