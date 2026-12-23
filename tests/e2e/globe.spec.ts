@@ -980,6 +980,51 @@ test('clears marker diagnostics by mode and refreshes them for point focus', asy
     .toBeGreaterThan(relationRevisionBeforeFocus);
 });
 
+test('honours keyboard input as soon as the globe can receive focus', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The region can receive focus before R3F has attached the camera. Dispatch
+  // on insertion so this edge does not depend on a fast Playwright round trip.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const globe = document.querySelector<HTMLElement>(
+        '[aria-describedby="globe-keyboard-instructions"]',
+      );
+      if (!globe) return;
+      observer.disconnect();
+      globe.focus();
+      for (const key of ['ArrowRight', '=']) {
+        globe.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./?v=2&mode=antipodes&point=31.2304%2C121.4737');
+  const globe = globeRegion(page);
+  await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+  await expect(globe.locator('output')).toHaveText('地球视角已缩放');
+  await expect(globe).not.toHaveAttribute(
+    'data-camera-focus-request-revision',
+    /[1-9]/,
+  );
+  await expect
+    .poll(async () => Number(await globe.getAttribute('data-camera-distance')))
+    .toBeCloseTo(Math.hypot(3.25, 0.15) * 0.88, 2);
+  await globe.press('Enter');
+  await expect
+    .poll(() =>
+      Number(new URL(page.url()).searchParams.get('point')?.split(',')[1]),
+    )
+    .toBeCloseTo(-5, 2);
+});
+
 test('rotates and selects the globe from the keyboard', async ({ page }) => {
   await page.goto('./?mode=antipodes&v=2');
   const globe = page.getByRole('region', { name: '交互式三维地球' });

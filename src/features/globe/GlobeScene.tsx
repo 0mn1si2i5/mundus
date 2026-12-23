@@ -103,7 +103,6 @@ interface GlobeSceneProps {
   countryColors: GlobePresentation['countryColors'];
   circle: GlobePresentation['circle'];
   climate: GlobePresentation['climate'];
-  cameraGestureCancelRef: MutableRefObject<(() => void) | null>;
   diagnostics: ViewportDiagnostics;
   onVectorStateChange: (state: VectorGlobeState) => void;
   vectorSurfaceRetryKey: number;
@@ -129,7 +128,6 @@ export function GlobeScene({
   countryColors,
   circle,
   climate,
-  cameraGestureCancelRef,
   onVectorStateChange,
   vectorSurfaceRetryKey,
   vectorRenderSampleKey,
@@ -241,7 +239,6 @@ export function GlobeScene({
     groupRef: group,
     reshapedMapping,
     keyboardController,
-    cameraGestureCancelRef,
     minimumDistance,
     reducedMotion,
     antipodeRelation,
