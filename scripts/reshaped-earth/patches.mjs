@@ -263,7 +263,7 @@ function selectPatchCountries({
   publishedMetrics = METRICS,
 }) {
   return classification.countries
-    .filter((country) => country.areaKm2 < 20_000 && !country.excluded)
+    .filter((country) => country.areaKm2 < 200_000 && !country.excluded)
     .map((country) => {
       const ratios = Object.fromEntries(
         publishedMetrics.map((metric) => [
@@ -814,3 +814,20 @@ export const __test = Object.freeze({
   orderPatchRemovals,
   makePatch,
 });
+
+export function encodePatchManifest(atlas) {
+  return Buffer.from(
+    JSON.stringify({
+      formatVersion: 1,
+      encoding: 'country-padding-distance-rgb8-atlas',
+      width: atlas.width,
+      height: atlas.height,
+      scale: PATCH_SCALE,
+      patches: atlas.entries,
+      selection: atlas.selection,
+      retainedSelection: atlas.retainedSelection,
+      removals: atlas.removals,
+      budgetSteps: atlas.budgetSteps,
+    }) + '\n',
+  );
+}

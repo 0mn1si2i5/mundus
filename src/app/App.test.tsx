@@ -103,7 +103,7 @@ function resetStore() {
   });
 }
 
-function enterMode(mode: 'antipodes' | 'sunline') {
+function enterMode(mode: 'antipodes' | 'sunline' | 'reshaped') {
   act(() => {
     useAppStore.getState().selectMode(mode);
   });
@@ -115,8 +115,29 @@ function headerReturnButton() {
   });
 }
 
-describe('App mode failure Urban Proximity', () => {
+async function expectOtherSideRecovery() {
+  enterMode('antipodes');
+  expect(
+    screen.getByRole('heading', { name: '地球另一端' }),
+  ).toBeInTheDocument();
+  expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
+  // The shell mounts before the lazy panel. A second failure can leave the
+  // heading and canvas intact while the destination controls never appear.
+  const panel = await screen.findByRole('region', { name: '选择起点' });
+  expect(
+    within(panel).getByRole('button', { name: '翻到对跖点' }),
+  ).toBeEnabled();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+}
+
+describe('App mode failure and recovery', () => {
   beforeEach(() => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      media,
+      matches: media === '(min-width: 761px)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     failure.dataCalc = false;
     failure.modeResultMode = null;
     failure.modeControlsMode = null;
@@ -126,6 +147,7 @@ describe('App mode failure Urban Proximity', () => {
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     failure.dataCalc = false;
     failure.modeResultMode = null;
     failure.modeControlsMode = null;
@@ -169,11 +191,7 @@ describe('App mode failure Urban Proximity', () => {
     ).toBeInTheDocument();
 
     failure.dataCalc = false;
-    enterMode('antipodes');
-    expect(
-      screen.getByRole('heading', { name: '地球另一端' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
+    await expectOtherSideRecovery();
   });
 
   it('contains a ModeResult render failure while keeping the shell, canvas, and healthy modes', async () => {
@@ -197,40 +215,35 @@ describe('App mode failure Urban Proximity', () => {
     ).toBeInTheDocument();
 
     failure.modeResultMode = null;
-    enterMode('antipodes');
-    expect(
-      screen.getByRole('heading', { name: '地球另一端' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
+    await expectOtherSideRecovery();
   });
 
-  it('contains a ModeControls render failure while keeping the shell, canvas, and healthy modes', async () => {
-    failure.modeControlsMode = 'sunline';
-    render(<App />);
-    enterMode('sunline');
+  it.each(['sunline', 'reshaped'] as const)(
+    'contains a %s ModeControls render failure while keeping the shell, canvas, and healthy modes',
+    async (mode) => {
+      failure.modeControlsMode = mode;
+      render(<App />);
+      enterMode(mode);
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(headerReturnButton()).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('navigation', { name: '观察模式' })).getByRole(
-        'button',
-        { name: '姓氏观察' },
-      ),
-    ).toBeEnabled();
-    expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(headerReturnButton()).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('navigation', { name: '观察模式' })).getByRole(
+          'button',
+          { name: '姓氏观察' },
+        ),
+      ).toBeEnabled();
+      expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
 
-    fireEvent.click(headerReturnButton());
-    expect(
-      screen.getByRole('heading', { name: '选择一种观察' }),
-    ).toBeInTheDocument();
+      fireEvent.click(headerReturnButton());
+      expect(
+        screen.getByRole('heading', { name: '选择一种观察' }),
+      ).toBeInTheDocument();
 
-    failure.modeControlsMode = null;
-    enterMode('antipodes');
-    expect(
-      screen.getByRole('heading', { name: '地球另一端' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByTestId('globe-canvas')).toBeInTheDocument();
-  });
+      failure.modeControlsMode = null;
+      await expectOtherSideRecovery();
+    },
+  );
 
   it('does not unmount the shared canvas when a mode fails', async () => {
     failure.modeResultMode = 'sunline';

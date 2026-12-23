@@ -9,14 +9,30 @@ import {
 } from 'node:fs/promises';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 
-export async function publishAssetSet(entries, operations = {}) {
-  const lock = await acquireAssetSetLock(
-    entries.map((entry) => entry.path),
+export function publishAssetSet(entries, operations = {}) {
+  const { expectedInputs = [], lockPaths = [] } = operations;
+  const paths = [...entries, ...expectedInputs].map((entry) => entry.path);
+  return withAssetSetLock(
+    [...paths, ...lockPaths],
+    async (lock) => {
+      // Recheck the exact snapshot used to derive the candidate only once all
+      // input and output locks are held, including inputs we won't replace.
+      for (const { path, bytes } of expectedInputs) {
+        if (!(await readFile(path)).equals(bytes))
+          throw new Error(`Published input changed during rebuild: ${path}`);
+      }
+      await publishAssetSetUnlocked(entries, operations, lock);
+    },
     operations,
   );
+}
+
+export async function withAssetSetLock(paths, action, operations = {}) {
+  const lock = await acquireAssetSetLock(paths, operations);
+  let result;
   let publicationError;
   try {
-    await publishAssetSetUnlocked(entries, operations, lock);
+    result = await action(lock);
   } catch (error) {
     publicationError = error;
   }
@@ -33,6 +49,7 @@ export async function publishAssetSet(entries, operations = {}) {
     throw releaseError;
   }
   if (publicationError) throw publicationError;
+  return result;
 }
 
 async function publishAssetSetUnlocked(entries, operations, lock) {
