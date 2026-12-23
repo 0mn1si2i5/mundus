@@ -137,7 +137,7 @@ test('local ID atlas loads after the first actual globe draw and releases its te
     };
   }, descriptor);
   let drawAtRequest = 0;
-  await page.route(/\/ids-patches[^/]*\.png(?:\?|$)/u, async (route) => {
+  await page.route(/\/ids-patches[^/]*\.bin(?:\?|$)/u, async (route) => {
     drawAtRequest = await page.evaluate(
       () =>
         (window as typeof window & { localAtlas: { draws: number } }).localAtlas
@@ -197,7 +197,7 @@ test('optional local atlas failure retains usable GDP results and base graphics'
     )
       warnings.push(message.text());
   });
-  await page.route(/\/ids-patches[^/]*\.png(?:\?|$)/u, (route) =>
+  await page.route(/\/ids-patches[^/]*\.bin(?:\?|$)/u, (route) =>
     route.abort(),
   );
   // This test covers the atlas failure, not the morph. On CI's software
@@ -435,7 +435,8 @@ test('@smoke renders Reshaped Earth with its canvas, native controls and semanti
   const errors: string[] = [];
   const vectors: string[] = [];
   page.on('request', (request) => {
-    if (request.url().endsWith('.mvg')) vectors.push(request.url());
+    if (/\/vectorGlobeLoader-|\.mvg$/u.test(request.url()))
+      vectors.push(request.url());
   });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -526,6 +527,56 @@ for (const fromLobby of [false, true]) {
   });
 }
 
+test('a direct cartogram fetches its inputs without waiting for the globe or panels', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) =>
+    requests.push(new URL(request.url()).pathname),
+  );
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    /\/(?:ModeExperience|geo|three)-[^/]+\.js$/u,
+    async (route) => {
+      await pending;
+      await route.continue();
+    },
+  );
+  try {
+    await page.goto('./?v=2&mode=reshaped&metric=lights');
+    await expect
+      .poll(() => requests)
+      .toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/\/ModeExperience-[^/]+\.js$/u),
+          expect.stringMatching(/\/geo-[^/]+\.js$/u),
+          expect.stringMatching(/\/three-[^/]+\.js$/u),
+          expect.stringMatching(/\/units-[^/]+\.json$/u),
+          expect.stringMatching(/\/values-[^/]+\.json$/u),
+          expect.stringMatching(/\/ids-country-(?:2048|4096)-[^/]+\.bin$/u),
+          expect.stringMatching(/\/inverse-lights-[^/]+\.bin$/u),
+        ]),
+      );
+    expect(requests.filter((url) => /ids-patches|\.mvg$/u.test(url))).toEqual(
+      [],
+    );
+  } finally {
+    release();
+  }
+  await ready(page);
+  expect(requests.filter((url) => /\/inverse-/u.test(url))).toHaveLength(1);
+  const width =
+    (await globeRegion(page).getAttribute('data-quality')) === 'low'
+      ? 2048
+      : 4096;
+  expect(requests.filter((url) => /\/ids-country-/u.test(url))).toEqual([
+    expect.stringContaining(`/ids-country-${width}-`),
+  ]);
+});
+
 test('a cartogram starts its fields and renderer while metadata is pending', async ({
   page,
 }) => {
@@ -549,7 +600,7 @@ test('a cartogram starts its fields and renderer while metadata is pending', asy
       .poll(() => requests)
       .toEqual(
         expect.arrayContaining([
-          expect.stringMatching(/\/ids-country-[^/]+\.png$/u),
+          expect.stringMatching(/\/ids-country-(?:2048|4096)-[^/]+\.bin$/u),
           expect.stringMatching(/\/inverse-population-[^/]+\.bin$/u),
           expect.stringMatching(/\/ReshapedLayer-[^/]+\.js$/u),
         ]),
@@ -1257,7 +1308,7 @@ test('a settled morph does not redraw the unchanged globe', async ({
     });
   });
   // Keep the optional atlas from arriving, and drawing, after the replay.
-  await page.route(/\/ids-patches[^/]*\.png(?:\?|$)/u, (route) =>
+  await page.route(/\/ids-patches[^/]*\.bin(?:\?|$)/u, (route) =>
     route.abort(),
   );
   const probe = () =>
@@ -1897,7 +1948,7 @@ test.describe('label GPU agreement', () => {
 });
 
 for (const decoderRestriction of ['worker', 'blob-url'] as const) {
-  test(`inverse decoding falls back when ${decoderRestriction} is blocked`, async ({
+  test(`inverse decoding works when ${decoderRestriction} is blocked`, async ({
     page,
   }) => {
     await page.addInitScript((restriction) => {
@@ -2045,8 +2096,7 @@ function describeResourceCycles(rounds: number, tag?: string) {
             );
             await baseMapReady();
             await noPendingFrame();
-            // Meshopt closes itself after useWorkers(0), so wait for the actual
-            // worker-close event rather than counting terminate() calls.
+            // Count live workers after exit, including any still shutting down.
             let workerExitError: unknown;
             try {
               await expect.poll(() => page.workers().length).toBe(0);

@@ -7,9 +7,16 @@ import type { StoreApi } from 'zustand';
 import {
   useModePresentation,
   type GlobePresentation,
+  type ReshapedLoadState,
 } from './useModePresentation';
 import { useGlobePresentation } from './useGlobePresentation';
 import { LOBBY_GLOBE } from './globePresentation';
+
+export interface ModeExperienceProps {
+  locale: Locale;
+  globe: StoreApi<GlobePresentation>;
+  onCameraFocus: (point: GeoPoint) => void;
+}
 
 /**
  * Renders the active-mode result and controls from a single bounded
@@ -21,12 +28,9 @@ export function ModeExperience({
   locale,
   onCameraFocus,
   globe,
-}: {
-  locale: Locale;
-  globe: StoreApi<GlobePresentation>;
-  onCameraFocus: (point: GeoPoint) => void;
-}) {
-  const presentation = useModePresentation();
+  reshaped,
+}: ModeExperienceProps & { reshaped: ReshapedLoadState }) {
+  const presentation = useModePresentation(reshaped);
   const snapshot = useGlobePresentation(presentation);
   // Only publish committed results. The independent canvas survives chunk,
   // calculation and panel failures, with no failed mode's GPU inputs retained.

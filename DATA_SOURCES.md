@@ -291,11 +291,12 @@ area, display-space round-trip, quantization and repeat-build checks. See
 [the method contract](docs/data/reshaped-earth.md) for the full acceptance
 thresholds, uniform MRE3 format, gzip-6 budgets and rebuild commands.
 
-Only compact derived metadata, opaque ID PNGs and encoded inverse fields are
-redistributed. They retain the source attribution above and CC BY 4.0 where
-applicable. Raw GeoTIFFs, netCDF4/HDF5 files and classification caches remain
-outside the worktree. Every source notice and the method summary appears in
-the About dialog.
+Mundus redistributes compact derived metadata, country ID rasters and inverse
+fields. The repository retains the audited PNG and MRE3 snapshots. The site
+serves losslessly packed display buffers derived from those snapshots. They
+retain the source attribution above and CC BY 4.0 where applicable. Raw
+GeoTIFFs, netCDF4/HDF5 files and classification caches remain outside the
+worktree. The About dialog includes the source notices and method summary.
 
 ## People in a Circle
 

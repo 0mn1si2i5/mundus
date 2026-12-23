@@ -1,21 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReshapedDataset, ReshapedPatchAtlas } from './reshapedData';
-import type { ReshapedMetricId } from './metrics';
+import type {
+  ReshapedBaseRequest,
+  ReshapedDataset,
+  ReshapedPatchAtlas,
+} from './reshapedData';
+import { RESHAPED_DEFAULT_METRIC } from './metrics';
+import { useAppStore } from '../../state/appStore';
 import type { ReshapedLoadState } from '../modes/useModePresentation';
 
-export function useReshapedDataset(
-  enabled: boolean,
-  metric: ReshapedMetricId,
-): ReshapedLoadState {
+export function useReshapedDataset(): ReshapedLoadState {
+  const activeMetric = useAppStore((state) =>
+    state.activeMode === 'reshaped'
+      ? (state.reshapedMetric ?? RESHAPED_DEFAULT_METRIC)
+      : null,
+  );
+  const enabled = activeMetric !== null;
+  const metric = activeMetric ?? RESHAPED_DEFAULT_METRIC;
   const [state, setState] = useState<Omit<ReshapedLoadState, 'retry'>>({
     status: 'idle',
   });
   const [retryKey, setRetryKey] = useState(0);
   const previous = useRef<ReshapedDataset | undefined>(undefined);
+  const shared = useRef<ReshapedBaseRequest | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled) return;
+    return () => {
+      shared.current?.controller.abort();
+      shared.current = undefined;
+      previous.current = undefined;
+    };
+  }, [enabled]);
   useEffect(() => {
     const controller = new AbortController();
     if (!enabled) {
-      previous.current = undefined;
       void Promise.resolve().then(() => {
         if (!controller.signal.aborted)
           setState((current) =>
@@ -32,6 +49,7 @@ export function useReshapedDataset(
           metric,
           controller.signal,
           previous.current,
+          (shared.current ??= { controller: new AbortController() }),
         ).then((data) => {
           if (controller.signal.aborted) return;
           const readyData = {
@@ -45,6 +63,8 @@ export function useReshapedDataset(
       .catch(() => {
         if (!controller.signal.aborted) {
           controller.abort();
+          shared.current?.controller.abort();
+          shared.current = undefined;
           previous.current = undefined;
           setState({ status: 'error' });
         }

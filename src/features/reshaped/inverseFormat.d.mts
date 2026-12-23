@@ -25,3 +25,7 @@ export function decodeInverse(
   buffer: ArrayBuffer,
   expected: { metric: string },
 ): Promise<InverseField>;
+export function decodeInverseNodes(
+  buffer: ArrayBuffer,
+  expected: { metric: string },
+): Promise<{ header: InverseHeader; values: Int16Array }>;

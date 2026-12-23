@@ -1,23 +1,15 @@
-import manifest from '../../data/manifests/reshaped-earth.json';
-import unitsUrl from '../../data/generated/reshaped-earth/units.json?url';
-import valuesUrl from '../../data/generated/reshaped-earth/values.json?url';
-import idsUrl from '../../data/generated/reshaped-earth/ids-country.png?url';
-import patchIdsUrl from '../../data/generated/reshaped-earth/ids-patches.png?url';
-import patchManifestUrl from '../../data/generated/reshaped-earth/ids-patches.json?url';
-import populationUrl from '../../data/generated/reshaped-earth/inverse-population.bin?url';
-import gdpUrl from '../../data/generated/reshaped-earth/inverse-gdp.bin?url';
-import co2Url from '../../data/generated/reshaped-earth/inverse-co2.bin?url';
-import lightsUrl from '../../data/generated/reshaped-earth/inverse-lights.bin?url';
-import { RESHAPED_METRIC_BITS, type ReshapedMetricId } from './metrics';
+import assets from 'virtual:reshaped-delivery';
 import {
-  decodeCountryPaddingRaster,
-  decodePatchRaster,
-  type CountryRaster,
-  type PatchRaster,
-} from './pngCore.mjs';
-import { decodeInverse, type InverseField } from './inverseFormat.mjs';
+  decodeDisplayInverse,
+  decodeDisplayPatches,
+  decodeDisplayRaster,
+} from './delivery.mjs';
+import { RESHAPED_METRIC_BITS, type ReshapedMetricId } from './metrics';
+import type { CountryRaster, PatchRaster } from './pngCore.mjs';
+import type { InverseField } from './inverseFormat.mjs';
 import { decodeUnits, decodeValues } from './metadata.mjs';
 import { getRuntimeQualityProfile } from '../globe/quality';
+import { getRuntimeWebGLSupport } from '../globe/webgl';
 import { sampleReshapedLabel, type DecodedIdRaster } from './labelSampling.mjs';
 
 export { sampleReshapedLabel } from './labelSampling.mjs';
@@ -26,7 +18,6 @@ export type {
   ReshapedRasterSample,
 } from './labelSampling.mjs';
 
-export { decodePngRgb, decodeCountryPaddingRaster } from './pngCore.mjs';
 export interface ReshapedUnit {
   id: string;
   rasterId: number;
@@ -96,30 +87,14 @@ export interface ReshapedPatchAtlas<
   raster: Raster;
 }
 
-// These rewritten URLs live in the lazy mode chunk. Fetching an asset remains
-// explicit, so the lobby and other observations load no cartogram data.
-const urls: Record<string, string> = {
-  'units.json': unitsUrl,
-  'values.json': valuesUrl,
-  'ids-country.png': idsUrl,
-  'ids-patches.png': patchIdsUrl,
-  'ids-patches.json': patchManifestUrl,
-  'inverse-population.bin': populationUrl,
-  'inverse-gdp.bin': gdpUrl,
-  'inverse-co2.bin': co2Url,
-  'inverse-lights.bin': lightsUrl,
-};
 async function asset(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
-  const expected = (
-    manifest.derivedAssets as Record<
-      string,
-      { sha256: string; rawBytes: number }
-    >
-  )[name];
-  const url = urls[name];
-  if (!expected || !url)
-    throw new Error(`Unknown Reshaped Earth asset: ${name}`);
-  const response = await fetch(url, { signal });
+  const expected = assets[name];
+  if (!expected) throw new Error(`Unknown Reshaped Earth asset: ${name}`);
+  // Prefer the shell, globe and controls over bulk transfers on busy links.
+  const response = await fetch(expected.url, {
+    signal,
+    priority: expected.unpackedBytes ? 'low' : 'auto',
+  });
   if (!response.ok)
     throw new Error(`Reshaped Earth request failed: ${response.status}`);
   const buffer = await response.arrayBuffer();
@@ -138,8 +113,9 @@ async function asset(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
 export async function loadReshapedPatches(
   signal?: AbortSignal,
 ): Promise<ReshapedPatchAtlas> {
-  const [png, metadata] = await Promise.all([
-    asset('ids-patches.png', signal),
+  const name = 'ids-patches.bin';
+  const [packet, metadata] = await Promise.all([
+    asset(name, signal),
     json('ids-patches.json', signal),
   ]);
   const descriptor = metadata as {
@@ -160,7 +136,7 @@ export async function loadReshapedPatches(
     descriptor.patches.length > 64
   )
     throw new Error('Invalid Reshaped Earth patch atlas metadata');
-  const raster = await decodePatchRaster(png);
+  const raster = await decodeDisplayPatches(packet, assets[name]!);
   if (raster.width !== descriptor.width || raster.height !== descriptor.height)
     throw new Error('Reshaped Earth patch atlas dimensions differ');
   return {
@@ -193,39 +169,44 @@ async function loadMetadata(signal?: AbortSignal) {
 
 async function loadCountryRaster(signal?: AbortSignal) {
   const sample = getRuntimeQualityProfile().level === 'low' ? 2 : 1;
-  const buffer = await asset('ids-country.png', signal);
-  const ids = await decodeCountryPaddingRaster(buffer, sample);
-  if (ids.width !== 4096 / sample || ids.height !== 2048 / sample)
-    throw new Error('Invalid Reshaped Earth ID raster dimensions');
-  return ids;
+  const name = `ids-country-${4096 / sample}.bin`;
+  return decodeDisplayRaster(await asset(name, signal), assets[name]!, sample);
+}
+
+async function loadInverse(metric: ReshapedMetricId, signal?: AbortSignal) {
+  const name = `inverse-${metric}.bin`;
+  return decodeDisplayInverse(await asset(name, signal), assets[name]!, metric);
+}
+
+async function loadBase(signal: AbortSignal, canDecode: boolean) {
+  const [metadata, ids] = await Promise.all([
+    loadMetadata(signal),
+    canDecode ? loadCountryRaster(signal) : null,
+  ]);
+  return { ...metadata, ids };
+}
+
+/** Owned by one visit to the mode, including switches before the first draw. */
+export interface ReshapedBaseRequest {
+  controller: AbortController;
+  pending?: ReturnType<typeof loadBase>;
 }
 
 export async function loadReshapedData(
   metric: ReshapedMetricId,
-  signal?: AbortSignal,
-  previous?: ReshapedDataset,
+  signal: AbortSignal,
+  previous: ReshapedDataset | undefined,
+  base: ReshapedBaseRequest,
 ): Promise<ReshapedDataset> {
-  if (!('formatVersion' in manifest) || manifest.formatVersion !== 5)
-    throw new Error('Reshaped Earth production assets have not been published');
-  const graphicsUnavailable = typeof DecompressionStream === 'undefined';
-  // All three inputs are pinned independently. Avoid a round trip between
-  // metadata and graphics. Metric switches need only a new inverse field.
-  const [metadata, ids, inverse] = await Promise.all([
-    previous ?? loadMetadata(signal),
-    graphicsUnavailable ? null : (previous?.ids ?? loadCountryRaster(signal)),
-    graphicsUnavailable
-      ? null
-      : asset(`inverse-${metric}.bin`, signal).then((buffer) =>
-          decodeInverse(buffer, { metric }),
-        ),
+  // Metadata, the map and the active field can all start independently.
+  // Only the field becomes obsolete when switching measures.
+  // The CPU can still identify the country without a WebGL context.
+  const canDecode = typeof DecompressionStream !== 'undefined';
+  const [common, inverse] = await Promise.all([
+    previous ?? (base.pending ??= loadBase(base.controller.signal, canDecode)),
+    canDecode && getRuntimeWebGLSupport() ? loadInverse(metric, signal) : null,
   ]);
-  return {
-    ...metadata,
-    ids,
-    inverse,
-    graphicsUnavailable,
-    metric,
-  };
+  return { ...common, inverse, metric, graphicsUnavailable: !inverse };
 }
 
 /** Planar reference for verifying the streaming decoder’s low-quality sampling. */

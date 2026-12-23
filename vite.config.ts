@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { reshapedDelivery } from './scripts/reshaped-earth/deliveryPlugin';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), reshapedDelivery()],
   base: './',
   build: {
     target: 'es2022',
