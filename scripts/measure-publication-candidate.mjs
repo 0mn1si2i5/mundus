@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createReadStream, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { cpus } from 'node:os';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
@@ -94,6 +95,11 @@ export function validateMeasurementResult(result) {
         throw new Error(
           `${label} warm search became ready before first focus.`,
         );
+      }
+      if (!legacy) {
+        const { lookupMs } = sample.geonames.firstFocus;
+        if (!Number.isFinite(lookupMs) || lookupMs < 0)
+          throw new Error(`${label} lacks the measured city lookup duration.`);
       }
       const failures = sample.failures;
       for (const [field, value] of [
@@ -510,6 +516,15 @@ async function measureSample(baseURL, scenario, run) {
     await search.fill('Tokyo');
     await page.getByRole('option').first().waitFor({ state: 'visible' });
     const warmSearchReadyMs = await page.evaluate(() => performance.now());
+    // Playwright's wall time can include several frames of software rendering.
+    // Report the measured search separately from focus, typing and painting.
+    const lookupMs = await search.evaluate((input) =>
+      Number.parseFloat(
+        input
+          .closest('[data-city-search-ms]')
+          ?.getAttribute('data-city-search-ms') ?? '',
+      ),
+    );
 
     const finalEntries = await resourceEntries(page);
     return {
@@ -541,6 +556,7 @@ async function measureSample(baseURL, scenario, run) {
           focusAtMs,
           searchReadyMs: warmSearchReadyMs,
           focusToReadyMs: warmSearchReadyMs - focusAtMs,
+          lookupMs,
         },
       },
       vector: {
@@ -608,6 +624,9 @@ function summarize(samples) {
     geonamesWarmFocusToReadyMs: median(
       values((sample) => sample.geonames.firstFocus.focusToReadyMs),
     ),
+    geonamesLookupMs: median(
+      values((sample) => sample.geonames.firstFocus.lookupMs),
+    ),
     geonamesTransferBytes: median(
       values((sample) => sample.geonames.asset.transferBytes),
     ),
@@ -621,10 +640,7 @@ function summarize(samples) {
 }
 
 async function main() {
-  const requestedRuns = Number.parseInt(
-    process.env.MUNDUS_PERF_RUNS ?? '3',
-    10,
-  );
+  const requestedRuns = Number(process.env.MUNDUS_PERF_RUNS ?? 3);
   if (!Number.isInteger(requestedRuns) || requestedRuns < 3) {
     throw new Error('MUNDUS_PERF_RUNS must be an integer of at least 3.');
   }
@@ -673,9 +689,12 @@ async function main() {
         node: process.version,
         playwrightChromium: browserVersion,
         platform: `${process.platform}-${process.arch}`,
-        machine: execFileSync('sysctl', ['-n', 'hw.model'], {
-          encoding: 'utf8',
-        }).trim(),
+        machine:
+          process.platform === 'darwin'
+            ? execFileSync('sysctl', ['-n', 'hw.model'], {
+                encoding: 'utf8',
+              }).trim()
+            : (cpus()[0]?.model ?? process.arch),
         networkEmulation: 'none',
         mountPath,
       },

@@ -300,6 +300,7 @@ function currentResult() {
   current.scenarioIdentity = 'mundus-lobby-and-other-side-v5';
   for (const profile of Object.values(current.scenarios)) {
     for (const sample of profile.samples) {
+      sample.geonames.firstFocus.lookupMs = 1.3;
       sample.lobby = {
         firstContentfulPaintMs: 25,
         vectorReadyMs: 110,
@@ -333,6 +334,20 @@ test('checks both cold entry points without mixing older single-entry measuremen
     () => validateRepeatability(result(), second),
     /Schema version changed/u,
   );
+});
+
+test('separates city lookup CPU time from the first focus round trip', () => {
+  const measured = currentResult();
+  const focus = measured.scenarios.desktop.samples[0].geonames.firstFocus;
+  focus.lookupMs = 0;
+  assert.doesNotThrow(() => validateMeasurementResult(measured));
+  for (const invalid of [undefined, null, -1, Number.NaN]) {
+    focus.lookupMs = invalid;
+    assert.throws(
+      () => validateMeasurementResult(measured),
+      /lookup duration/u,
+    );
+  }
 });
 
 test('rejects eager globe dependencies or lobby observation fetches and requires script evidence', () => {

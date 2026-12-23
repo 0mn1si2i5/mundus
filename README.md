@@ -100,7 +100,8 @@ pnpm measure:publication-candidate:compare "$reports/first.json" "$reports/secon
 
 The lobby report separates scripts referenced by the original HTML, first
 contentful paint and vector readiness. The Other Side report measures the
-cold GeoNames load and the first search. The comparison checks build identity,
+cold GeoNames load, the time from focus to visible results and the lookup
+itself. The comparison checks build identity,
 environment and resource selection across runs. Timing differences are
 expected. Version 4 reports can still be compared with each other. Version 5
 adds the lobby and requires both entry points.
