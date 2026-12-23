@@ -1,15 +1,12 @@
-import { execFile } from 'node:child_process';
-import { mkdir, open, rename, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, rename, rm } from 'node:fs/promises';
 import { endianness } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import {
   EXCEPTION_COUNTRY_IDS,
   MERGE_INTO,
   mundusCountryFeatures,
 } from '../build-mundus-countries.mjs';
 
-const run = promisify(execFile);
 const EARTH_RADIUS_KM = 6371.0088;
 const DEGREES = Math.PI / 180;
 const LITTLE_ENDIAN = endianness() === 'LE';
@@ -678,8 +675,8 @@ async function representativePoints(
   const distanceFile = await open(distancePath, 'w+');
   const largest = components.largest();
   const points = new Map();
+  const rows = labelRows(labelPath, g, mapping);
   try {
-    const rows = labelRows(labelPath, g, mapping)[Symbol.asyncIterator]();
     let previous = new Uint16Array(g.width);
     let current = await rows.next();
     let next = await rows.next();
@@ -755,28 +752,10 @@ async function representativePoints(
         onProgress?.({ phase: 'representative-distance-backward', row });
     }
   } finally {
-    await distanceFile.close();
+    // The forward pass uses manual lookahead, so early exits need return().
+    await Promise.all([rows.return(), distanceFile.close()]);
   }
   return points;
-}
-
-async function trashTemporary(paths) {
-  const present = [];
-  for (const path of paths) {
-    try {
-      await stat(path);
-      present.push(path);
-    } catch (error) {
-      if (error.code !== 'ENOENT') present.push(path);
-    }
-  }
-  if (!present.length) return [];
-  try {
-    await run('/usr/bin/trash', present);
-    return [];
-  } catch {
-    return present;
-  }
 }
 
 /**
@@ -940,44 +919,51 @@ export async function buildUnits({
   const countryComponents = new StreamingComponents(width, height, g.periodicX);
   await mkdir(cacheDir, { recursive: true });
   const labelPath = join(cacheDir, 'labels-admin1.u16');
-  const workPath = `${labelPath}.building`;
-  const distancePath = join(cacheDir, 'labels-distance.u16');
-  let retainedTemporaryPaths = [];
-  const labelFile = await open(workPath, 'w');
-  try {
-    countryScan = createScanlineRasterizer(sortedCountries, g);
-    adminScan = createScanlineRasterizer(adminFeatures, g);
-    for (let y = 0; y < height; y += 1) {
-      const c = countryScan.row(y).labels;
-      const a = adminScan.row(y).labels;
-      const labels = new Uint16Array(width);
-      const area = cellAreaKm2(y, { width, height, bounds });
-      const unitCounts = new Uint32Array(units.length + 1);
-      for (let x = 0; x < width; x += 1) {
-        if (!c[x]) continue;
-        const label = resolution.pairLabels.get(c[x] * stride + a[x]);
-        if (!label)
-          throw new Error(`Unresolved classification at row ${y}, x ${x}`);
-        labels[x] = label;
-        unitCounts[label] += 1;
-      }
-      for (let u = 1; u < unitCounts.length; u += 1) {
-        units[u - 1].areaKm2 += unitCounts[u] * area;
-        units[u - 1].rasterPixelCount += unitCounts[u];
-      }
-      await writeFully(labelFile, labelsBuffer(labels), y * width * 2);
-      unitComponents.addRow(labels, y, area);
-      countryComponents.addRow(c, y, area);
-      if (y % 256 === 0)
-        onProgress?.({ phase: 'classification-labels', row: y, height });
+  // Keep the final rename on the same filesystem. Only this build's private
+  // directory is disposable, even if a previous run left files in the cache.
+  const scratch = await mkdtemp(join(cacheDir, '.classification-'));
+  const workPath = join(scratch, 'labels-admin1.u16');
+  const distancePath = join(scratch, 'labels-distance.u16');
+  async function cleanup() {
+    try {
+      await rm(scratch, { recursive: true, force: true });
+      return [];
+    } catch {
+      return [scratch];
     }
-  } catch (error) {
-    await labelFile.close();
-    error.retainedTemporaryPaths = await trashTemporary([workPath]);
-    throw error;
   }
-  await labelFile.close();
   try {
+    const labelFile = await open(workPath, 'wx');
+    try {
+      countryScan = createScanlineRasterizer(sortedCountries, g);
+      adminScan = createScanlineRasterizer(adminFeatures, g);
+      for (let y = 0; y < height; y += 1) {
+        const c = countryScan.row(y).labels;
+        const a = adminScan.row(y).labels;
+        const labels = new Uint16Array(width);
+        const area = cellAreaKm2(y, { width, height, bounds });
+        const unitCounts = new Uint32Array(units.length + 1);
+        for (let x = 0; x < width; x += 1) {
+          if (!c[x]) continue;
+          const label = resolution.pairLabels.get(c[x] * stride + a[x]);
+          if (!label)
+            throw new Error(`Unresolved classification at row ${y}, x ${x}`);
+          labels[x] = label;
+          unitCounts[label] += 1;
+        }
+        for (let u = 1; u < unitCounts.length; u += 1) {
+          units[u - 1].areaKm2 += unitCounts[u] * area;
+          units[u - 1].rasterPixelCount += unitCounts[u];
+        }
+        await writeFully(labelFile, labelsBuffer(labels), y * width * 2);
+        unitComponents.addRow(labels, y, area);
+        countryComponents.addRow(c, y, area);
+        if (y % 256 === 0)
+          onProgress?.({ phase: 'classification-labels', row: y, height });
+      }
+    } finally {
+      await labelFile.close();
+    }
     const unitPoints = await representativePoints(
       workPath,
       distancePath,
@@ -1019,13 +1005,10 @@ export async function buildUnits({
     }
     await rename(workPath, labelPath);
   } catch (error) {
-    error.retainedTemporaryPaths = await trashTemporary([
-      workPath,
-      distancePath,
-    ]);
+    error.retainedTemporaryPaths = await cleanup();
     throw error;
   }
-  retainedTemporaryPaths = await trashTemporary([distancePath]);
+  const retainedTemporaryPaths = await cleanup();
   const translated = units.filter((unit) => unit.name.zh).length;
   const direct = units.filter((unit) => !unit.wholeCountryFallback).length;
   return {

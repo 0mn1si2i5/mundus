@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { promisify } from 'node:util';
+import { labelFixture } from './label-test-helpers.mjs';
 import { __test as cartogramTest } from './cartogram.mjs';
 const { cartogramFromForwardGrid } = cartogramTest;
 import {
@@ -16,26 +14,6 @@ import {
   __test as coverageTest,
 } from './coverage.mjs';
 const { rectangleTriangleAreas } = coverageTest;
-
-const run = promisify(execFile);
-
-async function fixture(t, labels) {
-  const directory = await mkdtemp(join(tmpdir(), 'mundus-coverage-test-'));
-  t.after(async () => {
-    try {
-      await run('/usr/bin/trash', [directory]);
-    } catch (error) {
-      t.diagnostic(
-        `Trash failed; retained fixture ${directory}: ${error.message}`,
-      );
-    }
-  });
-  const labelPath = join(directory, 'labels.u16');
-  const bytes = Buffer.alloc(labels.length * 2);
-  labels.forEach((label, i) => bytes.writeUInt16LE(label, i * 2));
-  await writeFile(labelPath, bytes);
-  return labelPath;
-}
 
 function near(actual, expected, tolerance = 1e-12) {
   assert.ok(
@@ -79,6 +57,17 @@ function countryDensity(coverage, options) {
   });
 }
 
+test('label fixture teardown removes the whole temporary directory', async (t) => {
+  let directory;
+  await t.test('write labels with a sibling coverage cache', async (scope) => {
+    const path = await labelFixture(scope, [1, 256]);
+    directory = dirname(path);
+    await writeFile(join(directory, 'coverage.bin'), 'temporary');
+    assert.deepEqual(await readFile(path), Buffer.from([1, 0, 0, 1]));
+  });
+  await assert.rejects(stat(directory), { code: 'ENOENT' });
+});
+
 test('rectangle/triangle integration handles diagonal intersections exactly', () => {
   assert.deepEqual(rectangleTriangleAreas(0, 0, 1, 1), [0.5, 0.5]);
   assert.deepEqual(rectangleTriangleAreas(0.5, 0, 1, 0.5), [0.25, 0]);
@@ -89,7 +78,7 @@ test('rectangle/triangle integration handles diagonal intersections exactly', ()
 });
 
 test('fine labels retain both mesh triangles rather than a centre label', async (t) => {
-  const labelPath = await fixture(t, [1, 2, 3, 4]);
+  const labelPath = await labelFixture(t, [1, 2, 3, 4]);
   const coverage = await buildCoverage({
     labelPath,
     width: 2,
@@ -113,7 +102,7 @@ test('fine labels retain both mesh triangles rather than a centre label', async 
 });
 
 test('identity integration uses sin(latitude) areas across nonmatching grid edges', async (t) => {
-  const labelPath = await fixture(
+  const labelPath = await labelFixture(
     t,
     [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3],
   );
@@ -144,7 +133,7 @@ test('identity integration uses sin(latitude) areas across nonmatching grid edge
 });
 
 test('real mapped areas integrate nonuniform triangle Jacobians and country parents', async (t) => {
-  const labelPath = await fixture(t, [1, 1, 2, 2, 3, 3, 4, 4]);
+  const labelPath = await labelFixture(t, [1, 1, 2, 2, 3, 3, 4, 4]);
   const coverage = await buildCoverage({
     labelPath,
     width: 4,
@@ -186,7 +175,7 @@ test('real mapped areas integrate nonuniform triangle Jacobians and country pare
 });
 
 test('cropped label bounds fill only their genuine uncovered world area with ocean', async (t) => {
-  const labelPath = await fixture(t, [7]);
+  const labelPath = await labelFixture(t, [7]);
   const coverage = await buildCoverage({
     labelPath,
     width: 1,
@@ -207,7 +196,7 @@ test('striping does not change deterministic CSR bytes or seam coverage', async 
   const labels = Array.from({ length: 7 * 9 }, (_, i) =>
     i % 7 === 0 || i % 7 === 6 ? 2 : Math.floor(i / 7) < 4 ? 1 : 0,
   );
-  const labelPath = await fixture(t, labels);
+  const labelPath = await labelFixture(t, labels);
   const progress = [];
   const options = {
     labelPath,
@@ -246,7 +235,7 @@ test('striping does not change deterministic CSR bytes or seam coverage', async 
 });
 
 test('density conserves weighted mass and distinguishes zero, missing and excluded units', async (t) => {
-  const labelPath = await fixture(t, [0, 1, 2, 3, 4]);
+  const labelPath = await labelFixture(t, [0, 1, 2, 3, 4]);
   const coverage = await buildCoverage({
     labelPath,
     width: 5,
@@ -314,7 +303,7 @@ test('density conserves weighted mass and distinguishes zero, missing and exclud
 });
 
 test('country fields reuse admin pieces and aggregate true areas before density', async (t) => {
-  const labelPath = await fixture(t, [0, 1, 2, 3, 4]);
+  const labelPath = await labelFixture(t, [0, 1, 2, 3, 4]);
   const coverage = await buildCoverage({
     labelPath,
     width: 5,
@@ -356,7 +345,7 @@ test('country fields reuse admin pieces and aggregate true areas before density'
 });
 
 test('coverage cache roundtrips typed chunks and rejects truncation or invalid version', async (t) => {
-  const labelPath = await fixture(t, [1, 2, 0, 3]);
+  const labelPath = await labelFixture(t, [1, 2, 0, 3]);
   const coverage = await buildCoverage({
     labelPath,
     width: 2,

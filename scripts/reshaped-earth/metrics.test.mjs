@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { promisify } from 'node:util';
+import { fixtureDirectory, labelFixture } from './label-test-helpers.mjs';
 import { aggregateMetric, __test as metricsTest } from './metrics.mjs';
 const {
   geographicGridFromTags,
@@ -13,7 +11,6 @@ const {
   sumMonthlyCo2Slice,
 } = metricsTest;
 
-const run = promisify(execFile);
 const countries = [
   { id: 'ne-001', level: 'country', paletteIndex: 1 },
   { id: 'ne-002', level: 'country', paletteIndex: 2 },
@@ -39,24 +36,6 @@ const units = [
   },
 ];
 const parents = Uint16Array.from([0, 1, 1, 2]);
-
-async function fixture(t, labels) {
-  const directory = await mkdtemp(join(tmpdir(), 'mundus-metric-test-'));
-  t.after(async () => {
-    try {
-      await run('/usr/bin/trash', [directory]);
-    } catch (error) {
-      t.diagnostic(
-        `Trash failed; retained fixture ${directory}: ${error.message}`,
-      );
-    }
-  });
-  const labelPath = join(directory, 'labels.u16');
-  const buffer = Buffer.alloc(labels.length * 2);
-  labels.forEach((label, i) => buffer.writeUInt16LE(label, i * 2));
-  await writeFile(labelPath, buffer);
-  return labelPath;
-}
 
 function reader(width, height, values, bounds, metadata = {}) {
   return {
@@ -139,8 +118,7 @@ test('GeoTIFF affine tags preserve both signed axes and nonzero tiepoint indices
 
 test('GeoTIFF reader selects a described sample inside one IFD and normalizes reversed axes', async (t) => {
   const { writeArrayBuffer } = await import('geotiff');
-  const labelPath = await fixture(t, []);
-  const path = labelPath.replace('labels.u16', 'samples.tif');
+  const path = join(await fixtureDirectory(t), 'samples.tif');
   const data = writeArrayBuffer(
     Uint16Array.from([101, 1, 102, 2, 103, 3, 104, 4]),
     {
@@ -194,7 +172,7 @@ test('GeoTIFF reader selects a described sample inside one IFD and normalizes re
 });
 
 test('fine aggregation preserves zero versus nodata and forms countries only from children', async (t) => {
-  const labelPath = await fixture(t, [1, 1, 2, 2, 3, 3]);
+  const labelPath = await labelFixture(t, [1, 1, 2, 2, 3, 3]);
   const bounds = [-3, -1, 3, 1];
   const result = await aggregateMetric({
     key: 'population',
@@ -226,7 +204,7 @@ test('population coastline search uses a two-pixel halo across row and periodic 
   values[width + 4] = 20; // One row above the labelled shore.
   values[4] = 30; // Two rows above the shore.
   values[3 * width + 2] = 40; // Beyond radius two, diagonal distance sqrt(5).
-  const labelPath = await fixture(t, labels);
+  const labelPath = await labelFixture(t, labels);
   const result = await aggregateMetric({
     key: 'population',
     labelPath,
@@ -246,7 +224,7 @@ test('population coastline search uses a two-pixel halo across row and periodic 
 
 test('shifted fine grid maps each source sample by its geographic centre', async (t) => {
   const bounds = [-3, -1, 3, 1];
-  const labelPath = await fixture(t, [1, 2, 3, 0, 0, 0]);
+  const labelPath = await labelFixture(t, [1, 2, 3, 0, 0, 0]);
   const result = await aggregateMetric({
     key: 'population',
     labelPath,
@@ -268,7 +246,7 @@ test('GDP coarse-cell shares use spherical latitude area, and no labels means un
   const width = 4;
   const height = 2;
   const bounds = [-2, 0, 2, 60];
-  const labelPath = await fixture(t, [1, 1, 0, 0, 2, 2, 0, 0]);
+  const labelPath = await labelFixture(t, [1, 1, 0, 0, 2, 2, 0, 0]);
   const result = await aggregateMetric({
     key: 'gdp',
     labelPath,
@@ -291,7 +269,7 @@ test('GDP coarse-cell shares use spherical latitude area, and no labels means un
 });
 
 test('lights DN are summed directly over cropped source bounds without coastal reassignment', async (t) => {
-  const labelPath = await fixture(t, [0, 0, 1, 2, 3, 0]);
+  const labelPath = await labelFixture(t, [0, 0, 1, 2, 3, 0]);
   const result = await aggregateMetric({
     key: 'lights',
     labelPath,
@@ -310,7 +288,7 @@ test('lights DN are summed directly over cropped source bounds without coastal r
 });
 
 test('excluded units stay null and excluded source mass remains explicit in conservation', async (t) => {
-  const labelPath = await fixture(t, [1, 2]);
+  const labelPath = await labelFixture(t, [1, 2]);
   const result = await aggregateMetric({
     key: 'gdp',
     labelPath,
@@ -333,7 +311,7 @@ test('excluded units stay null and excluded source mass remains explicit in cons
 });
 
 test('source rows, parent mappings, invalid DN and CO2 latitude ordering fail visibly', async (t) => {
-  const labelPath = await fixture(t, [1]);
+  const labelPath = await labelFixture(t, [1]);
   const options = {
     key: 'lights',
     labelPath,

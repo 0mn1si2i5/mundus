@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { promisify } from 'node:util';
+import { fixtureDirectory } from './label-test-helpers.mjs';
 import {
   buildUnits,
   rasterizeFeatures,
@@ -13,8 +11,6 @@ import {
 } from './units.mjs';
 const { cellAreaKm2, compactClassificationFeatures, resolveClassification } =
   unitsTest;
-
-const run = promisify(execFile);
 
 test('packed full-precision rings preserve scanline labels, holes and seams', () => {
   const features = [
@@ -220,14 +216,7 @@ test('zero-edge remnant tie stays in country and picks covered area then stable 
 });
 
 test('full build writes streamed labels and picks the thickest point in the largest component', async (t) => {
-  const cacheDir = await mkdtemp(join(tmpdir(), 'mundus-units-test-'));
-  t.after(async () => {
-    try {
-      await run('/usr/bin/trash', [cacheDir]);
-    } catch {
-      /* Retain the fixture if Trash is unavailable. */
-    }
-  });
+  const cacheDir = await fixtureDirectory(t);
   const large = ring(-18, -10, -4, 10);
   const small = ring(6, -4, 14, 4);
   const c = country('ne-001', [large]);
@@ -269,15 +258,51 @@ test('full build writes streamed labels and picks the thickest point in the larg
   assert.deepEqual(result.boundaryAdjustments, []);
 });
 
+test('classification cleans only its own scratch files and publishes labels atomically', async (t) => {
+  const cacheDir = await fixtureDirectory(t);
+  const final = 'labels-admin1.u16';
+  const neighbors = ['labels-admin1.u16.building', 'labels-distance.u16'];
+  const files = [final, ...neighbors].sort();
+  for (const name of files) await writeFile(join(cacheDir, name), name);
+  const options = {
+    cacheDir,
+    countries: [country('ne-001', [ring(-4, -4, 4, 4)])],
+    admin1: { features: [] },
+    width: 10,
+    height: 10,
+    bounds: [-5, -5, 5, 5],
+  };
+  for (const stop of [
+    'classification-labels',
+    'representative-distance-forward',
+    'representative-distance-backward',
+  ]) {
+    const failure = new Error(stop);
+    await assert.rejects(
+      buildUnits({
+        ...options,
+        onProgress({ phase }) {
+          if (phase === stop) throw failure;
+        },
+      }),
+      (error) => error === failure,
+    );
+    assert.deepEqual(failure.retainedTemporaryPaths, []);
+    assert.deepEqual((await readdir(cacheDir)).sort(), files);
+    for (const name of files)
+      assert.equal(await readFile(join(cacheDir, name), 'utf8'), name);
+  }
+  const result = await buildUnits(options);
+  assert.deepEqual(result.retainedTemporaryPaths, []);
+  assert.equal(result.labelPath, join(cacheDir, final));
+  assert.equal((await stat(result.labelPath)).size, 10 * 10 * 2);
+  assert.deepEqual((await readdir(cacheDir)).sort(), files);
+  for (const name of neighbors)
+    assert.equal(await readFile(join(cacheDir, name), 'utf8'), name);
+});
+
 test('whole-country fallback, excluded Antarctica and missing Chinese S5 are explicit', async (t) => {
-  const cacheDir = await mkdtemp(join(tmpdir(), 'mundus-units-missing-test-'));
-  t.after(async () => {
-    try {
-      await run('/usr/bin/trash', [cacheDir]);
-    } catch {
-      /* Retain the fixture if Trash is unavailable. */
-    }
-  });
+  const cacheDir = await fixtureDirectory(t);
   const c = country('ne-010', [ring(-4, -4, 4, 4)]);
   const result = await buildUnits({
     cacheDir,
@@ -305,14 +330,7 @@ test('whole-country fallback, excluded Antarctica and missing Chinese S5 are exp
 });
 
 test('country overlaps remain gated and label-reader detects truncation', async (t) => {
-  const cacheDir = await mkdtemp(join(tmpdir(), 'mundus-units-overlap-test-'));
-  t.after(async () => {
-    try {
-      await run('/usr/bin/trash', [cacheDir]);
-    } catch {
-      /* Retain the fixture if Trash is unavailable. */
-    }
-  });
+  const cacheDir = await fixtureDirectory(t);
   const feature = country('ne-001', [ring(-4, -4, 4, 4)]);
   await assert.rejects(
     buildUnits({
