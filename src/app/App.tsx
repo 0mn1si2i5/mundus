@@ -1,3 +1,5 @@
+import { getRuntimeQualityProfile } from '../features/globe/quality';
+import { getRuntimeWebGLSupport } from '../features/globe/webgl';
 import {
   Component,
   lazy,
@@ -125,6 +127,21 @@ export function App() {
       (card ?? document.getElementById('lobby-heading'))?.focus();
     });
   }
+
+  useEffect(() => {
+    // Overlap the quality-selected asset with the renderer imports. The
+    // surface owns errors and fallback, including a failed module download.
+    if (
+      typeof WebGL2RenderingContext === 'undefined' ||
+      !getRuntimeWebGLSupport()
+    )
+      return;
+    void import('../features/globe/vectorGlobeLoader')
+      .then(({ preloadVectorGlobe }) =>
+        preloadVectorGlobe(getRuntimeQualityProfile().vectorDetail),
+      )
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';

@@ -1,9 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { Vector3 } from 'three';
+import { createVectorGlobeResources } from './vectorGlobe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeVectorGlobe,
   loadVectorGlobe,
+  preloadVectorGlobe,
   MAX_VECTOR_DECODE_BYTES,
 } from './vectorGlobeLoader';
 
@@ -39,6 +42,65 @@ function asset(metadata: unknown, payload = new Uint8Array()) {
 
 describe('vector globe loader', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['110m', '50m'] as const)(
+    'preserves all %s vertex coordinates and reuses its index buffers',
+    async (detail) => {
+      const decoded = await decodeVectorGlobe(
+        (await generatedAsset(detail)).buffer,
+      );
+      const resources = createVectorGlobeResources(decoded);
+      const point = new Vector3();
+      for (const [stream, geometry] of [
+        ['surface', resources.surface],
+        ['coast', resources.coastline],
+        ['border', resources.borders],
+      ] as const) {
+        const bytes = decoded.streams[stream + 'Vertex']!;
+        const source = new DataView(
+          bytes.buffer,
+          bytes.byteOffset,
+          bytes.byteLength,
+        );
+        const positions = geometry.getAttribute('position');
+        expect(positions.count * 8).toBe(bytes.byteLength);
+        expect(positions.array.byteLength).toBe(positions.count * 6);
+        expect(geometry.getIndex()!.array.buffer).toBe(
+          decoded.streams[stream + 'Index']!.buffer,
+        );
+        let largestError = 0;
+        let maxRadius = 0;
+        for (let index = 0; index < positions.count; index++) {
+          point.fromBufferAttribute(positions, index);
+          const offset = index * 8;
+          largestError = Math.max(
+            largestError,
+            Math.abs(point.x - source.getInt16(offset + 2, true) / 32767),
+            Math.abs(point.y - source.getInt16(offset + 4, true) / 32767),
+            Math.abs(point.z - source.getInt16(offset, true) / 32767),
+          );
+          maxRadius = Math.max(maxRadius, point.length());
+        }
+        expect(largestError).toBeLessThan(1e-7);
+        expect(geometry.boundingSphere!.center.length()).toBe(0);
+        expect(geometry.boundingSphere!.radius).toBeGreaterThanOrEqual(
+          maxRadius,
+        );
+      }
+      resources.dispose();
+    },
+  );
+
+  it('shares even a failed preload until the surface consumes it, then allows retry', async () => {
+    const fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    preloadVectorGlobe('110m');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(loadVectorGlobe('110m')).rejects.toThrow('offline');
+    expect(fetch).toHaveBeenCalledOnce();
+    await expect(loadVectorGlobe('110m')).rejects.toThrow('offline');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 
   it('rejects a valid vector asset swapped into the requested resolution', async () => {
     respondWith(await generatedAsset('50m'));

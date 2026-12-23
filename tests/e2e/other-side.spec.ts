@@ -86,6 +86,46 @@ test('resets bilateral focus for new points and mode round trips', async ({
   await expect(page.getByRole('button', { name: '翻到对跖点' })).toBeVisible();
 });
 
+test('releases the previous panel while the next controls are still loading', async ({
+  page,
+}, testInfo) => {
+  const mobile = testInfo.project.name === 'mobile';
+  const place = page.locator('[data-mode-panel="place-controls"]');
+  const chunk = '**/SunlineControls-*.js';
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(chunk, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.goto('./?mode=antipodes&v=2');
+    if (mobile) {
+      await page.getByRole('button', { name: '展开地点控件' }).click();
+    }
+    await openCoordinateEntry(page);
+    await page.getByLabel('纬度').fill('35.6762');
+    await Promise.all([page.waitForRequest(chunk), switchMode(page, '日照线')]);
+    await expect(place).toHaveCount(0);
+    await switchMode(page, '地球另一端');
+    await expect(place).toHaveAttribute('data-expanded', String(!mobile));
+    if (mobile) {
+      await page.getByRole('button', { name: '展开地点控件' }).click();
+    }
+    await expect(place.locator('details')).not.toHaveAttribute('open', '');
+    await openCoordinateEntry(page);
+    await expect(page.getByLabel('纬度')).toHaveValue('31.2304');
+  } finally {
+    release();
+  }
+  await switchMode(page, '日照线');
+  await expect(
+    page.locator('[data-mode-panel="sunline-controls"]'),
+  ).toBeVisible();
+});
+
 test('focuses a represented major city without changing the exact relation or URL', async ({
   page,
 }) => {

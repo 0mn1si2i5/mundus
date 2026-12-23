@@ -1,19 +1,31 @@
+import type { StoreApi } from 'zustand';
+import type { GlobePresentation } from '../modes/useModePresentation';
+import { useAppStore } from '../../state/appStore';
+import { playbackTime } from '../sunline/playback';
+import { solarPosition as computeSolarPosition } from '../sunline/solar';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Billboard, Line } from '@react-three/drei';
 import {
   forwardRef,
   useEffect,
+  useLayoutEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   type Ref,
   type RefObject,
 } from 'react';
-import type { Group, PerspectiveCamera, ShaderMaterial } from 'three';
+import type {
+  DirectionalLight,
+  Group,
+  PerspectiveCamera,
+  ShaderMaterial,
+} from 'three';
 import { Color, Vector3 } from 'three';
 import { geoToVector3 } from './geo';
 import { GLOBE_COLOR_CONTRACT, SUNLINE_RENDERING } from './rendering';
 import type {
+  ViewportDiagnostics,
   ProjectedMarkerEvidence,
   SunlineDiagnosticReason,
 } from './viewportDiagnostics';
@@ -54,16 +66,30 @@ const AUXILIARY_LATITUDES = [
   { latitude: -66.564, opacity: 0.22 },
 ] as const;
 
-export function SunlineLayer({
-  sunDirection,
-  solarMarkerPosition,
+export default function SunlineLayer({
+  globe,
+  reducedMotion,
   sphereSegments,
+  diagnostic,
+  globeGroup,
+  selectedPosition,
+  selectedSurfacePosition,
+  onDiagnostic,
 }: {
-  sunDirection: Vector3;
-  solarMarkerPosition: Vector3;
+  globe: StoreApi<GlobePresentation>;
+  reducedMotion: boolean;
   sphereSegments: [number, number];
+  diagnostic: RefObject<SunlineDiagnosticHandle | null>;
+  globeGroup: RefObject<Group | null>;
+  selectedPosition: Vector3;
+  selectedSurfacePosition: Vector3;
+  onDiagnostic: ViewportDiagnostics['sunlineProjection'];
 }) {
+  const solarMarker = useRef<Group>(null);
   const material = useRef<ShaderMaterial>(null);
+  const light = useRef<DirectionalLight>(null);
+  const playing = useAppStore((state) => state.sunlinePlaying);
+  const invalidate = useThree((state) => state.invalidate);
   const uniforms = useMemo(
     () => ({
       uSunDirection: { value: new Vector3() },
@@ -85,15 +111,44 @@ export function SunlineLayer({
     [],
   );
 
-  useEffect(() => {
-    uniforms.uSunDirection.value.copy(sunDirection);
-    if (material.current) material.current.uniformsNeedUpdate = true;
-  }, [sunDirection, uniforms]);
+  function applyDirection(direction: Vector3) {
+    material.current?.uniforms.uSunDirection!.value.copy(direction);
+    light.current?.position.copy(direction).multiplyScalar(4);
+    solarMarker.current?.position
+      .copy(direction)
+      .multiplyScalar(SUNLINE_RENDERING.solarMarker.radius);
+  }
 
-  useEffect(() => () => material.current?.dispose(), []);
+  useLayoutEffect(() => {
+    // A clock tick updates a single light, marker and shader. During smooth
+    // playback the frame loop owns their positions and the panel only
+    // requests a projection sample at its slower cadence.
+    function sample() {
+      const point = globe.getState().sunline?.subsolarPoint;
+      if (!point) return;
+      if (!playing || reducedMotion) applyDirection(geoToVector3(point));
+      diagnostic.current?.request('position');
+      invalidate();
+    }
+    sample();
+    return globe.subscribe((state, previous) => {
+      if (state.sunline?.subsolarPoint !== previous.sunline?.subsolarPoint)
+        sample();
+    });
+  }, [diagnostic, globe, invalidate, playing, reducedMotion]);
+
+  useFrame(() => {
+    if (!playing || reducedMotion) return;
+    const state = useAppStore.getState();
+    if (!state.sunlinePlaying) return;
+    const time = playbackTime(state.sunlineSample, performance.now());
+    applyDirection(geoToVector3(computeSolarPosition(time).subsolarPoint));
+    invalidate();
+  });
 
   return (
     <>
+      <directionalLight ref={light} intensity={0.28} color="#f1d69a" />
       <mesh
         scale={SUNLINE_RENDERING.mask.radius}
         renderOrder={SUNLINE_RENDERING.mask.renderOrder}
@@ -121,26 +176,34 @@ export function SunlineLayer({
         />
       ))}
       <SolarMarker
-        position={solarMarkerPosition}
+        marker={solarMarker}
         color={GLOBE_COLOR_CONTRACT.sunline.subsolar}
+      />
+      <SunlineProjectionDiagnostic
+        ref={diagnostic}
+        globeGroup={globeGroup}
+        selectedPosition={selectedPosition}
+        selectedSurfacePosition={selectedSurfacePosition}
+        solarMarker={solarMarker}
+        onDiagnostic={onDiagnostic}
       />
     </>
   );
 }
 
-export const SunlineProjectionDiagnostic = forwardRef(
+const SunlineProjectionDiagnostic = forwardRef(
   function SunlineProjectionDiagnostic(
     {
       globeGroup,
       selectedPosition,
       selectedSurfacePosition,
-      solarPosition,
+      solarMarker,
       onDiagnostic,
     }: {
       globeGroup: RefObject<Group | null>;
       selectedPosition: Vector3;
       selectedSurfacePosition: Vector3;
-      solarPosition: Vector3;
+      solarMarker: RefObject<Group | null>;
       onDiagnostic: (
         selected: ProjectedMarkerEvidence,
         selectedSurface: ProjectedMarkerEvidence,
@@ -168,7 +231,7 @@ export const SunlineProjectionDiagnostic = forwardRef(
     useEffect(() => {
       pending.current = 'position';
       invalidate();
-    }, [invalidate, selectedPosition, selectedSurfacePosition, solarPosition]);
+    }, [invalidate, selectedPosition, selectedSurfacePosition]);
     useEffect(() => {
       const nextSize = `${size.width}x${size.height}`;
       if (diagnosticSize.current === nextSize) return;
@@ -180,7 +243,7 @@ export const SunlineProjectionDiagnostic = forwardRef(
     useFrame(() => {
       if (!pending.current) return;
       const group = globeGroup.current;
-      if (!group) return;
+      if (!group || !solarMarker.current) return;
       group.updateWorldMatrix(true, false);
       selectedWorld.current
         .copy(selectedPosition)
@@ -189,7 +252,9 @@ export const SunlineProjectionDiagnostic = forwardRef(
         .copy(selectedSurfacePosition)
         .normalize()
         .applyMatrix4(group.matrixWorld);
-      solarWorld.current.copy(solarPosition).applyMatrix4(group.matrixWorld);
+      solarWorld.current
+        .copy(solarMarker.current.position)
+        .applyMatrix4(group.matrixWorld);
       const reason = pending.current;
       pending.current = null;
       onDiagnostic(
@@ -248,14 +313,14 @@ function projectMarkerEvidence(
 }
 
 function SolarMarker({
-  position,
+  marker,
   color,
 }: {
-  position: Vector3;
+  marker: RefObject<Group | null>;
   color: string;
 }) {
   return (
-    <group position={[position.x, position.y, position.z]}>
+    <group ref={marker}>
       <mesh renderOrder={SUNLINE_RENDERING.solarMarker.renderOrder}>
         <sphereGeometry args={[0.025, 20, 20]} />
         <meshBasicMaterial
