@@ -19,13 +19,19 @@ interface Surface {
  * The cartogram replaces it entirely. Drop the geometry as well as its GPU
  * resources while retaining the verified, compressed-coordinate streams. */
 export function useVectorSurface(
-  enabled: boolean,
+  policy: 'load' | 'keep' | 'off',
   detail: Detail,
   retryKey: number,
   onStateChange: (state: VectorGlobeState) => void,
   diagnostics: ViewportDiagnostics,
 ) {
   const [surface, setSurface] = useState<Surface | null>(null);
+  // While a cartogram loads, retain an existing globe without starting a new
+  // vector request or creating geometry just to discard it on the next frame.
+  const matching = surface?.detail === detail && surface.retryKey === retryKey;
+  const enabled =
+    policy === 'load' ||
+    (policy === 'keep' && matching && Boolean(surface.resources));
   useEffect(() => {
     if (!enabled) return;
     let active = true;
@@ -45,10 +51,7 @@ export function useVectorSurface(
       setSurface(null);
     };
   }, [enabled, detail, retryKey]);
-  const current =
-    enabled && surface?.detail === detail && surface.retryKey === retryKey
-      ? surface
-      : null;
+  const current = enabled && matching ? surface : null;
   const resources = current?.resources ?? null;
   const state: VectorGlobeState = !enabled
     ? 'inactive'

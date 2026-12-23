@@ -184,8 +184,15 @@ export function GlobeScene({
     reshapedData?.ids &&
     reshapedData.inverse,
   );
+  // A metadata-only result is complete on devices without a PNG decoder.
+  // Show ordinary geography there, just as on a failed cartogram fetch.
+  const awaitingCartogram =
+    activeMode === 'reshaped' &&
+    !reshapedData &&
+    !graphicsUnavailable &&
+    reshaped?.data.status !== 'error';
   const { resources: vectorResources, state: vectorState } = useVectorSurface(
-    !reshapedRenderable,
+    reshapedRenderable ? 'off' : awaitingCartogram ? 'keep' : 'load',
     profile.vectorDetail,
     vectorSurfaceRetryKey,
     onVectorStateChange,
@@ -439,6 +446,7 @@ export function GlobeScene({
           countries={countries}
           vectorReady={vectorReady}
           vectorFailed={vectorFailed}
+          awaitingCartogram={awaitingCartogram}
           reshaped={reshaped ? reshapedRenderable : null}
           showAntipodes={showAntipodes}
           antipodeDragActive={antipodeDragActive}

@@ -131,7 +131,10 @@ export function App() {
   useEffect(() => {
     // Overlap the quality-selected asset with the renderer imports. The
     // surface owns errors and fallback, including a failed module download.
+    // A direct cartogram link has its own surface. The scene will request
+    // ordinary geography on fallback or when leaving that observation.
     if (
+      useAppStore.getState().activeMode === 'reshaped' ||
       typeof WebGL2RenderingContext === 'undefined' ||
       !getRuntimeWebGLSupport()
     )
