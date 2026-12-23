@@ -493,6 +493,49 @@ test('keeps drag active until the final active pointer ends and clears on mode e
   );
 });
 
+test('preserves a drag that started while Other Side was loading', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const mode = /\/ModeExperience-[^/]+\.js$/u;
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(mode, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  try {
+    await Promise.all([
+      page.waitForRequest(mode),
+      page.goto('./?mode=antipodes&dragDiagnostics=1&v=2'),
+    ]);
+    await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+    await expect(globe).not.toHaveAttribute('data-antipode-drag-state');
+    await dispatchGlobePointer(page, 'pointerdown', {
+      clientX: 100,
+      clientY: 100,
+    });
+    await dispatchGlobePointer(page, 'pointermove', {
+      clientX: 120,
+      clientY: 100,
+    });
+  } finally {
+    release();
+  }
+  await expect(globe).toHaveAttribute('data-antipode-drag-state', 'active');
+  await expect(globe).toHaveAttribute('data-vector-drag-transparent', 'true');
+  await expect(globe).toHaveAttribute(
+    'data-antipode-center-glow-flicker',
+    'static',
+  );
+  await dispatchGlobePointer(page, 'pointerup', { clientX: 120, clientY: 100 });
+  await expectAntipodeDragInactive(page);
+  await expect(globe).toHaveAttribute('data-vector-drag-transparent', 'false');
+});
+
 test('uses static reduced-motion glow and deterministic active-only flicker', async ({
   page,
 }) => {

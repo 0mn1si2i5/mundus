@@ -8,14 +8,9 @@ import {
   useMemo,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useAppStore } from '../../state/appStore';
 import { useFrameBenchmark } from '../performance/useFrameBenchmark';
-import {
-  CLICK_DRAG_THRESHOLD_PX,
-  TOUCH_CLICK_DRAG_THRESHOLD_PX,
-} from './interaction';
 import { getRuntimeQualityProfile } from './quality';
 import { SUNLINE_RENDERING } from './rendering';
 import { getRuntimeWebGLSupport } from './webgl';
@@ -24,7 +19,6 @@ import type { VectorGlobeState } from './useVectorSurface';
 import type { GlobePresentation } from '../modes/useModePresentation';
 import { messages } from '../../i18n/messages';
 import {
-  clearCameraDiagnostic,
   createViewportDiagnostics,
   formatDiagnosticCoordinate,
   materialDiagnostic,
@@ -32,14 +26,9 @@ import {
 } from './viewportDiagnostics';
 import { GlobeScene } from './GlobeScene';
 import { useGlobeKeyboard } from './useGlobeKeyboard';
+import { useGlobePointers } from './useGlobePointers';
 
 export type { SunlineRenderState } from './GlobeScene';
-
-function dragThreshold(pointerType: string) {
-  return pointerType === 'touch'
-    ? TOUCH_CLICK_DRAG_THRESHOLD_PX
-    : CLICK_DRAG_THRESHOLD_PX;
-}
 
 interface GlobeViewportProps {
   diagnosticResetKey: string;
@@ -51,13 +40,6 @@ interface GlobeViewportProps {
   keyboardZoomedLabel: string;
   keyboardSelectedLabel: string;
   globe: StoreApi<GlobePresentation>;
-}
-
-interface PointerStart {
-  x: number;
-  y: number;
-  pointerType: string;
-  dragging: boolean;
 }
 
 export function GlobeViewport({
@@ -96,7 +78,6 @@ export function GlobeViewport({
   const [vectorState, setVectorState] = useState<VectorGlobeState>('loading');
   const [diagnostics] = useState(createViewportDiagnostics);
   const viewport = useRef<HTMLDivElement>(null);
-  const pointerActiveRef = useRef(false);
   const {
     keyboardController,
     cancelCameraGesture,
@@ -107,14 +88,9 @@ export function GlobeViewport({
     zoomed: keyboardZoomedLabel,
     selected: keyboardSelectedLabel,
   });
-  const [pointerStarts] = useState(() => new Map<number, PointerStart>());
-  const [antipodeDragActive, setAntipodeDragActive] = useState(false);
-  const [dragModeActive, setDragModeActive] = useState(showAntipodes);
+  const { pointerActiveRef, antipodeDragActive, clearPointers, handlers } =
+    useGlobePointers(viewport, cancelCameraGesture);
   const benchmark = useFrameBenchmark(profile.level);
-  const markMeaningfulInteraction = useAppStore(
-    (state) => state.markMeaningfulInteraction,
-  );
-  const setCameraFocusFree = useAppStore((state) => state.setCameraFocusFree);
   const point = useAppStore((state) => state.point);
   const locale = useAppStore((state) => state.locale);
   const selectedCountry = useAppStore((state) => state.selectedCountry);
@@ -146,12 +122,6 @@ export function GlobeViewport({
     )
       retryVectorSurface();
   }, [fieldStatus, retryVectorSurface, vectorState]);
-  if (dragModeActive !== showAntipodes) {
-    pointerStarts.clear();
-    setAntipodeDragActive(false);
-    setDragModeActive(showAntipodes);
-  }
-
   useLayoutEffect(() => {
     diagnostics.attach(viewport.current, showAntipodes);
     return () => diagnostics.attach(null, false);
@@ -166,75 +136,12 @@ export function GlobeViewport({
     diagnostics.trackWordmarks(source, wordmarkCountry);
   }, [diagnostics, source, wordmarkCountry]);
 
-  function syncDragActive() {
-    const active = Array.from(pointerStarts.values()).some(
-      (pointer) => pointer.dragging,
-    );
-    setAntipodeDragActive((current) => (current === active ? current : active));
-  }
-
-  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    // Cancel programmatic focus at the first user gesture, before
-    // OrbitControls receives its own start event. This prevents a disabled
-    // controls instance from letting focus animation win the first drag.
-    // It runs in the capture phase: OrbitControls listens on the canvas
-    // itself, which a bubbling React handler would only reach afterwards,
-    // so the pointerdown that starts a drag during a focus animation was
-    // dropped by the still-disabled controls.
-    cancelCameraGesture();
-    pointerActiveRef.current = true;
-    pointerStarts.set(event.pointerId, {
-      x: event.clientX,
-      y: event.clientY,
-      pointerType: event.pointerType,
-      dragging: false,
-    });
-  }
-
-  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const start = pointerStarts.get(event.pointerId);
-    if (!start || start.dragging) return;
-    if (
-      Math.hypot(event.clientX - start.x, event.clientY - start.y) >
-      dragThreshold(start.pointerType)
-    ) {
-      start.dragging = true;
-      syncDragActive();
-    }
-  }
-
-  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    const start = pointerStarts.get(event.pointerId);
-    pointerStarts.delete(event.pointerId);
-    pointerActiveRef.current = pointerStarts.size > 0;
-    syncDragActive();
-    if (!start) return;
-    const distance = Math.hypot(
-      event.clientX - start.x,
-      event.clientY - start.y,
-    );
-    if (distance > dragThreshold(start.pointerType)) {
-      clearCameraDiagnostic(viewport.current);
-      markMeaningfulInteraction();
-      setCameraFocusFree();
-    }
-  }
-
-  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
-    pointerStarts.delete(event.pointerId);
-    pointerActiveRef.current = pointerStarts.size > 0;
-    syncDragActive();
-    cancelCameraGesture();
-  }
-
   useEffect(() => {
     const canvas = viewport.current?.querySelector('canvas');
     if (!canvas) return;
     const lost = (event: Event) => {
       event.preventDefault();
-      pointerStarts.clear();
-      pointerActiveRef.current = false;
-      setAntipodeDragActive(false);
+      clearPointers();
       cancelCameraGesture();
       diagnostics.trackField(null);
       setContextLost(true);
@@ -249,21 +156,7 @@ export function GlobeViewport({
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
     };
-  }, [cancelCameraGesture, diagnostics, pointerStarts]);
-  useEffect(() => {
-    const pointers = pointerStarts;
-    const clear = () => {
-      pointers.clear();
-      pointerActiveRef.current = false;
-      setAntipodeDragActive(false);
-      cancelCameraGesture();
-    };
-    window.addEventListener('blur', clear);
-    return () => {
-      window.removeEventListener('blur', clear);
-      pointers.clear();
-    };
-  }, [cancelCameraGesture, pointerStarts]);
+  }, [cancelCameraGesture, clearPointers, diagnostics]);
   useEffect(() => {
     resetViewportDiagnostics(viewport.current, showAntipodes);
   }, [diagnosticResetKey, showAntipodes]);
@@ -419,17 +312,7 @@ export function GlobeViewport({
       }
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onPointerDownCapture={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      onLostPointerCapture={handlePointerCancel}
-      onWheel={() => {
-        cancelCameraGesture();
-        clearCameraDiagnostic(viewport.current);
-        markMeaningfulInteraction();
-        setCameraFocusFree();
-      }}
+      {...handlers}
     >
       <p id="globe-keyboard-instructions" className={styles.visuallyHidden}>
         {keyboardInstructions}
