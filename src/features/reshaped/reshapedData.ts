@@ -130,6 +130,7 @@ async function asset(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
     .map((v) => v.toString(16).padStart(2, '0'))
     .join('');
   if (hash !== expected.sha256) throw new Error(`Asset hash mismatch: ${name}`);
+  signal?.throwIfAborted();
   return buffer;
 }
 
@@ -172,6 +173,33 @@ export async function loadReshapedPatches(
 }
 const json = async (name: string, signal?: AbortSignal): Promise<unknown> =>
   JSON.parse(new TextDecoder().decode(await asset(name, signal)));
+
+async function loadMetadata(signal?: AbortSignal) {
+  const [unitAsset, valueAsset] = await Promise.all([
+    json('units.json', signal),
+    json('values.json', signal),
+  ]);
+  const units = decodeUnits(unitAsset);
+  const values = new Map(
+    decodeValues(valueAsset, units).map((row) => [row.id, row]),
+  );
+  return {
+    units,
+    values,
+    unitsById: new Map(units.map((u) => [u.id, u])),
+    unitsByRasterId: new Map(units.map((u) => [u.rasterId, u])),
+  };
+}
+
+async function loadCountryRaster(signal?: AbortSignal) {
+  const sample = getRuntimeQualityProfile().level === 'low' ? 2 : 1;
+  const buffer = await asset('ids-country.png', signal);
+  const ids = await decodeCountryPaddingRaster(buffer, sample);
+  if (ids.width !== 4096 / sample || ids.height !== 2048 / sample)
+    throw new Error('Invalid Reshaped Earth ID raster dimensions');
+  return ids;
+}
+
 export async function loadReshapedData(
   metric: ReshapedMetricId,
   signal?: AbortSignal,
@@ -179,54 +207,27 @@ export async function loadReshapedData(
 ): Promise<ReshapedDataset> {
   if (!('formatVersion' in manifest) || manifest.formatVersion !== 5)
     throw new Error('Reshaped Earth production assets have not been published');
-  let units = previous?.units;
-  let values = previous?.values;
-  if (!units || !values) {
-    const [unitAsset, valueAsset] = await Promise.all([
-      json('units.json', signal),
-      json('values.json', signal),
-    ]);
-    units = decodeUnits(unitAsset);
-    values = new Map(
-      decodeValues(valueAsset, units).map((row) => [row.id, row]),
-    );
-  }
   const graphicsUnavailable = typeof DecompressionStream === 'undefined';
-  const lowQuality = getRuntimeQualityProfile().level === 'low';
-  let ids: CountryRaster | null = previous?.ids ?? null,
-    inverse: InverseField | null = null;
-  if (!graphicsUnavailable) {
-    [ids, inverse] = await Promise.all([
-      ids
-        ? Promise.resolve(ids)
-        : asset('ids-country.png', signal).then((buffer) =>
-            decodeCountryPaddingRaster(buffer, lowQuality ? 2 : 1),
-          ),
-      asset(`inverse-${metric}.bin`, signal).then((buffer) =>
-        decodeInverse(buffer, { metric }),
-      ),
-    ]);
-    const expectedWidth = lowQuality ? 2048 : 4096;
-    const expectedHeight = expectedWidth / 2;
-    if (
-      !previous?.ids &&
-      (ids.width !== expectedWidth || ids.height !== expectedHeight)
-    )
-      throw new Error('Invalid Reshaped Earth ID raster dimensions');
-  }
+  // All three inputs are pinned independently. Avoid a round trip between
+  // metadata and graphics. Metric switches need only a new inverse field.
+  const [metadata, ids, inverse] = await Promise.all([
+    previous ?? loadMetadata(signal),
+    graphicsUnavailable ? null : (previous?.ids ?? loadCountryRaster(signal)),
+    graphicsUnavailable
+      ? null
+      : asset(`inverse-${metric}.bin`, signal).then((buffer) =>
+          decodeInverse(buffer, { metric }),
+        ),
+  ]);
   return {
-    units,
-    unitsById: previous?.unitsById ?? new Map(units.map((u) => [u.id, u])),
-    unitsByRasterId:
-      previous?.unitsByRasterId ?? new Map(units.map((u) => [u.rasterId, u])),
-    values,
+    ...metadata,
     ids,
-    patchAtlas: previous?.patchAtlas,
     inverse,
     graphicsUnavailable,
     metric,
   };
 }
+
 /** Planar reference for verifying the streaming decoder’s low-quality sampling. */
 export function displayIdRaster(
   raster: DecodedIdRaster,

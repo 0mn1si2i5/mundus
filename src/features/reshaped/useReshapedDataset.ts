@@ -44,6 +44,7 @@ export function useReshapedDataset(
       })
       .catch(() => {
         if (!controller.signal.aborted) {
+          controller.abort();
           previous.current = undefined;
           setState({ status: 'error' });
         }
