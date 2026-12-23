@@ -432,3 +432,7 @@ pnpm data:surname-coverage
 data registry schemas, record-level expectations, and calculation invariants;
 the generator scripts validate their input and output while building a new
 snapshot.
+
+## Violent Crime Atlas
+
+The latest-comparable and fixed 2022 views combine World Bank WDI, UNdata SDG 16.1.1, WHO Global Health Estimates, OECD regional safety and the national sources named in the country packages. Rates use victims per 100,000 people. U.S. counties use FBI and state police statistics, with CDC homicide mortality or model estimates identified by source. The separate U.S. violent crime measure uses FBI-defined violent offences per 100,000. Each place links to its publisher and the downloadable coverage inventory. [Methods and rebuild](docs/data/crime-atlas.md) · [Country coverage](public/data/crime/coverage.csv) · [Full attributions](public/data/crime/SOURCES.txt)

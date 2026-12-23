@@ -2,16 +2,22 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/appStore';
 import type { ReshapedDataset } from '../reshaped/reshapedData';
-import {
-  getRankOneSurnameRecord,
-  loadSurnameDataset,
-} from '../surnames/surnameData';
+import { getRankOneSurnameRecord } from '../surnames/surnameRecords';
+import { loadSurnameDataset } from '../surnames/useSurnameDataset';
 import { resolveSurnameWordmark } from '../surnames/surnameWordmark';
-import {
-  useModePresentation,
-  useGlobePresentation,
-  useSharedReshapedData,
-} from './useModePresentation';
+import { useModePresentation } from './useModePresentation';
+import { useGlobePresentation } from './useGlobePresentation';
+import { useReshapedDataset } from '../reshaped/useReshapedDataset';
+
+function useCurrentReshapedDataset() {
+  const enabled = useAppStore((state) => state.activeMode === 'reshaped');
+  const metric = useAppStore((state) => state.reshapedMetric ?? 'population');
+  return useReshapedDataset(enabled, metric);
+}
+
+function useCurrentGlobe() {
+  return useGlobePresentation(useModePresentation());
+}
 
 const { loadReshapedData } = vi.hoisted(() => ({ loadReshapedData: vi.fn() }));
 vi.mock('../reshaped/reshapedData', () => ({ loadReshapedData }));
@@ -34,9 +40,10 @@ describe('useGlobePresentation', () => {
   });
 
   it('returns a neutral globe in the lobby without loading mode resources', () => {
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current).toEqual({
       showAntipodes: false,
+      trueSize: null,
       sunline: null,
       antipodeRelation: null,
       mapWordmarks: [],
@@ -54,7 +61,7 @@ describe('useGlobePresentation', () => {
     'preserves %s wordmarks across unrelated renders and selection changes',
     async (activeMode) => {
       useAppStore.setState({ activeMode, locale: 'en' });
-      const { result, rerender } = renderHook(() => useGlobePresentation());
+      const { result, rerender } = renderHook(useCurrentGlobe);
       await waitFor(() =>
         expect(result.current.mapWordmarks.length).toBeGreaterThan(190),
       );
@@ -72,16 +79,38 @@ describe('useGlobePresentation', () => {
     },
   );
 
+  it('shares computed geometries and solar results between the card and the globe', () => {
+    useAppStore.setState({ activeMode: 'truesize', trueSizeCountry: 'ne-304' });
+    const { result } = renderHook(() => {
+      const card = useModePresentation();
+      const globe = useGlobePresentation(card);
+      return { card, globe };
+    });
+    expect(result.current.globe.trueSize?.countryId).toBe('ne-304');
+    expect(result.current.globe.trueSize).toBe(
+      result.current.card?.id === 'truesize' && result.current.card.placement,
+    );
+    act(() => useAppStore.getState().selectMode('antipodes'));
+    expect(result.current.globe.antipodeRelation).toBe(
+      result.current.card?.id === 'antipodes' && result.current.card.relation,
+    );
+    act(() => useAppStore.getState().selectMode('sunline'));
+    expect(result.current.globe.sunline?.subsolarPoint).toBe(
+      result.current.card?.id === 'sunline' &&
+        result.current.card.sun.position.subsolarPoint,
+    );
+  });
+
   it('turns on the antipode presentation only in Other Side', () => {
     useAppStore.setState({ activeMode: 'antipodes' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current.showAntipodes).toBe(true);
     expect(result.current.sunline).toBeNull();
   });
 
   it('produces a solar presentation for Sunline without throwing', () => {
     useAppStore.setState({ activeMode: 'sunline' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
     expect(result.current.showAntipodes).toBe(false);
     expect(result.current.sunline).not.toBeNull();
     expect(result.current.sunline?.subsolarPoint).toBeDefined();
@@ -92,7 +121,7 @@ describe('useGlobePresentation', () => {
       activeMode: 'surnames',
       selectedCountry: { countryId: 'ne-300', name: 'Greece' },
     });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
 
     await waitFor(() => expect(result.current.mapWordmarks).toHaveLength(197));
     expect(
@@ -114,7 +143,7 @@ describe('useGlobePresentation', () => {
 describe('Literal Names globe presentation', () => {
   it('writes a literal wordmark for every country and follows the label', async () => {
     useAppStore.setState({ activeMode: 'names', locale: 'en' });
-    const { result } = renderHook(() => useGlobePresentation());
+    const { result } = renderHook(useCurrentGlobe);
 
     await waitFor(() => expect(result.current.mapWordmarks).toHaveLength(239));
     expect(result.current.wordmarkKey).toBe('names:literal:en');
@@ -137,7 +166,7 @@ describe('current Reshaped Earth field', () => {
     loadReshapedData.mockReset();
   });
 
-  it('uses the semantic country selection when a low-quality raster samples ocean', () => {
+  it('uses the semantic country selection when a low-quality raster samples ocean', async () => {
     const unit = {
       id: 'ne-048',
       rasterId: 48,
@@ -159,7 +188,13 @@ describe('current Reshaped Earth field', () => {
       unitsById: new Map([[unit.id, unit]]),
       unitsByRasterId: new Map([[unit.rasterId, unit]]),
       values: new Map([[unit.id, value]]),
-      ids: { width: 1, height: 1, ids: new Uint32Array([0]) },
+      ids: {
+        width: 1,
+        height: 1,
+        idPadding: new Uint8Array([0, 0]),
+        distance: new Uint8Array([255]),
+        distanceCap: 255,
+      },
       inverse: null,
       graphicsUnavailable: false,
     } satisfies ReshapedDataset;
@@ -169,12 +204,12 @@ describe('current Reshaped Earth field', () => {
       selectedCountry: { countryId: unit.id, name: 'Bahrain' },
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(() =>
-      useModePresentation({
-        status: 'ready',
-        data: dataset,
-        retry: vi.fn(),
-      }),
+    loadReshapedData.mockResolvedValueOnce(dataset);
+    const { result } = renderHook(useModePresentation);
+    await waitFor(() =>
+      expect(
+        result.current?.id === 'reshaped' && result.current.data.status,
+      ).toBe('ready'),
     );
     expect(result.current?.id).toBe('reshaped');
     expect(
@@ -207,7 +242,7 @@ describe('current Reshaped Earth field', () => {
       activeMode: 'reshaped',
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(useSharedReshapedData);
+    const { result } = renderHook(useCurrentReshapedDataset);
     await waitFor(() => expect(requests).toHaveLength(1));
     await act(async () => requests[0]!.resolve(dataset('population')));
     expect(result.current.data?.metric).toBe('population');
@@ -245,7 +280,7 @@ describe('current Reshaped Earth field', () => {
       activeMode: 'reshaped',
       reshapedMetric: 'population',
     });
-    const { result } = renderHook(useSharedReshapedData);
+    const { result } = renderHook(useCurrentReshapedDataset);
     await waitFor(() => expect(result.current.status).toBe('ready'));
     act(() => useAppStore.getState().setReshapedMetric('gdp'));
     await waitFor(() => expect(result.current.status).toBe('error'));

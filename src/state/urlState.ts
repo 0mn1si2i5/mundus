@@ -1,9 +1,8 @@
-import { z } from 'zod';
 import {
   normalizeLongitude,
   type GeoPoint,
 } from '../features/antipodes/geography';
-import { type ModeId } from '../features/modes/modeRegistry';
+import { MODE_ORDER, type ModeId } from '../features/modes/modeRegistry';
 import {
   clampSunlineTime,
   formatSunlineTime,
@@ -26,7 +25,7 @@ import {
 import {
   TRUE_SIZE_DEFAULT_COUNTRY,
   parseTrueSizeCountryParam,
-} from '../features/truesize/trueSize';
+} from '../features/truesize/trueSizeCountry';
 import { COUNTRY_NAMES } from '../features/globe/countryNames';
 import { parseCircleRadiusParam } from '../features/circle/circleRadius';
 import {
@@ -67,48 +66,39 @@ export interface ShareableState {
   bordersDestination?: string | null;
   /** People in a Circle: a chosen radius in km; `null` is the half circle. */
   circleRadiusKm?: number | null;
+  crimePeriod?: 'latest' | '2022';
+  crimeMetric?: 'homicide' | 'us-violent';
   namesLabel?: LiteralNameLabel;
 }
 
 export type NavigationNotice = 'unknown-mode' | 'retired-mode';
 
-const modeSchema = z.enum([
-  'antipodes',
-  'sunline',
-  'surnames',
-  'isolation',
-  'reshaped',
-  'truesize',
-  'borders',
-  'circle',
-  'names',
-  'climate',
-]);
+function isMode(value: string | null): value is ModeId {
+  return value !== null && (MODE_ORDER as readonly string[]).includes(value);
+}
+
 /** Observations that once shipped; their links open the lobby with a notice. */
 const RETIRED_MODES: ReadonlySet<string> = new Set(['development']);
-const surnameDisplayModeSchema = z.enum(['local', 'latin', 'chinese']);
-const coordinateSchema = z
-  .string()
-  .regex(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/)
-  .transform((value) => value.split(',').map(Number) as [number, number])
-  .refine(
-    ([latitude, longitude]) =>
-      Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180,
-  );
+function parsePoint(value: string | null): GeoPoint | null {
+  if (!value || !/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(value)) return null;
+  const [latitude, longitude] = value.split(',').map(Number) as [
+    number,
+    number,
+  ];
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return { latitude, longitude: normalizeLongitude(longitude) };
+}
 
 /** A valid explicitly shared point, never the parser's default selection. */
 export function sharedPointFocus(search: string): GeoPoint | null {
   const state = parseUrlState(search);
   if (
-    !['truesize', 'circle', 'climate', 'reshaped'].includes(
+    !['truesize', 'circle', 'climate', 'crime', 'reshaped'].includes(
       state.activeMode ?? '',
     )
   )
     return null;
-  const coordinate = coordinateSchema.safeParse(
-    new URLSearchParams(search).get('point'),
-  );
-  return coordinate.success ? state.point : null;
+  return parsePoint(new URLSearchParams(search).get('point'));
 }
 
 const LEGACY_STATE_KEYS = [
@@ -128,25 +118,21 @@ export function parseUrlState(
   const isV2 = version === '2';
   const isV1 = version === '1';
   const modeRaw = params.get('mode');
-  const mode = modeSchema.safeParse(modeRaw);
   const hasLegacyState = LEGACY_STATE_KEYS.some((key) => params.has(key));
 
   let activeMode: ModeId | null;
   if (modeRaw !== null && RETIRED_MODES.has(modeRaw)) {
     activeMode = null;
   } else if (isV2) {
-    activeMode = mode.success ? mode.data : null;
+    activeMode = isMode(modeRaw) ? modeRaw : null;
   } else if (isV1 || hasLegacyState) {
-    activeMode = mode.success ? mode.data : DEFAULT_MODE;
+    activeMode = isMode(modeRaw) ? modeRaw : DEFAULT_MODE;
   } else {
     activeMode = null;
   }
 
-  const coordinate = coordinateSchema.safeParse(params.get('point'));
   const parsedSunlineTime = params.get('time');
-  const surnameDisplayMode = surnameDisplayModeSchema.safeParse(
-    params.get('surname'),
-  );
+  const surname = params.get('surname');
   const sunlineTimeMs =
     activeMode === 'sunline' && parsedSunlineTime
       ? parseSunlineTime(parsedSunlineTime)
@@ -178,17 +164,13 @@ export function parseUrlState(
 
   return {
     activeMode,
-    point: coordinate.success
-      ? {
-          latitude: coordinate.data[0],
-          longitude: normalizeLongitude(coordinate.data[1]),
-        }
-      : DEFAULT_POINT,
+    point: parsePoint(params.get('point')) ?? DEFAULT_POINT,
     sunlineTimeMs: sunlineTimeMs ?? clampSunlineTime(nowMs),
     sunlineClockMode: sunlineTimeMs === null ? 'live' : 'fixed',
-    surnameDisplayMode: surnameDisplayMode.success
-      ? surnameDisplayMode.data
-      : DEFAULT_SURNAME_DISPLAY_MODE,
+    surnameDisplayMode:
+      surname === 'latin' || surname === 'chinese'
+        ? surname
+        : DEFAULT_SURNAME_DISPLAY_MODE,
     isolationAlpha,
     isolationView,
     ...(activeMode === 'reshaped' ? { reshapedMetric } : {}),
@@ -200,6 +182,18 @@ export function parseUrlState(
     ...(activeMode === 'circle'
       ? { circleRadiusKm: parseCircleRadiusParam(params.get('radius')) }
       : {}),
+    ...(activeMode === 'crime'
+      ? {
+          crimePeriod:
+            params.get('period') === '2022'
+              ? ('2022' as const)
+              : ('latest' as const),
+          crimeMetric:
+            params.get('metric') === 'us-violent'
+              ? ('us-violent' as const)
+              : ('homicide' as const),
+        }
+      : {}),
     ...(activeMode === 'names' ? { namesLabel } : {}),
   };
 }
@@ -210,7 +204,7 @@ export function parseNavigationNotice(search: string): NavigationNotice | null {
   if (modeRaw === null) return null;
   if (RETIRED_MODES.has(modeRaw)) return 'retired-mode';
   if (params.get('v') !== '2') return null;
-  if (modeSchema.safeParse(modeRaw).success) return null;
+  if (isMode(modeRaw)) return null;
   return 'unknown-mode';
 }
 
@@ -252,6 +246,11 @@ export function serializeUrlState(state: ShareableState): string {
       state.isolationView !== DEFAULT_ISOLATION_VIEW
     ) {
       params.set('view', state.isolationView);
+    }
+    if (state.activeMode === 'crime' && state.crimePeriod === '2022')
+      params.set('period', '2022');
+    if (state.activeMode === 'crime' && state.crimeMetric === 'us-violent') {
+      params.set('metric', 'us-violent');
     }
     if (state.activeMode === 'reshaped') {
       if (

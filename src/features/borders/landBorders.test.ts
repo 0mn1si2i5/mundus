@@ -1,11 +1,7 @@
+import { createLandBorderGraph } from './landBorderGraph';
 import { describe, expect, it } from 'vitest';
 import asset from '../../data/generated/land-borders.json';
-import {
-  createLandBorderGraph,
-  findRoute,
-  mostNeighbours,
-  summarizeReach,
-} from './landBorders';
+import { findRoute, mostNeighbours, summarizeReach } from './landBorders';
 
 const graph = createLandBorderGraph(asset);
 
@@ -94,6 +90,29 @@ describe('land border graph', () => {
         expect(summarizeReach(graph, to).crossings.get(from)).toBe(crossings);
       }
     }
+  });
+
+  it('uses the reach tree for subsequent destinations without traversing edges again', () => {
+    let visits = 0;
+    const tracked = {
+      ...graph,
+      parts: graph.parts.map((part) => ({
+        ...part,
+        get edges() {
+          visits++;
+          return part.edges;
+        },
+      })),
+    };
+    const reach = summarizeReach(tracked, FRANCE);
+    const initial = visits;
+    expect(initial).toBeGreaterThan(0);
+    for (const destination of [FRANCE, CHINA, BRAZIL, UNITED_KINGDOM, USA]) {
+      expect(reach.routeTo(destination)).toEqual(
+        findRoute(graph, FRANCE, destination),
+      );
+    }
+    expect(visits).toBe(initial);
   });
 
   it('rejects an asymmetric border list', () => {

@@ -1,0 +1,94 @@
+{
+  "col-cases.json": {
+    "url": "https://www.datos.gov.co/resource/m8fd-ahd9.json?%24select=date_extract_y%28fecha_hecho%29+as+year%2Ccod_muni%2Csum%28cantidad%29+as+victims&%24where=fecha_hecho+%3E%3D+%272018-01-01%27+AND+fecha_hecho+%3C+%272026-01-01%27&%24group=date_extract_y%28fecha_hecho%29%2Ccod_muni&%24order=year%2Ccod_muni&%24limit=20000",
+    "sha256": "dfcfebbc265ff414f5c25332dba2a5cf9684fb0e573f39cf347743dd8c79a2c5"
+  },
+  "col-pop-2023.xlsx": {
+    "url": "https://data.humdata.org/dataset/8520e386-9263-48c9-b1bf-b2349e019fbb/resource/d3c50e3a-1553-47cd-bed7-2cb132b76b2b/download/col_admpop_2023.xlsx",
+    "sha256": "d042835c0cd762290cd6d89a29577be8aa504c20b33d0a9f4966c767581f8cdc"
+  },
+  "col-pop-2024.csv": {
+    "url": "https://data.humdata.org/dataset/8520e386-9263-48c9-b1bf-b2349e019fbb/resource/76e12f52-af0d-45b2-8024-e6b0e63913c4/download/col_admpop_adm2_2024.csv",
+    "sha256": "230f19659c5f04468507cbf5036eebcaa7cafb3cc12500b2ed9ff3e152525b30"
+  },
+  "col-pop-2025.csv": {
+    "url": "https://data.humdata.org/dataset/8520e386-9263-48c9-b1bf-b2349e019fbb/resource/56f0ef9b-b1df-4d7f-b2e1-6cb27aaecdb4/download/copy-of-col_admpop_adm2_2025.csv",
+    "sha256": "d3187d66ce73228f05dcea31a47175a93f869871acefd9e3fcdef3a7ed37930f"
+  },
+  "fbi-2024.xlsx": {
+    "url": "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=cius%2F2024%2Fcius-estimations-2024.zip",
+    "sha256": "3c5f2b0f3a28b66448cdcb7ef788d29530bb62b86964a892ede7aff701b8eec1",
+    "zipMember": "CIUS_Table_4_Crime_in_the_United_States_by_Region_Geographic_Division_and_State_2023-2024.xlsx"
+  },
+  "fbi-2025.xlsx": {
+    "url": "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=cius%2F2025%2Fcius-estimations-2025.zip",
+    "sha256": "96bca558bd573a33f62c6a68827a8dccf0ec2d9ce5c0bd8ea842b961484ade2d",
+    "zipMember": "CIUS_Table_4_Crime_in_the_United_States_by_Region_Geographic_Division_and_State_2024-2025.xlsx"
+  },
+  "fr-pop.xlsx": {
+    "url": "https://www.insee.fr/fr/statistiques/fichier/8721456/estim-pop-dep-sexe-gca-1975-2026.xlsx",
+    "sha256": "525d968f2391bb80ed8608810dfd6ef3ddde147ccea13b46c4db43099c662532"
+  },
+  "france-2018.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2018&page_size=110",
+    "sha256": "45f5071da99abf8627585ffff9c36a812a6eb6862505704f459f8c3d5f2a5be5"
+  },
+  "france-2019.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2019&page_size=110",
+    "sha256": "eda30476c8b0563fd9653c24c5a07c797309e63357a2d0fc0f08fb31ed1ed2df"
+  },
+  "france-2020.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2020&page_size=110",
+    "sha256": "feb517880236b491de85c69c79ad4f18bcfbeeebf2553975360a750a4521fa6d"
+  },
+  "france-2021.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2021&page_size=110",
+    "sha256": "d88c3fe0468c6d27034a85f5cb761069a77460793cabb73bd104d2cb53d0df79"
+  },
+  "france-2023.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2023&page_size=110",
+    "sha256": "8305fd391596cdcaa3698fde0f34cd6fadc9725c884de9fccfe42461fe688a26"
+  },
+  "france-2024.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2024&page_size=110",
+    "sha256": "22bce81d4b67ed85a05a53de22b5141cb55b0a3cb7689a0309832441be45bda7"
+  },
+  "france-2025.json": {
+    "url": "https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2025&page_size=110",
+    "sha256": "f035c9696c7f3b43065b162721dc8a9167cdfdf89d5ae92b9a94a5247d89de54"
+  },
+  "india-pop-2023.xlsx": {
+    "url": "https://www.ncrb.gov.in/uploads/files/TABLE1A11.xlsx",
+    "sha256": "dcca9205d56766ea3657c47bde436ff734615e94e854f236c06a324a1976ee4b"
+  },
+  "india-pop-2024.xlsx": {
+    "url": "https://www.ncrb.gov.in/uploads/files/TABLE1A12.xlsx",
+    "sha256": "27ddbe64ee5a9da41308713209b69d7e4cf2ed348953bbcc05b655d0b5d481d6"
+  },
+  "india-victims-2023.xlsx": {
+    "url": "https://www.ncrb.gov.in/uploads/files/TABLE1A4.xlsx",
+    "sha256": "dfb666a12749754d3410a74ee2d942ce920971af866c8e3592821156e9090b9a"
+  },
+  "india-victims-2024.xlsx": {
+    "url": "https://www.ncrb.gov.in/uploads/files/TABLE1A41.xlsx",
+    "sha256": "68ef326677615179371e71e4ad3a447c93d4116823ded32bdda3155c0e10a956"
+  },
+  "mex-2023.xlsx": {
+    "url": "https://www.gob.mx/cms/uploads/attachment/file/1009063/CNSP-V_ctimas-2023_jun26.xlsx",
+    "sha256": "1816e6dbfe746e54988256c244ef7c09023ba592c0c5266dec6f47fb5c38a4b8"
+  },
+  "mex-2024.xlsx": {
+    "url": "https://www.gob.mx/cms/uploads/attachment/file/1009064/CNSP-V_ctimas-2024_sep26.xlsx",
+    "sha256": "e2e7f9075cfc3b4f8d00464864b31773aeed426e0c22b87f90aabfe97ff7a393"
+  },
+  "mex-2025.xlsx": {
+    "url": "https://www.gob.mx/cms/uploads/attachment/file/1009067/CNSP-V_ctimas-2025_oct26.xlsx",
+    "sha256": "1972d160965b17a65fe5a1db63c780829084f3be0014efaf61291abd97c084a1"
+  },
+  "oecd.csv": {
+    "url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_SOC@DF_SAFETY,2.4/A....HOMIC._T._T.CS_10P5PS?startPeriod=2018&endPeriod=2026",
+    "sha256": "314e13e7e6334e23163122d0d4a391bfd69ff7f1ec6ea6d4c386b4e8b40c3d79",
+    "sortCsv": true,
+    "accept": "application/vnd.sdmx.data+csv;version=1.0.0;labels=both"
+  }
+}

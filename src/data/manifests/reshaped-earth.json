@@ -178,9 +178,9 @@
   "derivedAssets": {
     "units.json": {
       "path": "src/data/generated/reshaped-earth/units.json",
-      "sha256": "d59f45ca46819c18719cb082533c24d265e259628b5c60227ecec4abf7800f93",
-      "rawBytes": 52854,
-      "gzipBytes": 12242,
+      "sha256": "52c43f418a8d9b57f0b997a91656c2b0e96a89eb99e3539e73f2fd07db924a07",
+      "rawBytes": 52836,
+      "gzipBytes": 12218,
       "gpuBytes": 0,
       "kind": "metadata",
       "content": "units"

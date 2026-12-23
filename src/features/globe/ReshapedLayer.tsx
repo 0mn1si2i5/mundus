@@ -366,23 +366,9 @@ function fieldTexture(field: InverseField): DataTexture {
 }
 function idResources(data: Pick<ReshapedDataset, 'ids' | 'units' | 'values'>) {
   const raster = data.ids!;
-  const { width, height, ids } = raster;
-  const bytes = new Uint8Array(width * height * 2);
-  for (let y = 0; y < height; y += 1)
-    for (let x = 0; x < width; x += 1) {
-      const i = y * width + x,
-        id = ids[i]!;
-      if (id > 255)
-        throw new Error(
-          'Reshaped Earth unit ID exceeds the lossless GPU encoding',
-        );
-      bytes[i * 2] = id;
-      bytes[i * 2 + 1] = raster.padding?.[i] ?? 0;
-    }
-  // Two bytes preserve every current ID and keep GPU use below 40 MB while
-  // the distributed PNG remains RGB8 and never passes through colour APIs.
+  const { width, height } = raster;
   const texture = new DataTexture(
-    bytes,
+    raster.idPadding,
     width,
     height,
     RGFormat,
@@ -393,9 +379,8 @@ function idResources(data: Pick<ReshapedDataset, 'ids' | 'units' | 'values'>) {
   texture.magFilter = NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
-  const distanceBytes = raster.distance ?? new Uint8Array(width * height);
   const distances = new DataTexture(
-    distanceBytes,
+    raster.distance,
     width,
     height,
     RedFormat,
@@ -450,7 +435,7 @@ function idResources(data: Pick<ReshapedDataset, 'ids' | 'units' | 'values'>) {
   return {
     texture,
     distances,
-    distanceCap: raster.distanceCap ?? 255,
+    distanceCap: raster.distanceCap,
     palette,
     raster,
   };
@@ -458,14 +443,8 @@ function idResources(data: Pick<ReshapedDataset, 'ids' | 'units' | 'values'>) {
 
 function patchResources(atlas: ReshapedPatchAtlas | null) {
   if (!atlas) return null;
-  const bytes = new Uint8Array(atlas.raster.ids.length * 3);
-  for (let i = 0; i < atlas.raster.ids.length; i += 1) {
-    bytes[i * 3] = atlas.raster.ids[i]!;
-    bytes[i * 3 + 1] = atlas.raster.padding?.[i] ?? 0;
-    bytes[i * 3 + 2] = atlas.raster.distance?.[i] ?? 0;
-  }
   const texture = new DataTexture(
-    bytes,
+    atlas.raster.rgb,
     atlas.width,
     atlas.height,
     RGBFormat,

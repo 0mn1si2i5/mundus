@@ -9,10 +9,11 @@ import {
   resolveSurnameWordmark,
 } from '../surnames/surnameWordmark';
 import { SurnameScriptToggle } from '../surnames/SurnameScriptToggle';
-import type { SurnameRecord } from '../surnames/surnameData';
+import type { SurnameRecord } from '../surnames/surnameRecords';
 import { IsolationResult } from '../isolation/IsolationResult';
 import { displayCountryName } from '../globe/countryNames';
 import { lazy, Suspense } from 'react';
+const CrimeResult = lazy(() => import('../crime/CrimeResult'));
 const ClimateResult = lazy(() =>
   import('../climate/ClimateResult').then((module) => ({
     default: module.ClimateResult,
@@ -330,6 +331,12 @@ export function ModeResult({
       return (
         <Suspense fallback={null}>
           <LiteralNameResult locale={locale} presentation={presentation} />
+        </Suspense>
+      );
+    case 'crime':
+      return (
+        <Suspense fallback={null}>
+          <CrimeResult locale={locale} />
         </Suspense>
       );
     case 'climate':

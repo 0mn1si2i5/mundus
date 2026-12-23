@@ -10,3 +10,11 @@ export function createShareUrl(baseUrl: string, state: ShareableState): string {
   url.hash = '';
   return url.toString();
 }
+
+/** Freeze the displayed point and clock at the click, even on a cold import. */
+export function shareSnapshot(state: ShareableState) {
+  return {
+    activeMode: state.activeMode,
+    url: createShareUrl(window.location.href, state),
+  };
+}

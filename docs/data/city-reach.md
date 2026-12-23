@@ -210,11 +210,27 @@ reachable city and 65535 means disputed. The city table records the stable
 owner index, GHSL id, names, country, 2025 population, coordinates, threshold,
 parent, state and merge reference.
 
+The browser fetches the columnar city table (format version 2) as a static
+JSON asset only on entry to the field view. Each column is in owner order.
+The array index plus one gives the owner code. The country column indexes a
+list of reviewed area IDs. The shared GHSL mapping preserves the original
+English names and supplies the current Chinese names. Unknown or ambiguous
+IDs fail verification. Name-match and status codes reference lists in the
+file. Coordinates, population and thresholds keep their original precision.
+
+The publisher and verifier share the browser codec in
+`src/features/isolation/cityReachTable.ts`. Publication requires a lossless
+round trip. The browser verifies the file size and SHA-256 before decoding
+the original bytes and checks field ranges while expanding the columns.
+
 Ownership tiles are **RGB8 PNG**, with code `R + 256 * G` and B strictly 0.
 A separate shared **RGB8 density PNG** stores quantised density in R, with
 G and B strictly 0. Neither file stores data in alpha: the PNGs have no alpha
 channel, so browser alpha premultiplication cannot alter city codes. The browser
-expands them to opaque RGBA for display.
+verifies opacity and unused channels during the temporary RGBA readback.
+It then shares the two-byte owner codes and single-byte density values
+between CPU picking and GPU texture upload. Compressed transfers overlap.
+Only one tile is decoded at a time.
 
 Density uses GHS-POP 2020 summed by source-pixel centre onto the computational
 grid, divided by spherical cell area, then quantised by
@@ -240,10 +256,10 @@ categorical code is allowed. Each PNG is below the 4,096 texture-edge limit.
 
 | Allocation                                               | Bytes      |
 | -------------------------------------------------------- | ---------- |
-| One owner RGBA texture                                   | 11,750,400 |
-| Shared density RGBA texture                              | 11,750,400 |
+| One owner RG8 texture                                    | 5,875,200  |
+| Shared density R8 texture                                | 2,937,600  |
 | One Uint16 CPU owner array                               | 5,875,200  |
-| Two owner textures plus shared density during transition | 35,251,200 |
+| Two owner textures plus shared density during transition | 14,688,000 |
 
 Decoder buffers, the colour palette, CPU density bytes and other renderer
 resources are additional to these allocations. Only the active owner level
@@ -269,12 +285,12 @@ measured:
 The default k=4 owner plus shared density is 614,419 PNG bytes. The schema and
 published-data verifier enforce **3,000,000 bytes maximum for all eight PNGs**;
 this is a total raw compressed-file budget, not a per-level or gzip-only limit.
-These measurements exclude the 2,283,931-byte city table, 27,317-byte source
+These measurements exclude the city table (852,502 bytes, 305,516 gzip in
+format 2, down from 2,285,107 bytes in format 1), the 27,317-byte source
 summary and manifest. The final manifest is the authority for published sizes.
 An exhaustive comparison against the previous low-detail assets found zero
-owner-code or density-value changes across all seven levels. The only removed
-city-table field was unused top-level `thresholdUnit`; names, coordinates,
-thresholds and parents remain identical.
+owner-code or density-value changes across all seven levels. The codec preserves city names, coordinates, thresholds and parents.
+Chinese country names follow the reviewed labels at display time.
 
 Field levels use `reach=<k>` in the URL, omitted at 4. Invalid values return to 4. `alpha` keeps its existing parse and serialization semantics and changes
 only the city view. Level changes replace history, while view and point changes

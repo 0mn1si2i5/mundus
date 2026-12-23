@@ -1,0 +1,14 @@
+{
+  "source": "World Bank WDI / UNODC, 2026-11-11 snapshot",
+  "url": "https://api.worldbank.org/v2/en/indicator/VC.IHR.PSRC.P5?downloadformat=csv",
+  "member": "API_VC.IHR.PSRC.P5_DS2_en_csv_v2_263541.csv",
+  "sha256": "068dd647248c9f0c7337b6cbc242340230bf55d3e6c58ba46bcef6a8649d4e8e",
+  "license": "CC BY 4.0",
+  "sdg": {
+    "label": "UNdata / UNSD, SDG 16.1.1",
+    "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&timePeriod=2022&pageSize=4000",
+    "sha256": "a2f371dff2e1d66b74ab4ece76dd8cb60f67dde99e0a83ab4c28226eccee3e68",
+    "license": "UNdata terms of use",
+    "licenseUrl": "https://data.un.org/Host.aspx?Content=UNdataUse"
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useResource } from '../../state/useResource';
 import {
   createResourceStore,
   type ResourceLoadState,
@@ -19,14 +19,5 @@ export function resetClimateDatasetStore(): void {
 
 /** One shared class-raster load for the globe layer and the result card. */
 export function useClimateDataset(enabled: boolean): ClimateLoadState {
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
-
-  useEffect(() => {
-    if (!enabled) return;
-    store.register();
-    return () => store.unregister();
-  }, [enabled]);
-
-  if (!enabled) return { status: 'idle', data: null };
-  return snapshot;
+  return useResource(store, enabled);
 }

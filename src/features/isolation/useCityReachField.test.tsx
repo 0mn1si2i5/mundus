@@ -42,11 +42,10 @@ function frame(level: CityReachLevel): CityReachFrame {
         width: 1,
         height: 1,
         owners: new Uint16Array([1]),
-        rgba: new Uint8Array([1, 0, 0, 255]),
       },
     ],
     ownerIds: new Set([1]),
-    density: { width: 1, height: 1, rgba: new Uint8Array([0, 0, 0, 255]) },
+    density: { width: 1, height: 1, values: new Uint8Array([0]) },
   };
 }
 function deferred<T>() {

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { PendingModePanel } from '../controls/ModePanel';
 import type { Locale } from '../../i18n/messages';
 import type { ModePresentation } from './useModePresentation';
 
@@ -60,6 +61,8 @@ export function ModeControls({
     case 'names':
       // The label toggle lives in the Literal Names result card.
       return null;
+    case 'crime':
+      return null;
     case 'climate':
       // Climate Twins has no parameters; the point is the only input.
       return null;
@@ -87,7 +90,7 @@ export function ModeControls({
     default:
       return assertNever(presentation);
   }
-  return <Suspense fallback={null}>{controls}</Suspense>;
+  return <Suspense fallback={<PendingModePanel />}>{controls}</Suspense>;
 }
 
 function assertNever(value: never): never {

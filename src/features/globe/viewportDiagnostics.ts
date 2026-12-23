@@ -1,3 +1,5 @@
+import type { CityReachFrame } from '../isolation/cityReachTypes';
+import type { SurnameLabelHiddenReason } from './surnameLabelLayout';
 import { BackSide, FrontSide } from 'three';
 import type { GeoPoint } from './geo';
 import type { AntipodeRelationDiagnosticReason } from './AntipodeRelationLayer';
@@ -95,10 +97,31 @@ export function resetViewportDiagnostics(
   }
 }
 
+export interface WordmarkLayoutEvidence {
+  entryCount: number;
+  visibleCount: number;
+  selectedVisible: boolean;
+  collisionCount: number;
+  selectedHiddenReason: SurnameLabelHiddenReason | null;
+  minimumCornerRadius: number;
+  visibleRectangles: string;
+}
+
 export function createViewportDiagnostics() {
   let target: HTMLElement | null = null;
   let antipodesVisible = false;
+  let fieldFrame: CityReachFrame | null = null;
+  let wordmarkSource: string | null = null;
+  let selectedWordmark: string | null = null;
   const getElement = () => target;
+  function record(key: string, value: string | number | boolean | null) {
+    if (!target) return;
+    if (value === null) {
+      delete target.dataset[key];
+    } else if (target.dataset[key] !== String(value)) {
+      target.dataset[key] = String(value);
+    }
+  }
   // Antipode-only evidence is ignored outside Other Side so stale scene
   // callbacks cannot leak attributes into another mode.
   const antipodeElement = () => (antipodesVisible ? target : null);
@@ -108,6 +131,108 @@ export function createViewportDiagnostics() {
     attach(element: HTMLElement | null, showAntipodes: boolean) {
       target = element;
       antipodesVisible = showAntipodes;
+    },
+
+    vectorSurface(geometryId: string | null) {
+      record('vectorGeometryId', geometryId);
+      if (!geometryId) {
+        for (const name of [
+          'vectorPaletteVersion',
+          'vectorDragTransparent',
+          'vectorDragEffectiveAlpha',
+          'vectorDragRenderOrder',
+          'vectorSunlineHighlight',
+          'vectorRenderDraws',
+          'vectorRendererCalls',
+        ])
+          record(name, null);
+      }
+    },
+
+    vectorPalette(version: number) {
+      record('vectorPaletteVersion', version);
+    },
+
+    vectorDrag(transparent: boolean, alpha: string, order: string) {
+      record('vectorDragTransparent', transparent);
+      record('vectorDragEffectiveAlpha', alpha);
+      record('vectorDragRenderOrder', transparent ? order : null);
+    },
+
+    vectorSunlineHighlight(evidence: string | null) {
+      record('vectorSunlineHighlight', evidence);
+    },
+
+    vectorDraws(draws: number, calls: number) {
+      if (!target) return;
+      record('vectorRenderDraws', draws);
+      record('vectorRendererCalls', calls);
+      record(
+        'vectorRenderRevision',
+        incrementRevision(target.dataset.vectorRenderRevision),
+      );
+    },
+
+    rasterLayers(
+      reshaped: boolean | null,
+      base: boolean,
+      shell: boolean,
+      highlight: boolean,
+    ) {
+      record('reshapedRendererActive', reshaped);
+      record('vectorRasterFallbackVisible', base || shell);
+      record('rasterBaseSurfaceVisible', base);
+      record('rasterDragShellVisible', shell);
+      record('rasterHighlightVisible', highlight);
+    },
+
+    // A late upload from the previous field must never mark a new selection ready.
+    trackField(frame: CityReachFrame | null) {
+      if (fieldFrame === frame) return;
+      fieldFrame = frame;
+      record('isolationFieldRenderedLevel', null);
+      record('isolationFieldQuality', null);
+    },
+
+    fieldRendered(frame: CityReachFrame) {
+      if (frame !== fieldFrame) return;
+      record('isolationFieldRenderedLevel', frame.level);
+      record('isolationFieldQuality', frame.quality);
+    },
+
+    trackWordmarks(source: string | null, country: string | null) {
+      if (wordmarkSource === source && selectedWordmark === country) return;
+      wordmarkSource = source;
+      selectedWordmark = country;
+      record('surnameMapLabelVisible', country ? false : null);
+      record('surnameMapLabelHiddenReason', null);
+      for (const name of [
+        'EntryCount',
+        'VisibleCount',
+        'CollisionCount',
+        'MinCornerRadius',
+        'VisibleRectangles',
+      ]) {
+        record('surnameMapLabel' + name, null);
+      }
+    },
+
+    wordmarks(
+      source: string,
+      country: string | null,
+      layout: WordmarkLayoutEvidence,
+    ) {
+      if (source !== wordmarkSource || country !== selectedWordmark) return;
+      record('surnameMapLabelVisible', country ? layout.selectedVisible : null);
+      record(
+        'surnameMapLabelHiddenReason',
+        country ? layout.selectedHiddenReason : null,
+      );
+      record('surnameMapLabelEntryCount', layout.entryCount);
+      record('surnameMapLabelVisibleCount', layout.visibleCount);
+      record('surnameMapLabelCollisionCount', layout.collisionCount);
+      record('surnameMapLabelMinCornerRadius', layout.minimumCornerRadius);
+      record('surnameMapLabelVisibleRectangles', layout.visibleRectangles);
     },
 
     cameraFocusStart() {

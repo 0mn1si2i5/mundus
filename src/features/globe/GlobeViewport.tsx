@@ -1,4 +1,5 @@
-import type { CityReachFrame } from '../isolation/cityReachTypes';
+import type { StoreApi } from 'zustand';
+import { useViewportPresentation } from './useViewportPresentation';
 import { Canvas } from '@react-three/fiber';
 import {
   useEffect,
@@ -7,49 +8,27 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { MathUtils } from 'three';
 import { useAppStore } from '../../state/appStore';
 import { useFrameBenchmark } from '../performance/useFrameBenchmark';
-import {
-  CLICK_DRAG_THRESHOLD_PX,
-  TOUCH_CLICK_DRAG_THRESHOLD_PX,
-} from './interaction';
 import { getRuntimeQualityProfile } from './quality';
 import { SUNLINE_RENDERING } from './rendering';
-import { supportsWebGL2 } from './webgl';
+import { getRuntimeWebGLSupport } from './webgl';
 import styles from './GlobeViewport.module.css';
-import type { AntipodeRelation } from '../antipodes/relation';
-import { type VectorGlobeState } from './VectorGlobeLayer';
-import type { VectorGlobeResources } from './vectorGlobe';
-import { type SurnameLabelHiddenReason } from './surnameLabelLayout';
-import type { MapWordmarkLabel } from './mapWordmark';
-import type { IsolationGlobePresentation } from '../modes/useModePresentation';
+import type { VectorGlobeState } from './useVectorSurface';
 import type { GlobePresentation } from '../modes/useModePresentation';
 import { messages } from '../../i18n/messages';
 import {
-  clearCameraDiagnostic,
   createViewportDiagnostics,
   formatDiagnosticCoordinate,
   materialDiagnostic,
   resetViewportDiagnostics,
 } from './viewportDiagnostics';
-import {
-  GlobeScene,
-  type GlobeKeyboardController,
-  type RasterLayerVisibility,
-  type SunlineRenderState,
-} from './GlobeScene';
+import { GlobeScene } from './GlobeScene';
+import { useGlobeKeyboard } from './useGlobeKeyboard';
+import { useGlobePointers } from './useGlobePointers';
 
 export type { SunlineRenderState } from './GlobeScene';
-
-function dragThreshold(pointerType: string) {
-  return pointerType === 'touch'
-    ? TOUCH_CLICK_DRAG_THRESHOLD_PX
-    : CLICK_DRAG_THRESHOLD_PX;
-}
 
 interface GlobeViewportProps {
   diagnosticResetKey: string;
@@ -60,23 +39,7 @@ interface GlobeViewportProps {
   keyboardMovedLabel: string;
   keyboardZoomedLabel: string;
   keyboardSelectedLabel: string;
-  showAntipodes: boolean;
-  sunline: SunlineRenderState | null;
-  antipodeRelation: AntipodeRelation | null;
-  mapWordmarks: readonly MapWordmarkLabel[];
-  wordmarkKey: string;
-  isolation: IsolationGlobePresentation | null;
-  reshaped: GlobePresentation['reshaped'];
-  countryColors: GlobePresentation['countryColors'];
-  circle: GlobePresentation['circle'];
-  climate: GlobePresentation['climate'];
-}
-
-interface PointerStart {
-  x: number;
-  y: number;
-  pointerType: string;
-  dragging: boolean;
+  globe: StoreApi<GlobePresentation>;
 }
 
 export function GlobeViewport({
@@ -88,19 +51,23 @@ export function GlobeViewport({
   keyboardMovedLabel,
   keyboardZoomedLabel,
   keyboardSelectedLabel,
-  showAntipodes,
-  sunline,
-  antipodeRelation,
-  mapWordmarks,
-  wordmarkKey,
-  isolation,
-  reshaped,
-  countryColors,
-  circle,
-  climate,
+  globe,
 }: GlobeViewportProps) {
+  const {
+    trueSize,
+    showAntipodes,
+    sunline,
+    antipodeRelation,
+    mapWordmarks,
+    wordmarkKey,
+    isolation,
+    reshaped,
+    countryColors,
+    circle,
+    climate,
+  } = useViewportPresentation(globe);
   const reshapedMorphState = useAppStore((state) => state.reshapedMorphState);
-  const [supported] = useState(supportsWebGL2);
+  const [supported] = useState(getRuntimeWebGLSupport);
   const [profile] = useState(getRuntimeQualityProfile);
   const [dragDiagnosticsEnabled] = useState(() =>
     new URLSearchParams(window.location.search).has('dragDiagnostics'),
@@ -109,49 +76,21 @@ export function GlobeViewport({
   const [vectorRenderSampleKey, setVectorRenderSampleKey] = useState(0);
   const [vectorSurfaceRetryKey, setVectorSurfaceRetryKey] = useState(0);
   const [vectorState, setVectorState] = useState<VectorGlobeState>('loading');
-  const [fieldRenderedFrame, setFieldRenderedFrame] =
-    useState<CityReachFrame | null>(null);
-  const [rasterLayers, setRasterLayers] = useState<RasterLayerVisibility>({
-    reshaped: false,
-    baseSurface: true,
-    outerShell: false,
-    highlight: true,
-  });
-  const [vectorPaletteVersion, setVectorPaletteVersion] = useState(0);
-  const [vectorGeometryId, setVectorGeometryId] = useState('');
-  const [vectorDragTransparent, setVectorDragTransparent] = useState(false);
-  const [vectorDragEvidence, setVectorDragEvidence] = useState('');
-  const [vectorDragOrderEvidence, setVectorDragOrderEvidence] = useState('');
-  const [vectorSunlineHighlight, setVectorSunlineHighlight] = useState<
-    string | null
-  >(null);
-  const [surnameLabelVisible, setSurnameLabelVisible] = useState(false);
-  const [surnameLabelLayout, setSurnameLabelLayout] = useState({
-    entryCount: 0,
-    visibleCount: 0,
-    collisionCount: 0,
-    selectedHiddenReason: null as SurnameLabelHiddenReason | null,
-    minimumCornerRadius: 0,
-    visibleRectangles: '',
-  });
-  const [vectorRenderEvidence, setVectorRenderEvidence] = useState<{
-    vectorDraws: number;
-    rendererCalls: number;
-    revision: number;
-  } | null>(null);
+  const [diagnostics] = useState(createViewportDiagnostics);
   const viewport = useRef<HTMLDivElement>(null);
-  const pointerActiveRef = useRef(false);
-  const keyboardController = useRef<GlobeKeyboardController>(null);
-  const cancelCameraGesture = useRef<(() => void) | null>(null);
-  const [pointerStarts] = useState(() => new Map<number, PointerStart>());
-  const [antipodeDragActive, setAntipodeDragActive] = useState(false);
-  const [dragModeActive, setDragModeActive] = useState(showAntipodes);
-  const [keyboardStatus, setKeyboardStatus] = useState('');
+  const {
+    keyboardController,
+    cancelCameraGesture,
+    handleKeyDown,
+    keyboardStatus,
+  } = useGlobeKeyboard({
+    moved: keyboardMovedLabel,
+    zoomed: keyboardZoomedLabel,
+    selected: keyboardSelectedLabel,
+  });
+  const { pointerActiveRef, antipodeDragActive, clearPointers, handlers } =
+    useGlobePointers(viewport, cancelCameraGesture);
   const benchmark = useFrameBenchmark(profile.level);
-  const markMeaningfulInteraction = useAppStore(
-    (state) => state.markMeaningfulInteraction,
-  );
-  const setCameraFocusFree = useAppStore((state) => state.setCameraFocusFree);
   const point = useAppStore((state) => state.point);
   const locale = useAppStore((state) => state.locale);
   const selectedCountry = useAppStore((state) => state.selectedCountry);
@@ -168,14 +107,14 @@ export function GlobeViewport({
   const previousFieldStatus = useRef<typeof fieldStatus>(null);
   const retryVectorSurface = useCallback(() => {
     setVectorState('loading');
-    setFieldRenderedFrame(null);
+    diagnostics.trackField(null);
     setVectorSurfaceRetryKey((value) => value + 1);
-  }, []);
+  }, [diagnostics]);
   useEffect(() => {
     const previous = previousFieldStatus.current;
     previousFieldStatus.current = fieldStatus;
     // Card and control Retry actions also recover the failed surface. Only
-    // an explicit field retry (error -> loading) remounts it; failure is final.
+    // an explicit field retry (error -> loading) reloads it; failure is final.
     if (
       vectorState === 'error' &&
       previous === 'error' &&
@@ -183,145 +122,28 @@ export function GlobeViewport({
     )
       retryVectorSurface();
   }, [fieldStatus, retryVectorSurface, vectorState]);
-  const handleVectorStateChange = useCallback(
-    (state: VectorGlobeState, resources: VectorGlobeResources | null) => {
-      setVectorState(state);
-      setVectorGeometryId(resources?.surface.uuid ?? '');
-    },
-    [],
-  );
-  const handleVectorDragEvidence = useCallback(
-    (alphaEvidence: string, orderEvidence: string) => {
-      setVectorDragEvidence(alphaEvidence);
-      setVectorDragOrderEvidence(orderEvidence);
-    },
-    [],
-  );
-  if (dragModeActive !== showAntipodes) {
-    pointerStarts.clear();
-    setAntipodeDragActive(false);
-    setDragModeActive(showAntipodes);
-  }
-
-  const [diagnostics] = useState(createViewportDiagnostics);
   useLayoutEffect(() => {
     diagnostics.attach(viewport.current, showAntipodes);
+    return () => diagnostics.attach(null, false);
   }, [diagnostics, showAntipodes]);
-
-  function syncDragActive() {
-    const active = Array.from(pointerStarts.values()).some(
-      (pointer) => pointer.dragging,
-    );
-    setAntipodeDragActive((current) => (current === active ? current : active));
-  }
-
-  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    // Cancel programmatic focus at the first user gesture, before
-    // OrbitControls receives its own start event. This prevents a disabled
-    // controls instance from letting focus animation win the first drag.
-    // It runs in the capture phase: OrbitControls listens on the canvas
-    // itself, which a bubbling React handler would only reach afterwards,
-    // so the pointerdown that starts a drag during a focus animation was
-    // dropped by the still-disabled controls.
-    cancelCameraGesture.current?.();
-    pointerActiveRef.current = true;
-    pointerStarts.set(event.pointerId, {
-      x: event.clientX,
-      y: event.clientY,
-      pointerType: event.pointerType,
-      dragging: false,
-    });
-  }
-
-  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const start = pointerStarts.get(event.pointerId);
-    if (!start || start.dragging) return;
-    if (
-      Math.hypot(event.clientX - start.x, event.clientY - start.y) >
-      dragThreshold(start.pointerType)
-    ) {
-      start.dragging = true;
-      syncDragActive();
-    }
-  }
-
-  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    const start = pointerStarts.get(event.pointerId);
-    pointerStarts.delete(event.pointerId);
-    pointerActiveRef.current = pointerStarts.size > 0;
-    syncDragActive();
-    if (!start) return;
-    const distance = Math.hypot(
-      event.clientX - start.x,
-      event.clientY - start.y,
-    );
-    if (distance > dragThreshold(start.pointerType)) {
-      clearCameraDiagnostic(viewport.current);
-      markMeaningfulInteraction();
-      setCameraFocusFree();
-    }
-  }
-
-  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
-    pointerStarts.delete(event.pointerId);
-    pointerActiveRef.current = pointerStarts.size > 0;
-    syncDragActive();
-    cancelCameraGesture.current?.();
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const controller = keyboardController.current;
-    if (!controller) return;
-    const rotationStep = MathUtils.degToRad(event.shiftKey ? 15 : 5);
-
-    switch (event.key) {
-      case 'ArrowLeft':
-        controller.rotateHorizontal(rotationStep);
-        setKeyboardStatus(keyboardMovedLabel);
-        break;
-      case 'ArrowRight':
-        controller.rotateHorizontal(-rotationStep);
-        setKeyboardStatus(keyboardMovedLabel);
-        break;
-      case 'ArrowUp':
-        controller.rotateVertical(-rotationStep);
-        setKeyboardStatus(keyboardMovedLabel);
-        break;
-      case 'ArrowDown':
-        controller.rotateVertical(rotationStep);
-        setKeyboardStatus(keyboardMovedLabel);
-        break;
-      case '+':
-      case '=':
-        controller.zoom(0.88);
-        setKeyboardStatus(keyboardZoomedLabel);
-        break;
-      case '-':
-      case '_':
-        controller.zoom(1.14);
-        setKeyboardStatus(keyboardZoomedLabel);
-        break;
-      case 'Enter':
-        controller.selectCenter();
-        setKeyboardStatus(keyboardSelectedLabel);
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-  }
+  const fieldFrame = isolation?.view === 'field' ? isolation.field.frame : null;
+  useLayoutEffect(() => {
+    diagnostics.trackField(contextLost ? null : fieldFrame);
+  }, [diagnostics, fieldFrame, contextLost, vectorSurfaceRetryKey]);
+  const source = mapWordmarks.length > 0 ? wordmarkKey : null;
+  const wordmarkCountry = selectedSurnameMapLabel?.countryId ?? null;
+  useLayoutEffect(() => {
+    diagnostics.trackWordmarks(source, wordmarkCountry);
+  }, [diagnostics, source, wordmarkCountry]);
 
   useEffect(() => {
     const canvas = viewport.current?.querySelector('canvas');
     if (!canvas) return;
     const lost = (event: Event) => {
       event.preventDefault();
-      pointerStarts.clear();
-      pointerActiveRef.current = false;
-      setAntipodeDragActive(false);
-      cancelCameraGesture.current?.();
-      setFieldRenderedFrame(null);
+      clearPointers();
+      cancelCameraGesture();
+      diagnostics.trackField(null);
       setContextLost(true);
     };
     const restored = () => {
@@ -334,21 +156,7 @@ export function GlobeViewport({
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
     };
-  }, [pointerStarts]);
-  useEffect(() => {
-    const pointers = pointerStarts;
-    const clear = () => {
-      pointers.clear();
-      pointerActiveRef.current = false;
-      setAntipodeDragActive(false);
-      cancelCameraGesture.current?.();
-    };
-    window.addEventListener('blur', clear);
-    return () => {
-      window.removeEventListener('blur', clear);
-      pointers.clear();
-    };
-  }, [pointerStarts]);
+  }, [cancelCameraGesture, clearPointers, diagnostics]);
   useEffect(() => {
     resetViewportDiagnostics(viewport.current, showAntipodes);
   }, [diagnosticResetKey, showAntipodes]);
@@ -377,36 +185,10 @@ export function GlobeViewport({
       data-quality={profile.level}
       data-vector-detail={profile.vectorDetail}
       data-vector-state={vectorState}
-      data-vector-geometry-id={vectorGeometryId || undefined}
-      data-vector-palette-version={
-        vectorState === 'ready' ? vectorPaletteVersion : undefined
-      }
-      data-vector-raster-fallback-visible={String(
-        rasterLayers.baseSurface || rasterLayers.outerShell,
-      )}
-      data-raster-base-surface-visible={String(rasterLayers.baseSurface)}
-      data-raster-drag-shell-visible={String(rasterLayers.outerShell)}
-      data-raster-highlight-visible={String(rasterLayers.highlight)}
-      data-reshaped-renderer-active={
-        reshaped ? String(rasterLayers.reshaped) : undefined
-      }
       data-reshaped-mode={reshaped ? 'active' : undefined}
       data-reshaped-theme={reshaped ? reshaped.metric : undefined}
       data-morph-state={reshaped ? reshapedMorphState : undefined}
       data-country-color-count={countryColors?.size}
-      data-vector-render-draws={vectorRenderEvidence?.vectorDraws}
-      data-vector-renderer-calls={vectorRenderEvidence?.rendererCalls}
-      data-vector-render-revision={vectorRenderEvidence?.revision}
-      data-vector-drag-transparent={
-        vectorState === 'ready' ? String(vectorDragTransparent) : undefined
-      }
-      data-vector-drag-effective-alpha={vectorDragEvidence || undefined}
-      data-vector-drag-render-order={
-        vectorState === 'ready' && antipodeDragVisible
-          ? vectorDragOrderEvidence || undefined
-          : undefined
-      }
-      data-vector-sunline-highlight={vectorSunlineHighlight ?? undefined}
       data-marker-role-count={
         showAntipodes ? (relationReady ? 4 : 2) : undefined
       }
@@ -472,41 +254,8 @@ export function GlobeViewport({
       data-surname-map-label-country={
         selectedCountry?.name ?? selectedSurnameMapLabel?.countryName
       }
-      data-surname-map-label-visible={
-        selectedSurnameMapLabel ? String(surnameLabelVisible) : undefined
-      }
       data-surname-map-label-count={
         mapWordmarks.length > 0 ? String(mapWordmarks.length) : undefined
-      }
-      data-surname-map-label-entry-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.entryCount)
-          : undefined
-      }
-      data-surname-map-label-visible-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.visibleCount)
-          : undefined
-      }
-      data-surname-map-label-collision-count={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.collisionCount)
-          : undefined
-      }
-      data-surname-map-label-hidden-reason={
-        selectedSurnameMapLabel
-          ? (surnameLabelLayout.selectedHiddenReason ?? undefined)
-          : undefined
-      }
-      data-surname-map-label-min-corner-radius={
-        mapWordmarks.length > 0
-          ? String(surnameLabelLayout.minimumCornerRadius)
-          : undefined
-      }
-      data-surname-map-label-visible-rectangles={
-        mapWordmarks.length > 0
-          ? surnameLabelLayout.visibleRectangles
-          : undefined
       }
       data-climate-state={
         climate ? (climate.dataset ? 'ready' : 'loading') : undefined
@@ -530,18 +279,6 @@ export function GlobeViewport({
       }
       data-isolation-field-requested-level={
         isolation?.view === 'field' ? isolation.field.requestedLevel : undefined
-      }
-      data-isolation-field-rendered-level={
-        isolation?.view === 'field' &&
-        isolation.field.frame === fieldRenderedFrame
-          ? fieldRenderedFrame?.level
-          : undefined
-      }
-      data-isolation-field-quality={
-        isolation?.view === 'field' &&
-        isolation.field.frame === fieldRenderedFrame
-          ? fieldRenderedFrame?.quality
-          : undefined
       }
       data-isolation-field-owner-id={
         isolation?.fieldSelection?.status === 'owned'
@@ -575,17 +312,7 @@ export function GlobeViewport({
       }
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onPointerDownCapture={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      onLostPointerCapture={handlePointerCancel}
-      onWheel={() => {
-        cancelCameraGesture.current?.();
-        clearCameraDiagnostic(viewport.current);
-        markMeaningfulInteraction();
-        setCameraFocusFree();
-      }}
+      {...handlers}
     >
       <p id="globe-keyboard-instructions" className={styles.visuallyHidden}>
         {keyboardInstructions}
@@ -605,6 +332,7 @@ export function GlobeViewport({
           benchmarkActive={benchmark.active}
           recordBenchmarkFrame={benchmark.recordFrame}
           keyboardController={keyboardController}
+          trueSize={trueSize}
           showAntipodes={showAntipodes}
           antipodeDragActive={antipodeDragVisible}
           dragDiagnosticsEnabled={dragDiagnosticsEnabled}
@@ -617,24 +345,8 @@ export function GlobeViewport({
           countryColors={countryColors}
           circle={circle}
           climate={climate}
-          onIsolationFieldRendered={setFieldRenderedFrame}
-          cameraGestureCancelRef={cancelCameraGesture}
-          onSurnameLabelVisibilityChange={setSurnameLabelVisible}
-          onSurnameLabelLayoutChange={setSurnameLabelLayout}
           diagnostics={diagnostics}
-          onVectorStateChange={handleVectorStateChange}
-          onRasterLayerVisibilityChange={setRasterLayers}
-          onVectorPaletteUpdate={setVectorPaletteVersion}
-          onVectorDragMaterialChange={setVectorDragTransparent}
-          onVectorSunlineHighlightChange={setVectorSunlineHighlight}
-          onVectorDragEvidence={handleVectorDragEvidence}
-          onVectorRenderEvidence={(vectorDraws, rendererCalls) =>
-            setVectorRenderEvidence((current) => ({
-              vectorDraws,
-              rendererCalls,
-              revision: (current?.revision ?? 0) + 1,
-            }))
-          }
+          onVectorStateChange={setVectorState}
           vectorRenderSampleKey={vectorRenderSampleKey}
           vectorSurfaceRetryKey={vectorSurfaceRetryKey}
           pointerActiveRef={pointerActiveRef}

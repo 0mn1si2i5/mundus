@@ -41,11 +41,21 @@ export function sampleRasterLabelAtPixel(raster, fx, fy, rect) {
         ? Math.min(rect.y + rect.height - 1, Math.max(rect.y, baseY + j))
         : Math.min(raster.height - 1, Math.max(0, baseY + j));
       const index = y * raster.width + x;
-      ids.push(raster.ids[index] ?? 0);
-      bits.push(raster.padding?.[index] ?? 0);
-      // Compare raw quantized bytes. Normalizing each texel first can turn an
-      // exact boundary tie into opposite tiny residuals on the CPU and GPU.
-      distances.push(raster.distance?.[index] ?? 0);
+      // Compare exact bytes in every representation. Normalizing each
+      // texel first can change the sign of an exact CPU/GPU boundary tie.
+      if (raster.rgb) {
+        ids.push(raster.rgb[index * 3]);
+        bits.push(raster.rgb[index * 3 + 1]);
+        distances.push(raster.rgb[index * 3 + 2]);
+      } else if (raster.idPadding) {
+        ids.push(raster.idPadding[index * 2]);
+        bits.push(raster.idPadding[index * 2 + 1]);
+        distances.push(raster.distance[index]);
+      } else {
+        ids.push(raster.ids[index] ?? 0);
+        bits.push(raster.padding?.[index] ?? 0);
+        distances.push(raster.distance?.[index] ?? 0);
+      }
       weights.push((i === 0 ? 1 - tx : tx) * (j === 0 ? 1 - ty : ty));
     }
   let bestId = ids[0] ?? 0;

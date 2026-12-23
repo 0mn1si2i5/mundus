@@ -3,11 +3,11 @@ import {
   BufferGeometry,
   Color,
   DataTexture,
-  Float32BufferAttribute,
   NearestFilter,
   RGBAFormat,
   SRGBColorSpace,
-  Uint16BufferAttribute,
+  Sphere,
+  Vector3,
   UnsignedByteType,
 } from 'three';
 import { COUNTRY_TEXTURE_STYLE } from './countryData';
@@ -42,9 +42,11 @@ export interface VectorGlobeResources {
 }
 
 const PALETTE_WIDTH = 905;
-const BASE_LAND = new Color(COUNTRY_TEXTURE_STYLE.landColor);
-const HOVER = new Color('#779c91');
-const SELECTED = new Color('#c98755');
+const BASE_LAND = new Color(COUNTRY_TEXTURE_STYLE.landColor).getHex(
+  SRGBColorSpace,
+);
+const HOVER = new Color('#779c91').getHex(SRGBColorSpace);
+const SELECTED = new Color('#c98755').getHex(SRGBColorSpace);
 
 export function createVectorGlobeResources(
   decoded: DecodedVectorGlobe,
@@ -103,20 +105,21 @@ export function updateVectorPalette(
   countryColors: ReadonlyMap<string, string> | null = null,
 ) {
   const bytes = resources.palette.image.data as Uint8Array;
-  bytes.fill(0);
+  const custom = countryColors ? new Color() : null;
   for (const country of resources.countries) {
-    const color = new Color(BASE_LAND);
-    if (country.countryId === selectedCountryId) color.copy(SELECTED);
-    else if (country.countryId === hoveredCountryId) color.copy(HOVER);
-    else {
-      const override = countryColors?.get(country.countryId);
-      if (override) color.set(override);
-    }
-    color.convertLinearToSRGB();
+    const override = countryColors?.get(country.countryId);
+    const rgb =
+      country.countryId === selectedCountryId
+        ? SELECTED
+        : country.countryId === hoveredCountryId
+          ? HOVER
+          : override && custom
+            ? custom.set(override).getHex(SRGBColorSpace)
+            : BASE_LAND;
     const offset = country.countryIndex * 4;
-    bytes[offset] = Math.round(color.r * 255);
-    bytes[offset + 1] = Math.round(color.g * 255);
-    bytes[offset + 2] = Math.round(color.b * 255);
+    bytes[offset] = rgb >>> 16;
+    bytes[offset + 1] = (rgb >>> 8) & 255;
+    bytes[offset + 2] = rgb & 255;
     bytes[offset + 3] = 255;
   }
   resources.palette.needsUpdate = true;
@@ -136,8 +139,12 @@ function createGeometry(
   if (!vertexBytes || !indexBytes)
     throw new Error(`Missing vector stream ${prefix}`);
 
-  const positions = new Float32Array(vertexDescriptor.count * 3);
-  const countryIndices = new Uint16Array(vertexDescriptor.count);
+  // The source already has signed 16-bit normalised positions. Upload the
+  // exact integers and let vertex fetching perform the division by 32767.
+  const positions = new Int16Array(vertexDescriptor.count * 3);
+  const countryIndices =
+    prefix === 'surface' ? new Uint16Array(vertexDescriptor.count) : null;
+  let maxRadiusSquared = 0;
   const view = new DataView(
     vertexBytes.buffer,
     vertexBytes.byteOffset,
@@ -145,38 +152,61 @@ function createGeometry(
   );
   for (let index = 0; index < vertexDescriptor.count; index += 1) {
     const byteOffset = index * vertexDescriptor.stride;
-    const sourceX = view.getInt16(byteOffset, true) / 32767;
-    const sourceY = view.getInt16(byteOffset + 2, true) / 32767;
-    const sourceZ = view.getInt16(byteOffset + 4, true) / 32767;
+    const sourceX = view.getInt16(byteOffset, true);
+    const sourceY = view.getInt16(byteOffset + 2, true);
+    const sourceZ = view.getInt16(byteOffset + 4, true);
     // Converter uses X=east at 0 longitude, Y=east at 90, Z=north.
     positions[index * 3] = sourceY;
     positions[index * 3 + 1] = sourceZ;
     positions[index * 3 + 2] = sourceX;
-    countryIndices[index] = view.getUint16(byteOffset + 6, true);
-    if (prefix === 'surface' && countryIndices[index]! >= PALETTE_WIDTH) {
-      throw new Error(`Invalid vector country index ${countryIndices[index]}`);
+    maxRadiusSquared = Math.max(
+      maxRadiusSquared,
+      sourceX * sourceX + sourceY * sourceY + sourceZ * sourceZ,
+    );
+    if (countryIndices) {
+      const countryIndex = view.getUint16(byteOffset + 6, true);
+      if (countryIndex >= PALETTE_WIDTH)
+        throw new Error(`Invalid vector country index ${countryIndex}`);
+      countryIndices[index] = countryIndex;
     }
   }
 
   const IndexArray = indexDescriptor.stride === 2 ? Uint16Array : Uint32Array;
-  const ownedIndexBytes = new Uint8Array(indexBytes.byteLength);
-  ownedIndexBytes.set(indexBytes);
-  const indices = new IndexArray(ownedIndexBytes.buffer);
-  for (const index of indices) {
-    if (index >= vertexDescriptor.count) {
-      throw new Error(`Invalid vector ${prefix} index ${index}`);
+  // Meshopt yields one aligned, immutable buffer per stream. Preserve exact
+  // view bounds for callers supplying a subarray instead.
+  if (
+    indexBytes.byteLength !==
+    indexDescriptor.count * IndexArray.BYTES_PER_ELEMENT
+  )
+    throw new Error(`Invalid vector ${prefix} index length`);
+  const indices =
+    indexBytes.buffer instanceof ArrayBuffer &&
+    indexBytes.byteOffset % IndexArray.BYTES_PER_ELEMENT === 0
+      ? new IndexArray(
+          indexBytes.buffer,
+          indexBytes.byteOffset,
+          indexDescriptor.count,
+        )
+      : new IndexArray(new Uint8Array(indexBytes).buffer);
+  for (let i = 0; i < indices.length; i++) {
+    if (indices[i]! >= vertexDescriptor.count) {
+      throw new Error(`Invalid vector ${prefix} index ${indices[i]}`);
     }
   }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  if (prefix === 'surface') {
+  geometry.setAttribute('position', new BufferAttribute(positions, 3, true));
+  if (countryIndices)
     geometry.setAttribute(
       'countryIndex',
-      new Uint16BufferAttribute(countryIndices, 1),
+      new BufferAttribute(countryIndices, 1),
     );
-  }
   geometry.setIndex(new BufferAttribute(indices, 1));
-  geometry.computeBoundingSphere();
+  // A world-centred globe needs no second vertex scan for an AABB centre.
+  // Include one unit of quantization for normalized GPU rounding.
+  geometry.boundingSphere = new Sphere(
+    new Vector3(),
+    (Math.sqrt(maxRadiusSquared) + 1) / 32767,
+  );
   return geometry;
 }
 

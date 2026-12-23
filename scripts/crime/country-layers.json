@@ -1,0 +1,5 @@
+{
+  "americas": ["ARG", "BRA", "COL", "MEX", "PER", "USA"],
+  "regional": ["FRA", "IND", "ITA", "MUS", "MYS", "RUS"],
+  "domestic": ["USA"]
+}

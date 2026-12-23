@@ -252,3 +252,48 @@ test('keeps Surname Atlas geometry lazy and cached across mode switches', async 
   );
   expect(requests.filter((url) => url.includes(runtime))).toHaveLength(1);
 });
+
+test('decodes one shared atlas per script and reuses it when returning to the local script', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const image = HTMLImageElement.prototype;
+    const source = Object.getOwnPropertyDescriptor(image, 'src')!;
+    let decoded = 0;
+    Object.defineProperty(image, 'src', {
+      ...source,
+      set(this: HTMLImageElement, value: string) {
+        if (
+          value.startsWith('data:image/svg+xml') &&
+          value.includes('%3Ctext')
+        ) {
+          this.addEventListener(
+            'load',
+            () => {
+              document.documentElement.dataset.wordmarkPages = String(
+                ++decoded,
+              );
+            },
+            { once: true },
+          );
+        }
+        source.set!.call(this, value);
+      },
+    });
+  });
+  await page.goto('./?mode=surnames&point=31.2304%2C121.4737&v=2');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-wordmark-pages', '1');
+  await page.getByRole('radio', { name: '拉丁字母' }).click();
+  await expect(html).toHaveAttribute('data-wordmark-pages', '2');
+  await page.getByRole('radio', { name: '当地文字' }).click();
+  await expect(globeRegion(page)).toHaveAttribute(
+    'data-surname-map-label',
+    'ne-156:王',
+  );
+  await expect(globeRegion(page)).toHaveAttribute(
+    'data-surname-map-label-visible',
+    'true',
+  );
+  await expect(html).toHaveAttribute('data-wordmark-pages', '2');
+});

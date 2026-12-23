@@ -1,0 +1,75 @@
+{
+  "series": "VC_IHR_PSRC",
+  "publisher": "United Nations Statistics Division / UNODC",
+  "url": "https://unstats.un.org/sdgs/dataportal/database",
+  "license": "UNdata terms of use",
+  "licenseUrl": "https://data.un.org/Host.aspx?Content=UNdataUse",
+  "totalElements": 4032,
+  "pages": [
+    {
+      "file": "sdg-years-1.json",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&dimensions=%5B%7B%22name%22%3A%22Sex%22%2C%22values%22%3A%5B%22BOTHSEX%22%5D%7D%5D&pageSize=1000&page=1",
+      "sha256": "4e80542f9aef1897b05771b7a096e24c542f85eac48c6e1a93042393dbc16f6b"
+    },
+    {
+      "file": "sdg-years-2.json",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&dimensions=%5B%7B%22name%22%3A%22Sex%22%2C%22values%22%3A%5B%22BOTHSEX%22%5D%7D%5D&pageSize=1000&page=2",
+      "sha256": "4eb8f9e01f62a4de49ed7bb3ab69a32317974b33dcaa34f9455eb4254348d85c"
+    },
+    {
+      "file": "sdg-years-3.json",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&dimensions=%5B%7B%22name%22%3A%22Sex%22%2C%22values%22%3A%5B%22BOTHSEX%22%5D%7D%5D&pageSize=1000&page=3",
+      "sha256": "34f63c8c81e89eddafbcf138ecd57dc2f26085805e8d3533b64363ac9f7698ae"
+    },
+    {
+      "file": "sdg-years-4.json",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&dimensions=%5B%7B%22name%22%3A%22Sex%22%2C%22values%22%3A%5B%22BOTHSEX%22%5D%7D%5D&pageSize=1000&page=4",
+      "sha256": "36b306d8339b44c13d32b9a3f99877bc56f61f5ea33e95113c1a89bf918753a3"
+    },
+    {
+      "file": "sdg-years-5.json",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&dimensions=%5B%7B%22name%22%3A%22Sex%22%2C%22values%22%3A%5B%22BOTHSEX%22%5D%7D%5D&pageSize=1000&page=5",
+      "sha256": "4922c4f635727a6e78119b865976ad0111936e025291a3ebda95d8c7ebecf476"
+    }
+  ],
+  "who": {
+    "indicator": "VIOLENCE_HOMICIDERATE",
+    "publisher": "World Health Organization",
+    "dataUrl": "https://data.who.int/indicators/i/60A0E76/361734E",
+    "license": "CC BY 4.0 with WHO data terms",
+    "licenseUrl": "https://data.who.int/about/data/terms-and-conditions",
+    "file": "who-national.csv",
+    "url": "https://srhdpeuwpubsa.blob.core.windows.net/whdh/DATADOT/INDICATOR/361734E_ALL_LATEST.csv",
+    "sha256": "99295ce465a8bfeb464aab74232756236a8bb1362526bc7e9f07f046676c3201",
+    "count": 12936
+  },
+  "greenland": {
+    "publisher": "Statistics Greenland; National Board of Health",
+    "license": "Reuse permitted with attribution",
+    "licenseUrl": "https://stat.gl/dialog/topmain.asp?lang=EN&sc=GS&subject=About+Statistics+Greenland",
+    "deaths": {
+      "file": "grl-deaths.json",
+      "url": "https://bank.stat.gl/api/v1/en/Greenland/SU/SU01/SUXLDM1.px",
+      "selection": {
+        "datasource": ["0", "1", "2"],
+        "manner of death": ["4"],
+        "place": ["TT"],
+        "place of birth": ["T"],
+        "sex": ["T"],
+        "time": ["2019", "2020", "2021", "2022"]
+      },
+      "sha256": "5a1144c74689c3831d9d8c7c6cbd3ce908edaee29148e8415bcbe06734666961"
+    },
+    "population": {
+      "file": "grl-mid.json",
+      "url": "https://bank.stat.gl/api/v1/en/Greenland/BE/BE01/BE0140/BEXSTM1.PX",
+      "selection": {
+        "residence type": ["T"],
+        "place of birth": ["TO"],
+        "gender": ["T"],
+        "time": ["2019", "2020", "2021", "2022"]
+      },
+      "sha256": "590af17d369176f2ac7694c4d262cbd03ce4d3d40b99f7d98c07c60cc6954a2d"
+    }
+  }
+}

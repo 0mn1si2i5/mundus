@@ -214,7 +214,7 @@ export async function readGpuLabels(
   raster: DecodedIdRaster,
   source: string,
   queries: number[][],
-  patchAtlas?: ReshapedPatchAtlas,
+  patchAtlas?: ReshapedPatchAtlas<DecodedIdRaster>,
 ): Promise<number[]> {
   if (!raster.distance) throw new Error('GPU label test requires distances');
   const packed = new Uint8Array(raster.ids.length * 2);

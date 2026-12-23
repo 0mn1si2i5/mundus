@@ -14,14 +14,42 @@ import type { CountryFeature } from './countryData';
 import {
   chooseAlternativeSurnameLabelSlot,
   chooseSurnameLabelSlot,
+  isSurnameLabelSlotOnRenderedLand,
+  type SurnameLabelSlot,
+} from './surnameLabelSlots';
+import {
   createSurnameLabelSlotCandidates,
   isSurnameLabelSlotAllowed,
-  isSurnameLabelSlotOnRenderedLand,
   maximizeSurnameLabelSlot,
   sampleSurnameLabelEnvelope,
-} from './surnameLabelSlots';
+} from '../../../scripts/wordmark-geometry';
 import generatedSlots from '../../data/generated/surname-label-slots.json';
 import { getCountryDataset } from './countryData';
+
+// Rejoin the chosen runtime position with its offline clearance evidence.
+// The radius and every rendered attribute must come from the runtime slot.
+function withSearchEvidence(id: string, slot: SurnameLabelSlot) {
+  const pool = (generatedSlots.slots as Record<string, SurnameLabelSlot[]>)[
+    id
+  ]!;
+  const matches = pool.filter(
+    (candidate) =>
+      candidate.center.latitude === slot.center.latitude &&
+      candidate.center.longitude === slot.center.longitude &&
+      candidate.rotationDegrees === slot.rotationDegrees &&
+      candidate.oceanDirection === slot.oceanDirection,
+  );
+  expect(matches).toHaveLength(1);
+  const source = matches[0]!;
+  expect(slot).toMatchObject({
+    countryScaleCap: source.countryScaleCap,
+    areaSteradians: source.areaSteradians,
+    layout: source.layout,
+    curvature: source.curvature,
+    landSafe: source.landSafe,
+  });
+  return { ...source, ...slot };
+}
 
 const country = (
   countryId: string,
@@ -107,7 +135,7 @@ describe('surname label slots', () => {
           )!;
           expect(
             isSurnameLabelSlotAllowed(
-              slot,
+              withSearchEvidence(record.id, slot),
               record.id,
               detailedCountries,
               wordmark,
@@ -137,7 +165,7 @@ describe('surname label slots', () => {
         expect(slot, `${country.countryId}:${mode}`).not.toBeNull();
         expect(
           isSurnameLabelSlotAllowed(
-            slot!,
+            withSearchEvidence(country.countryId, slot!),
             country.countryId,
             detailedCountries,
             wordmark,

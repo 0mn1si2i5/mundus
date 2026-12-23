@@ -162,6 +162,51 @@ test('projects Sunline diagnostics through idle globe rotation only when sampled
   );
 });
 
+test('loading Sunline controls preserves the globe size and projected point', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const controls = /\/SunlineControls-[^/]+\.js$/u;
+  await page.route(controls, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  const geometry = () =>
+    globe.evaluate((el) => ({
+      width: el.clientWidth,
+      height: el.clientHeight,
+      point: el.dataset.sunlineSelectedProjectedCenter,
+    }));
+  let initial;
+  try {
+    await Promise.all([
+      page.waitForRequest(controls),
+      page.goto('./?mode=sunline&point=0%2C0&time=2024-03-20T12%3A00Z&v=1'),
+    ]);
+    await expect(globe).toHaveAttribute(
+      'data-sunline-selected-projected-center',
+      /.+/,
+    );
+    await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+    initial = await geometry();
+  } finally {
+    release();
+  }
+  if (testInfo.project.name === 'mobile') {
+    await expect(
+      page.getByRole('button', { name: '展开日照线控件' }),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByRole('slider', { name: /UTC 时间/ })).toBeVisible();
+  }
+  expect(await geometry()).toEqual(initial);
+});
+
 test('resamples Sunline projections once for fixed-time and playback changes', async ({
   page,
 }, testInfo) => {
@@ -178,9 +223,17 @@ test('resamples Sunline projections once for fixed-time and playback changes', a
     /.+/,
   );
   if (testInfo.project.name === 'mobile') {
-    // Expanding the panel shrinks the globe stage; the canvas picks up the new
-    // size a frame later, so take the baseline only after that resample.
+    // Require a new sample after expansion. Initial layout can have
+    // produced an earlier resize with the same reason.
+    const collapsedRevision = Number(
+      await globe.getAttribute('data-sunline-diagnostic-revision'),
+    );
     await page.getByRole('button', { name: '展开日照线控件' }).click();
+    await expect
+      .poll(async () =>
+        Number(await globe.getAttribute('data-sunline-diagnostic-revision')),
+      )
+      .toBeGreaterThan(collapsedRevision);
     await expect(globe).toHaveAttribute(
       'data-sunline-diagnostic-reason',
       'resize',
@@ -394,6 +447,25 @@ test('drives fixed, playing, and live Sunline time in UTC', async ({
   page,
 }, testInfo) => {
   await page.addInitScript(() => {
+    // Watch the direction consumed by the mask shader, independently of
+    // text, diagnostic projections and the throttled address bar.
+    const gl = WebGL2RenderingContext.prototype;
+    const locations = new WeakSet<WebGLUniformLocation>();
+    const directions = new Set<string>();
+    const location = gl.getUniformLocation;
+    const setVector = gl.uniform3f;
+    gl.getUniformLocation = function (program, name) {
+      const result = location.call(this, program, name);
+      if (result && name === 'uSunDirection') locations.add(result);
+      return result;
+    };
+    gl.uniform3f = function (uniform, x, y, z) {
+      if (uniform && locations.has(uniform)) {
+        directions.add([x, y, z].join(','));
+        document.documentElement.dataset.solarSamples = String(directions.size);
+      }
+      setVector.call(this, uniform, x, y, z);
+    };
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
@@ -416,14 +488,26 @@ test('drives fixed, playing, and live Sunline time in UTC', async ({
   await expect(page.getByText('白昼', { exact: true })).toBeVisible();
   await expect(page.getByText('03-20 06:04 UTC')).toBeVisible();
 
+  const samples = async () =>
+    Number(await page.locator('html').getAttribute('data-solar-samples'));
+  await expect.poll(samples).toBeGreaterThan(0);
+  const initialSamples = await samples();
   await timeline.fill('0');
   await expect(page).toHaveURL(/time=2024-03-20T00%3A00Z/);
   await expect(page.getByText('夜晚', { exact: true })).toBeVisible();
 
+  await expect.poll(samples).toBeGreaterThan(initialSamples);
+  const beforePlay = await samples();
   await page.getByRole('button', { name: '播放一天' }).click();
   await expect(page.getByRole('button', { name: '暂停' })).toBeVisible();
   await expect(timeline).not.toHaveValue('0');
+  await expect.poll(samples).toBeGreaterThanOrEqual(beforePlay + 3);
   await page.getByRole('button', { name: '暂停' }).click();
+
+  const paused = new Date(new URL(page.url()).searchParams.get('time')!);
+  await expect(timeline).toHaveValue(
+    String(paused.getUTCHours() * 60 + paused.getUTCMinutes()),
+  );
 
   await page.getByRole('button', { name: '回到此刻' }).click();
   await expect(page).not.toHaveURL(/time=/);

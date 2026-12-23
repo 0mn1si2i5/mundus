@@ -1,0 +1,940 @@
+Mundus · Violent Crime Atlas · 2019–2025; fixed 2022 edition also available.
+
+National homicide rates: United Nations Office on Drugs and Crime, distributed in World Development Indicators, World Bank (CC BY 4.0).
+https://data.worldbank.org/indicator/VC.IHR.PSRC.P5
+World Health Organization 2026 data.who.int, Mortality rate due to homicide (per 100 000 population) [Indicator]. Accessed 7 December 2026. CC BY 4.0 with WHO data terms: https://data.who.int/about/data/terms-and-conditions
+https://data.who.int/indicators/i/60A0E76/361734E
+https://creativecommons.org/licenses/by/4.0/
+Additional national observations: UNdata, UNSD Global SDG Indicators Database, indicator 16.1.1, both sexes, selected years.
+https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_IHR_PSRC&timePeriod=2022&pageSize=4000
+https://data.un.org/Host.aspx?Content=UNdataUse
+Country outlines: Natural Earth 1:50m, public domain; Mundus boundary view. Hatching uses the Mundus disputed-area mask.
+The derived globe vector surfaces are distributed under CC BY-SA 4.0. Local statistics and boundaries retain the specific terms below.
+https://creativecommons.org/licenses/by-sa/4.0/
+Mundus matched administrative codes, simplified geography, aggregated counts where stated, and calculated rates from local populations when necessary.
+
+ARG · Ministerio de Seguridad Nacional, SNIC · Servicio Georef – argentina.gob.ar/georef · IGN
+https://www.datos.gob.ar/dataset/seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos
+SNIC and Servicio Georef: CC BY 4.0.
+Police-recorded intentional homicide victims. The rate and denominator method are published by SNIC. Buenos Aires city uses its citywide rate.
+
+BRA · MJSP / Sinesp VDE · IBGE
+https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023
+Ministério da Justiça e Segurança Pública, Sinesp VDE 2022 (CC BY). Municipal geometry and Census 2022 population: IBGE, federal open data, Decree 8.777/2016.
+Municipal police counts include intentional homicide and femicide. They exclude robbery and assault resulting in death, so their scope differs from the national rate.
+
+BRA · MJSP / Sinesp VDE · IBGE
+https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023
+Ministério da Justiça e Segurança Pública, Sinesp VDE 2022 (CC BY). Municipal geometry and Census 2022 population: IBGE, federal open data, Decree 8.777/2016.
+Municipal police counts include intentional homicide and femicide. They exclude robbery and assault resulting in death, so their scope differs from the national rate.
+
+BRA · Instituto de Segurança Pública do Rio de Janeiro · IBGE
+https://dadosabertos.rj.gov.br/dataset/isp-estatisticas-de-seguranca-publica/resource/143a68fc-8612-4e13-a45e-df530e669b23
+Instituto de Segurança Pública do Rio de Janeiro, municipal police statistics (PDDL 1.0); IBGE census population and boundaries, federal open data.
+Rio police homicide counts already include femicide. Robbery and assault resulting in death are separate. The year follows police registration, and coverage differs from the national rate.
+
+COL · Ministerio de Defensa Nacional (SIEDCO) · DANE · OCHA/HDX
+https://www.datos.gov.co/Seguridad-y-Defensa/HOMICIDIO/m8fd-ahd9/about_data
+Colombian homicide statistics and derived rates: CC BY-SA 4.0. DANE polygons and population redistributed through HDX: CC BY 3.0 IGO.
+Police-recorded intentional homicide, counted by place of the event. Municipalities absent from the event register have no published count here.
+
+MEX · SESNSP · INEGI · CONAPO
+https://www.gob.mx/sesnsp/documentos/historico-de-victimas-y-unidades-robadas
+SESNSP and CONAPO: CC BY 4.0. INEGI Open Use Terms; webrek cartographic processing: MIT, Copyright (c) 2026 webrek.
+State prosecutor counts; Querétaro municipalities use INEGI assault deaths by injury location.
+
+MEX · SESNSP, Víctimas del fuero común 2022 · CONAPO · INEGI
+https://www.gob.mx/sesnsp/documentos/historico-de-victimas-y-unidades-robadas
+SESNSP and CONAPO: CC BY 4.0. INEGI Open Use Terms; webrek cartographic processing: MIT, Copyright (c) 2026 webrek.
+State prosecutor records; victims of intentional homicide and femicide, counted in separate official categories. Midyear projected population.
+
+MEX · INEGI, Estadísticas de Defunciones Registradas 2022 · CONAPO
+https://www.inegi.org.mx/programas/edr/
+INEGI Open Use Terms. CONAPO: CC BY 4.0. webrek cartographic processing: MIT, Copyright (c) 2026 webrek.
+2022 registered assault deaths by municipality of injury. In Querétaro 188/192 people who died there had a usable injury municipality. Nationwide 39.3% lacked one. The 186 victims located in this state match the prosecutor total.
+
+PER · INEI / Comité Estadístico Interinstitucional de la Criminalidad · IGN Perú · OCHA/HDX
+https://www.gob.pe/institucion/inei/informes-publicaciones/8310167-peru-muertes-violentas-asociadas-a-hechos-delictivos-dolosos-2022-2024
+INEI factual statistics: Decreto Legislativo 822, art. 9(d). IGN and OCHA/HDX boundaries: CC BY 3.0 IGO.
+INEI adjusts the national intentional homicide victim total for undercount and allocates it proportionally to local areas. Rates use 2022 midyear provincial populations. Lima combines its 43 districts.
+
+USA · FBI, Crime in the United States 2023, Table 4 (2022 rows) · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI state estimates of murder and nonnegligent manslaughter. Includes estimates for missing agency reports.
+
+USA · FBI, Crime in the United States 2023, Table 4 (2022 rows) · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI violent crime comprises murder and nonnegligent manslaughter, rape, robbery and aggravated assault. Includes estimates for missing agency reports.
+
+AUS · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+AUT · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+BEL · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Belgian open data, NGI/IGN (2014) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+BGR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CAN · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CHE · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CHL · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CRI · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Observatorio del Desarrollo Nacional y Regional, MIDEPLAN, Regiones de planificación (2024); CC BY-SA 4.0. Adapted, reprojected and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CZE · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Czech Office for Surveying (2021) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+DEU · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022. Boundaries: © GeoBasis-DE / BKG (2021), via geoBoundaries; dl-de/by-2-0. Aggregated and simplified. Source documentation: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+DNK · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia Commons (2018) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ESP · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: El Instituto Nacional de Estadstica (2018) via geoBoundaries, National Institute of Statistics (INE) Data License, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+EST · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+FIN · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+GBR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Office for National Statistics, ITL3 (January 2025) BGC V2. Contains OS data © Crown copyright and database right 2025. Contains National Statistics data © Crown copyright and database right 2025. OGL v3.0. Boundaries simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+GRC · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+HRV · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+HUN · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+IRL · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ISL · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ISR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia (2006) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded. The Northern District includes another category in the OECD source and is unavailable here.
+
+JPN · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+KOR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth (2021) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+LTU · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+LVA · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+MLT · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+NLD · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: National Georegister (2022) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+NOR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Kartverket (2022) via geoBoundaries, Creative Commons Attribution 4.0 (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+POL · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Polish Head Office of Geodesy and Cartography (GUGiK), National Register of Boundaries (PRG; reuse for any purpose), via Piotr Patrzyk, polska-geojson (MIT). Aggregated and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+PRT · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Direção-Geral do Território (DGT), Carta Administrativa Oficial de Portugal (CAOP), CC BY 4.0, via nmota/caop_GeoJSON. Aggregated and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ROU · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: World Bank (2017) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SRB · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SVK · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SVN · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+TUR · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database, 2022; OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+FRA · SSMSI / INSEE · IGN / Grégoire David
+https://www.data.gouv.fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales
+Licence Ouverte 2.0
+Police and gendarmerie records by place of offence, including fatal intentional assault. Mayotte uses INSEE’s 2022 population estimate.
+
+IND · National Crime Records Bureau / DataMeet · geoBoundaries
+https://www.ncrb.mha.gov.in/crime-in-india-table-content?year=2022
+Government Open Data License – India / CC BY 2.5 IN
+The UNODC mapping includes murder, culpable homicide not amounting to murder, and dowry deaths. Population projections are reported to the nearest 10,000.
+
+ITA · Istat / Ministero dell’Interno · openpolis
+https://www.istat.it/notizia/bes-dei-territori-edizione-2025/
+CC BY 4.0
+Istat counts each victim of a completed intentional homicide and publishes rates to one decimal place. Sardinia uses the island-wide rate because the provincial series follows older boundaries.
+
+MUS · Adapted from data from Statistics Mauritius · Mauritius Police Force / NDRRMC / OCHA / Natural Earth
+https://statsmauritius.govmu.org/Documents/Statistics/Digests/CJS/Digest_CJS_Yr22_281223.xlsx?download=1
+© Government of Mauritius / CC BY 3.0 IGO / Natural Earth public domain
+Reported victims by district and the 2022 resident census. Rodrigues is listed separately. The homicide table omits the other outer islands.
+
+MYS · Royal Malaysia Police / Department of Statistics Malaysia
+https://open.dosm.gov.my/data-catalogue/sdg_16-1-1
+CC BY 4.0 / Malaysia Open Data License
+The police victim rate uses 2022 mid-year population. Sabah includes Labuan, and Kuala Lumpur includes Putrajaya.
+
+RUS · Rosstat · Roschart / Natural Earth
+https://roschart.ru/dataset/rus-sdg-in-russia-2023-chislo-lic-poterpevshih-ot-prestuplen
+Rosstat open data terms / Natural Earth public domain
+Rosstat’s criminal justice series includes intentional serious injury causing death. Where autonomous districts are shown individually, the surrounding regions use rates excluding them.
+
+ARG-homicide · Ministerio de Seguridad Nacional, SNIC · Servicio Georef – argentina.gob.ar/georef · IGN
+https://www.datos.gob.ar/dataset/seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos
+SNIC and Servicio Georef: CC BY 4.0.
+Police-recorded intentional homicide victims. The rate and denominator method are published by SNIC. Buenos Aires city uses its citywide rate.
+
+AUS-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+AUT-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+BEL-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Belgian open data, NGI/IGN (2014) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+BGR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+BRA-homicide · MJSP / Sinesp VDE 2025 · IBGE
+https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/bancovde-2025.xlsx/@@download/file
+MJSP, Sinesp VDE 2025 (CC BY). IBGE 2025 resident population estimates (SIDRA 6579) and municipal geometry, Brazilian federal open data.
+Municipal police counts include intentional homicide and femicide. They exclude robbery and assault resulting in death, so their scope differs from the national rate.
+
+BRA-homicide · Instituto de Segurança Pública do Rio de Janeiro · IBGE
+https://dadosabertos.rj.gov.br/dataset/isp-estatisticas-de-seguranca-publica/resource/143a68fc-8612-4e13-a45e-df530e669b23
+ISP municipal police records, PDDL 1.0. IBGE 2025 population and boundaries, federal open data.
+ISP lists femicide separately from October 2024. The 2025 numerator adds homicide and femicide victims, excluding robbery and bodily injury resulting in death.
+
+CAN-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CHE-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CHL-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+COL-homicide · Ministerio de Defensa Nacional (SIEDCO) · DANE · OCHA/HDX
+https://www.datos.gov.co/Seguridad-y-Defensa/HOMICIDIO/m8fd-ahd9/about_data
+Colombian homicide statistics and derived rates: CC BY-SA 4.0. DANE polygons and population redistributed through HDX: CC BY 3.0 IGO.
+Police-recorded intentional homicide, counted by place of the event. Municipalities absent from the event register have no published count here.
+
+CRI-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Observatorio del Desarrollo Nacional y Regional, MIDEPLAN, Regiones de planificación (2024); CC BY-SA 4.0. Adapted, reprojected and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+CZE-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Czech Office for Surveying (2021) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+DEU-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series). Boundaries: © GeoBasis-DE / BKG (2021), via geoBoundaries; dl-de/by-2-0. Aggregated and simplified. Source documentation: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+DNK-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia Commons (2018) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ESP-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: El Instituto Nacional de Estadstica (2018) via geoBoundaries, National Institute of Statistics (INE) Data License, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+EST-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+FIN-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+FRA-homicide · SSMSI / INSEE · IGN / Grégoire David
+https://www.data.gouv.fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales
+Licence Ouverte 2.0
+Police and gendarmerie record victims by place of offence, including fatal intentional assault. The denominator is INSEE's 1 January estimate for the same department and year.
+
+GBR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Office for National Statistics, ITL3 (January 2025) BGC V2. Contains OS data © Crown copyright and database right 2025. Contains National Statistics data © Crown copyright and database right 2025. OGL v3.0. Boundaries simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+GRC-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+HRV-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+HUN-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+IND-homicide · NCRB, Crime in India 2023, Tables 1A.1 & 1A.4 · DataMeet / geoBoundaries
+https://www.ncrb.gov.in/uploads/files/TABLE1A4.xlsx
+Government Open Data License – India / CC BY 2.5 IN
+The UNODC mapping includes murder, culpable homicide not amounting to murder, and dowry deaths. Population projections are reported to the nearest 10,000.
+
+IND-homicide · NCRB, Crime in India 2024, Tables 1A.1 & 1A.4 · DataMeet / geoBoundaries
+https://www.ncrb.gov.in/uploads/files/TABLE1A41.xlsx
+Government Open Data License – India / CC BY 2.5 IN
+The UNODC mapping includes murder, culpable homicide not amounting to murder, and dowry deaths. Population projections are reported to the nearest 10,000.
+
+IRL-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ISL-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ISR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: geoBoundaries, Wikimedia (2006) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded. The Northern District includes another category in the OECD source and is unavailable here.
+
+ITA-homicide · Istat / Ministero dell’Interno · openpolis
+https://www.istat.it/notizia/bes-dei-territori-edizione-2025/
+CC BY 4.0
+Istat counts each victim of a completed intentional homicide and publishes rates to one decimal place. Sardinia uses the island-wide rate because the provincial series follows older boundaries.
+
+JPN-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+KOR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth (2021) via geoBoundaries, Public Domain, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+LTU-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+LVA-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+MEX-homicide · SESNSP, Víctimas del fuero común · CONAPO · INEGI
+https://www.gob.mx/sesnsp/documentos/historico-de-victimas-y-unidades-robadas
+SESNSP and CONAPO: CC BY 4.0. INEGI Open Use Terms; webrek cartographic processing: MIT, Copyright (c) 2026 webrek.
+State prosecutor records; victims of intentional homicide and femicide, counted in separate official categories. Midyear projected population.
+
+MLT-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+MYS-homicide · Royal Malaysia Police / Department of Statistics Malaysia
+https://open.dosm.gov.my/data-catalogue/sdg_16-1-1
+CC BY 4.0 / Malaysia Open Data License
+The police victim rate uses mid-year population. Sabah includes Labuan, and Kuala Lumpur includes Putrajaya.
+
+NLD-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: National Georegister (2022) via geoBoundaries, CC0 1.0 Universal (CC0 1.0) Public Domain Dedication, simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+NOR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Kartverket (2022) via geoBoundaries, Creative Commons Attribution 4.0 (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+PER-homicide · INEI / Comité Estadístico Interinstitucional de la Criminalidad · IGN Perú · OCHA/HDX
+https://www.gob.pe/institucion/inei/informes-publicaciones/8310167-peru-muertes-violentas-asociadas-a-hechos-delictivos-dolosos-2022-2024
+INEI factual statistics: Decreto Legislativo 822, art. 9(d). IGN and OCHA/HDX boundaries: CC BY 3.0 IGO.
+INEI adjusts the national intentional homicide victim total for undercount and allocates it proportionally to local areas. Rates use same-year midyear provincial populations. Lima combines its 43 districts.
+
+POL-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Polish Head Office of Geodesy and Cartography (GUGiK), National Register of Boundaries (PRG; reuse for any purpose), via Piotr Patrzyk, polska-geojson (MIT). Aggregated and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+PRT-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Direção-Geral do Território (DGT), Carta Administrativa Oficial de Portugal (CAOP), CC BY 4.0, via nmota/caop_GeoJSON. Aggregated and simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+ROU-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: World Bank (2017) via geoBoundaries, Creative Commons Attribution 4.0 International (CC BY 4.0), simplified.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SRB-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SVK-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+SVN-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+TUR-homicide · OECD · Safety – Regions
+https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4
+OECD (2026), Safety – Regions, OECD Regions, Cities and Local Areas Database (annual series); OECD Terms and Conditions §3. Boundaries: Natural Earth 1:10m 5.1.2, public domain.
+OECD reports the rate per 100,000 people. The published rate may be rounded.
+
+USA-homicide · FBI, Crime in the United States 2024, Table 4 · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI state estimates of murder and nonnegligent manslaughter. Includes estimates for missing agency reports.
+
+USA-homicide · FBI, Crime in the United States 2025, Table 4 · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI state estimates of murder and nonnegligent manslaughter. Includes estimates for missing agency reports.
+
+USA-us-violent · FBI, Crime in the United States 2024, Table 4 · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI violent crime comprises murder and nonnegligent manslaughter, rape, robbery and aggravated assault. Includes estimates for missing agency reports.
+
+USA-us-violent · FBI, Crime in the United States 2025, Table 4 · U.S. Census Bureau
+https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads
+U.S. federal public domain; Census boundaries CC0.
+FBI violent crime comprises murder and nonnegligent manslaughter, rape, robbery and aggravated assault. Includes estimates for missing agency reports.
+
+
+# Crime atlas · Americas · 2022
+
+The atlas uses annual victim rates per 100,000 people. The U.S. domestic violent crime option uses offenses per 100,000. Each map feature retains its source and level. Counts and populations remain available where the upstream table provides them.
+
+## United States
+
+The U.S. state references use the FBI’s September 2024 _Crime in the United States, 2023_, Table 4. The atlas extracts its revised 2022 rows for the 50 states and the District of Columbia. The homicide layer uses murder and nonnegligent manslaughter. The domestic layer uses the published four-offense total of murder and nonnegligent manslaughter, rape, robbery and aggravated assault. The state figures include FBI estimates for incomplete agency returns. Each count divided by the source population reproduces the published rate to its displayed precision. Geometry comes from the Census Bureau’s 2022 state cartographic boundary file at 1:20 million. [FBI annual tables](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads) · [FBI methodology](https://cde.ucr.cjis.gov/LATEST/resources/rcn/methodology/cius/CIUS_Methodology.pdf) · [Census cartographic files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+
+## Colombia
+
+The Ministerio de Defensa Nacional’s SIEDCO dataset records intentional homicide victims by date and municipality of the event. The 2022 register contains 13,536 victims in 820 distinct municipal codes. The denominator comes from DANE’s 2022 municipal population series distributed in OCHA’s humanitarian data archive. Its municipal code column is blank. The build joins department and municipality names together with five reviewed alternative spellings and the longer department name for the islands of San Andrés. It verifies all 1,122 population rows. [Police data and license](https://www.datos.gov.co/Seguridad-y-Defensa/HOMICIDIO/m8fd-ahd9/about_data) · [Official measure](https://www.minjusticia.gov.co/programas-co/politica-criminal/Paginas/SIPC-Tasa-de-Homicidios-Basada-en-reporte-de-homicidios-de-la-Policia-Nacional.aspx) · [DANE population via HDX](https://data.humdata.org/dataset/cod-ps-col)
+
+DANE’s archived municipal boundaries retain the former Mapiripana unit. In 2019 its territory became part of Barrancominas. The build combines the two polygons and uses the 2022 population assigned to Barrancominas. It produces 1,121 municipal or equivalent areas. The 301 areas without a row in the event register have a missing rate. [Administrative divisions](https://data.humdata.org/dataset/cod-ab-col) · [Administrative change](https://www.registraduria.gov.co/IMG/pdf/20230920_resolucion-7730_guainia.pdf#page=2)
+
+## Mexico
+
+The state source is the SESNSP June 2026 edition of its 2022 victim report. The two mutually exclusive categories used here are `Homicidio doloso` and `Feminicidio`. Their totals across the 32 states are 30,986 and 985 victims. Each state uses the sum of its municipal midyear populations in the SGCONAPO projections. Ciudad de México is one unit. [SESNSP reports](https://www.gob.mx/sesnsp/documentos/historico-de-victimas-y-unidades-robadas) · [National open data catalogue](https://www.datos.gob.mx/dataset/groups/incidencia_delictiva) · [SGCONAPO population](https://www.gob.mx/conapo/documentos/reconstruccion-y-proyecciones-de-la-poblacion-de-los-municipios-de-mexico-1990-2040)
+
+INEGI’s 2022 registered deaths release contains 33,287 deaths coded X85–Y09 (assault), including deaths from earlier years registered in 2022. `ent_ocules` and `mun_ocules` give the state and municipality of the injury. Only 20,212 victims (60.7%) have a municipality that matches the official codes. Filling a municipal map across the whole country would seriously undercount victims. The atlas therefore inspects completeness in each state using deaths occurring in the state with a known injury municipality. A municipal layer also has to reconcile with the independent state prosecutor count. Death location is used solely for this completeness check. The numerator on a municipal feature uses the stated place of injury. [INEGI Registered Deaths, 2022](https://www.inegi.org.mx/app/descarga/ficha.html?ag=0&f=csv&tit=1969350) · [INEGI Registered Deaths](https://www.inegi.org.mx/programas/edr/)
+
+Querétaro is the only state passing the 95% completeness threshold and the independent count check. Of 192 people who died in the state, 188 had a known injury municipality. Looking across the country, 186 victims had their injury located in Querétaro, exactly matching the 174 intentional homicides and 12 femicides in the state prosecutor report. Of its 18 municipalities, 16 have at least one victim record and two display a missing rate. The other 31 states use the prosecutor counts. The municipal benchmark cannot identify the true origin of every victim who died elsewhere with a missing injury location.
+
+All 2,475 SGCONAPO municipality codes match the INEGI municipal geometry distributed by webrek. The bound population extraction uses the 2022 column of InfoGobiernos’ 2,475-row reproduction of the SGCONAPO series. The build dissolves municipal geometry for the state-level results. [Municipal population extract](https://infogobiernos.com/datos/poblacion/) · [INEGI geometry processing and source](https://github.com/webrek/mx-geo/tree/02031ccebbf1f49fe7aa0b6ca70d5c4876f004b6)
+
+## Argentina
+
+The Sistema Nacional de Información Criminal publishes the annual number of victims of `Homicidios dolosos` and the victim rate for each department. The state summaries cover 24 jurisdictions and 1,957 victims in 2022. The build uses the official rate directly. SNIC’s provincial projections for the period ending in 2022 are based on INDEC’s 2010–2040 population series. The City of Buenos Aires uses its citywide count and rate. The 15 comuna boundaries are combined. [SNIC department data](https://www.datos.gob.ar/dataset/seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos) · [SNIC provincial data](https://www.datos.gob.ar/dataset/seguridad-snic---provincial-estadisticas-criminales-republica-argentina-por-provincias) · [Population methodology](https://snic.minseg.gob.ar/) · [Servicio Georef](https://www.argentina.gob.ar/georef/descarga-de-la-base-completa)
+
+The 513 polygons cover 512 departments or partidos and the autonomous capital. SNIC supplies 512 usable rates. Chical Co in La Pampa has no rate. The 1,957 victims on the mapped features reconcile to the published national total. Four legacy department codes were aligned by province and exact name for Chascomús, Quilmes, Río Grande and Ushuaia.
+
+## Peru
+
+Annex 14 of INEI's _Muertes violentas asociadas a hechos delictivos dolosos, 2022–2024_ gives the number of intentional homicide victims by place of the event. CEIC cross-checks police and prosecutorial records, adjusts the national number for underreporting and allocates the adjusted total proportionally to departments, provinces and districts. Subnational counts are consequently official estimates. The annex reports 2,879 victims nationally in 2022. [INEI release and Excel annexes](https://www.gob.pe/institucion/inei/informes-publicaciones/8310167-peru-muertes-violentas-asociadas-a-hechos-delictivos-dolosos-2022-2024) · [Estimation method, p. 20](https://cdn.www.gob.pe/uploads/document/file/10223496/8310167-peru-muertes-violentas-asociadas-a-hechos-delictivos-dolosos-2022-2024%282%29.pdf?v=1785423055#page=20)
+
+The atlas uses IGN’s 196 provinces and INEI’s 30 June 2022 province populations on identical UBIGEO codes. Eight provinces have no row in the homicide annex and retain a missing value. Explicit zeroes in the annex are preserved. Lima Metropolitana uses its whole province, including its 43 districts. Some other provincial capitals also extend across multiple districts. Rates calculated for provinces of at least 100,000 people reproduce INEI’s independently published Annex 15. [Midyear populations](https://www.gob.pe/institucion/inei/informes-publicaciones/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2025) · [IGN boundaries via OCHA/HDX](https://data.humdata.org/dataset/cod-ab-per)
+
+## Rebuild
+
+`scripts/crime/americas-sources.json` pins the SHA-256 of every input. The FBI endpoint resolves a short-lived source URL. The build pins the exact annual workbook inside its ZIP. Mexico’s geometry is assembled deterministically from 32 JSON files pinned to one Git commit. Original downloads stay in the supplied cache directory. After fetching, the build runs offline.
+
+```sh
+python3 scripts/crime/americas-fetch.py --cache /tmp/mundus-crime-input/americas USA COL MEX ARG PER
+uv run --script scripts/crime/americas.py --cache /tmp/mundus-crime-input/americas --layers /tmp/mundus-crime-layers USA COL MEX ARG PER
+```
+
+## Reuse and attribution
+
+- U.S. FBI data are U.S. federal government work. U.S. Census Bureau cartographic data are in the public domain.
+- Colombian homicide statistics and derivative rates are released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), attributed to Ministerio de Defensa Nacional. The Colombian statistical and geographical archive is attributed to Departamento Administrativo Nacional de Estadística and OCHA/HDX under [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+- Mexico’s SESNSP and SGCONAPO publish under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fuente: INEGI, Estadísticas de Defunciones Registradas 2022 and Marco Geoestadístico. Mundus selected cause and location fields, calculated rates and dissolved geometries under [INEGI’s Open Use Terms](https://www.inegi.org.mx/inegi/terminos.html). The webrek processing is distributed under the MIT License, copyright (c) 2026 webrek. [Original license](https://github.com/webrek/mx-geo/blob/02031ccebbf1f49fe7aa0b6ca70d5c4876f004b6/LICENSE)
+- Argentina’s SNIC figures and IGN boundaries processed by Servicio Georef are attributed to their publishers under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mundus joined the records and combined the capital’s geometries. [Georef terms](https://www.argentina.gob.ar/georef/condiciones-de-uso-y-licencia)
+
+- For Peru, the extracted factual figures are attributed to INEI, Ministerio Público and Policía Nacional del Perú. Article 9(d) of Peru’s copyright statute covers simple facts and data. The geometry is attributed to Instituto Geográfico Nacional and OCHA/HDX under CC BY 3.0 IGO. Mundus joined the statistics, calculated provincial rates and simplified shared boundaries. [Decreto Legislativo 822, art. 9](https://www.bnp.gob.pe/documents/marcolegal/dec_leg822.pdf#page=6) · [HDX license](https://creativecommons.org/licenses/by/3.0/igo/)
+
+## webrek license notice
+
+```text
+MIT License
+
+Copyright (c) 2026 webrek
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Este paquete incluye datos geográficos de Natural Earth
+(https://www.naturalearthdata.com/), que son de dominio público.
+Las claves (CVE_ENT) y la nomenclatura de estados provienen de INEGI.
+```
+
+
+# Brazil municipal homicide rates, 2022
+
+The numerator counts victims in the police categories _homicídio doloso_ and _feminicídio_. Federal submissions report these separately. Robbery resulting in death (_latrocínio_), bodily injury resulting in death, attempts and deaths during police intervention have their own definitions and are excluded. States can revise their police records and coding practices differ. The national UNODC indicator and this municipal police measure have different coverage. [Federal classifications and state reporting notes](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023) · [Ministry's national public-security statistics](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica)
+
+The UN definition (ICCS 0101) includes killings committed with intent to cause death **or serious injury**, including serious assault with a fatal outcome. Brazilian Penal Code art. 129 §3 defines bodily injury resulting in death without intent to kill or acceptance of that outcome; it does not establish that the injury intended was serious in every case. Art. 157 §3 II records death resulting from violence during a robbery. The municipal workbook gives separate totals for these offences but lacks case-level intent. Adding every death in both categories would mix qualifying and potentially non-qualifying deaths. The two-category municipal measure can therefore omit killings within the international definition. [UNODC ICCS, entry 0101](https://www.unodc.org/documents/data-and-analysis/statistics/crime/ICCS/ICCS_English_2016_web.pdf) · [Brazilian Penal Code, arts. 129 and 157](https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm)
+
+## Municipal returns
+
+The federal Sinesp VDE workbook records monthly submissions from each state. Mundus selects the state returns (`abrangencia = Estadual`) and victim counts (`total_vitima`). Both selected offences must have twelve valid monthly returns. A zero is displayed only when those records explicitly report zero victims in total. The build keeps records with unknown municipality separate and excludes unlocatable victims from municipal numerators. If a state-month assigns all locally reported victims to unknown geography, its annual municipal rates stay unavailable. Police and federal-highway-police returns cover different reporting systems.
+
+All 5,570 municipal units have a complete 2022 return. The mapped numerator is 39,632 victims, and 1,799 places explicitly recorded zero. Three additional Sinesp victims in Roraima lack a municipality.
+
+The population is the resident population on the reference date of the 2022 IBGE census (SIDRA table 4714, variable 93). The national boundary release uses IBGE’s intermediate geometry resolution to preserve urban shorelines. The seven-digit IBGE geography codes join 5,570 published census places to 5,570 polygons in the IBGE least-detailed municipal boundary service. The rate is the annual victim count divided by census residents, multiplied by 100,000. The names of places in different states are kept distinct. [IBGE table 4714](https://sidra.ibge.gov.br/tabela/4714) · [IBGE municipal data and geometry documentation](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html) · [IBGE map service](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3)
+
+Names in the Sinesp workbook are matched by state after normalising case, punctuation and diacritics. Federal municipality registers document alternate spellings for Barão de Monte Alto, MG (3105509), Santo Antônio do Leverger, MT (5107800), Açu, RN (2400208), Arês, RN (2401206), São Luiz, RR (1400605), and Gracho Cardoso, SE (2802601). These records have explicit code correspondences. [Federal municipality-code register](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/sistema-integrado-de-informacoes-sobre-desastres/s2id_20260428.pdf) · [Federal register for Sergipe](https://www.gov.br/sudene/pt-br/centrais-de-conteudo/listapndrsudene-pdf) · [IBGE municipal codes](https://www.ibge.gov.br/explica/codigos-dos-municipios.php)
+
+The Federal District has a single municipality-equivalent in the IBGE census, Brasília. Its police returns contain 33 separately reported entries for the same location per category and month. For each of the 24 cells the build checks all 33 entries before summing. The resulting 279 victims also appear in the Brazilian Forum on Public Safety's annual report, table 4. [Brazilian Yearbook of Public Safety 2024](https://a.storyblok.com/f/134103/x/aabd05a798/anuario-brasileiro-de-seguranca-publica-2024.pdf)
+
+## Rio de Janeiro
+
+Rio de Janeiro's federal submission maps additional state titles, including findings of bodies, into its homicide category. For the state's 92 municipalities, Mundus uses the dedicated homicide-victim column (`hom_doloso`) of the Instituto de Segurança Pública (ISP) municipal series. For 2022, ISP includes femicide in this column. The source uses the month the police report was registered, and its 1,104 municipal returns sum to 3,059 victims in 2022. The adapter pins a byte-identifiable public copy of the ISP file and reads only the 2022 columns and rows. [ISP release and PDDL terms](https://dadosabertos.rj.gov.br/dataset/isp-estatisticas-de-seguranca-publica/resource/143a68fc-8612-4e13-a45e-df530e669b23) · [ISP femicide counting note](https://www.ispdados.rj.gov.br/Arquivos/feminicidio_tabela.pdf) · [ISP methodology](https://www.ispdados.rj.gov.br/Arquivos/MetodologiaParaDivulgacaoDosDo.pdf) · [Archived ISP CSV](https://github.com/Pedrouivo/PCAeClusters_dados_de_criminalidade_RJ/tree/4c5045e4c831fb5c16b4e1464f350dba64b20c9f)
+
+## Reuse and rebuild
+
+The Ministry of Justice and Public Security (MJSP) lists the Sinesp VDE dataset as Creative Commons Attribution. The Rio de Janeiro open-data catalogue lists the ISP series under the Open Data Commons Public Domain Dedication and Licence (PDDL). Instituto Brasileiro de Geografia e Estatística (IBGE) supplies the census and map denominators/geometry under the Brazilian federal open-data reuse policy. Mundus selects annual counts, computes the rates and simplifies the geography for rendering. [MJSP dataset licence](https://dados.mj.gov.br/dataset/sistema-nacional-de-estatisticas-de-seguranca-publica/resource/e9d6cc2b-33f1-468d-ab09-9aa8303c2eba) · [IBGE open-data plan](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf) · [Brazilian federal open-data decree, arts. 2–4](https://www.presidencia.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm)
+
+```sh
+python3 scripts/crime/brazil.py --cache /tmp/mundus-crime-input/brazil --output /tmp/mundus-crime-layers/americas/BRA.json
+```
+
+The script uses the Python standard library and validates the SHA-256 of each input before producing a layer. [2022 federal workbook](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/bancovde-2022.xlsx/@@download/file)
+
+## Latest municipal records
+
+For 2025, the same two federal victim categories and completeness checks are matched to annual IBGE municipal resident estimates (SIDRA 6579, variable 9324). The 2022 geometry predates Boa Esperança do Norte. Its two source municipalities, Sorriso and Nova Ubiratã, retain the 2022 observations that match their mapped territory. The other 5,568 mapped areas have 2025 records. [MJSP 2025 workbook](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/bancovde-2025.xlsx/@@download/file) · [IBGE 2025 population](https://sidra.ibge.gov.br/tabela/6579) · [IBGE account of the territorial change](https://educa.ibge.gov.br/criancas/voce-sabia/22741-novo-municipio.html)
+
+For Rio de Janeiro in 2025 the ISP municipal file reports 2,844 homicide victims and 105 femicide victims across 92 municipalities with all twelve months present. ISP separated femicide from the homicide column in October 2024. The 2025 adapter adds both columns once. State publications and municipal extracts can reflect different revisions. [ISP classifications](https://www.ispdados.rj.gov.br/MetodologiaAgregacao.html) · [Archived 2025 municipal series](https://raw.githubusercontent.com/FilipeSousa212/mapa-risco-carga-rj/791b0a5d804f9daad41427f0d4cdc3b90f352af5/data/BaseMunicipioMensal.csv)
+
+```sh
+python3 scripts/crime/brazil_years.py --cache /tmp/mundus-crime-input/brazil-latest --output /tmp/mundus-crime-layers/latest/BRA-homicide.json
+```
+
+
+# OECD regional homicide figures for 2022
+
+OECD published a 2022 intentional-homicide rate for at least one genuinely subnational reporting area in 40 countries in the Safety – Regions release used here. The adapter supplies 1,633 polygons, of which 1,575 have usable rates. A dedicated national adapter can supply a more detailed geography in the exhibit.
+
+The measure is `HOMIC`, total sex and age, annual, cases per 100,000 people (`CS_10P5PS`). These are the rates reported by OECD. Publication precision varies. A displayed zero can be a rounded rate. Rates are neither reconstructed from rounded values nor added across areas. OECD territorial levels 2 and 3 (TL2, TL3) describe the reporting geography, which can be a statistical grouping of administrative units.
+
+- **TL3 (30 countries)** — Belgium, Bulgaria, Costa Rica, Croatia, Czechia, Denmark, Estonia, Finland, France, Germany, Hungary, Ireland, Italy, Japan, Korea, Latvia, Lithuania, Malta, the Netherlands, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Switzerland, Türkiye and the United Kingdom.
+- **TL2 (10 countries)** — Australia, Austria, Canada, Chile, Colombia, Greece, Iceland, Israel, Mexico and the United States. Mexico's smaller OECD reporting areas group municipalities. Its TL2 pack covers all 32 federal entities. An available municipal source takes priority.
+- **Missing** — An area with no 2022 observation, or without a verified correspondence between the source boundary and the OECD region, stays uncoloured. Some boundaries use a different reference year. The 2025 UK definitions, for example, give 182 ITL3 areas, of which 149 have matching 2022 rates. Israel's Northern District carries OECD flag W (includes data from another category) and stays uncoloured. Whole-country-equivalent OECD regions are excluded.
+
+## Input and attribution
+
+OECD (2026), _Safety – Regions_, OECD Regions, Cities and Local Areas Database, 2022 observations, accessed 7 December 2026. Dataset version 2.4. OECD's database terms govern the rates. [Dataset](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4) · [OECD terms, section 3](https://www.oecd.org/en/about/terms-conditions.html) · [OECD territorial grid correspondence](https://webfs-cfe.oecd.org/files/.Stat/region/OECD%20Territorial%20correspondence%20-%20TL2024c.xlsx)
+
+Each country pack carries its original boundary credit, publisher link and reuse terms. Source URLs and SHA-256 hashes are in `scripts/crime/oecd-boundaries.json`. The map dissolves, simplifies and reprojects boundaries as needed.
+
+- Natural Earth 1:10m, v5.1.2, public domain. The Korean layer uses Natural Earth through geoBoundaries. [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/)
+- The geoBoundaries gbOpen snapshot supplies boundaries from the Belgian open-data catalogue (CC0), ČÚZK (CC BY 4.0), Wikimedia/geoBoundaries (Denmark and Israel, public domain), Spain's INE (INE data reuse terms), ISTAT (CC BY 3.0), the Dutch National Georegister (CC0), Kartverket (CC BY 4.0) and the World Bank (Romania, CC BY 4.0). The Spanish island groups are built from identifiable parts of three province geometries. [Pinned geoBoundaries release and source metadata](https://github.com/wmgeolab/geoBoundaries/tree/8ce2700661a28ee944350e2b329bbabb58d2ff83/releaseData/gbOpen) · [Spain's INE terms](https://www.ine.es/ss/Satellite?L=0&c=Page&cid=1254735849170&p=1254735849170&pagename=Ayuda%2FINELayout)
+- Germany uses © GeoBasis-DE / BKG (2021), via geoBoundaries, dl-de/by-2-0. Parts of the same district are dissolved, including detached islands and coastal areas. [BKG](https://www.bkg.bund.de/) · [BKG source documentation](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Data licence Germany, attribution 2.0](https://www.govdata.de/dl-de/by-2-0)
+- The UK uses Office for National Statistics, ITL3 (January 2025) BGC V2. Contains OS data © Crown copyright and database right 2025. Contains National Statistics data © Crown copyright and database right 2025. [ONS boundary dataset](https://geoportal.statistics.gov.uk/datasets/ons::international-territorial-level-3-january-2025-boundaries-uk-bgc-v2/about) · [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
+- Poland's GUGiK National Register of Boundaries (PRG) permits reuse for any purpose. Piotr Patrzyk's MIT-licensed GeoJSON conversion supplies 380 powiat boundaries that are grouped into 73 reporting regions. [PRG](https://www.geoportal.gov.pl/en/data/national-register-of-boundaries/) · [Conversion and licence](https://github.com/ppatrzyk/polska-geojson/tree/74a22f97cf822aa1cb49802c1700ccb8b6340eca)
+- Portugal's Direção-Geral do Território, Carta Administrativa Oficial de Portugal (CAOP), CC BY 4.0. The adapter dissolves all 308 municipalities into 26 reporting regions, including Madeira and the Azores. [DGT dataset and terms](https://dados.gov.pt/pt/datasets/unidades-administrativas/) · [GeoJSON conversion](https://github.com/nmota/caop_geojson/tree/a13791dd9639304a9f033789b391420ee6684afd/)
+- Costa Rica uses the Observatorio del Desarrollo Nacional y Regional, MIDEPLAN, _Regiones de planificación_ (2024). The six planning regions share the OECD definitions. Their adapted boundary collection retains CC BY-SA 4.0. [MIDEPLAN maps](https://sites.google.com/expedientesmideplan.go.cr/odnr/mapas-y-recursos) · [MIDEPLAN licence](https://sites.google.com/expedientesmideplan.go.cr/odnr/licencia-de-uso) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Rebuild
+
+```sh
+uv run scripts/crime/oecd.py --cache /tmp/mundus-crime-input/oecd --output /tmp/mundus-crime-layers/oecd
+```
+
+The source crosswalk in `scripts/crime/oecd-regions.tsv` lists the precise geometry IDs and constituent units for each published region. The adapter joins those identifiers, checks that no geometry is assigned twice and validates the SHA-256 hashes of the original boundaries. OECD SDMX does not promise row order, so its hash covers the sorted country, level, region code, label, rate and status tuples in the selected release. The build stops when those records change.
+
+### Polish GeoJSON conversion licence
+
+```text
+MIT License
+
+Copyright (c) 2019 Piotr Patrzyk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+
+# Regional crime observation years
+
+The atlas retains each reporting unit in the reviewed geography. A dated record can update its rate only when its indicator and territory match. The US violent-crime series has its own observations and FBI offence definition. The year selection and national data sources are described in [crime-years.md](crime-years.md).
+
+| Reporting units              | Dated records used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OECD TL2 and TL3 territories | Annual Safety – Regions, release 2.4. The country, territorial level and region ID must all match the reviewed crosswalk. Only annual, all-age, both-sex homicide rates per 100,000 with normal observation status enter the series. West Kent's negative correction in 2019 cannot serve as an incidence rate. National-adapter geometries retain their own sources. [OECD Data Explorer](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=2.4)                                                                                                   |
+| Argentina                    | SNIC department and province tables through 2025. A departmental year must reconcile with its published province total and have at most 5% of victims unallocated. The Buenos Aires city geometry uses the citywide rate. [SNIC](https://www.datos.gob.ar/dataset/seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos)                                                                                                                                                                                                                                            |
+| Colombia                     | SIEDCO completed calendar years 2023–2025 joined by DIVIPOLA municipal code to same-year DANE population projections from OCHA/HDX. Missing municipal event rows remain unavailable for that year. The original Barrancominas geometry includes Mapiripana, which has zero population in each denominator table. Riosucio in Chocó retains its matched 2022 observation because Nuevo Belén de Bajirá subsequently split from its territory. [SIEDCO](https://www.datos.gov.co/Seguridad-y-Defensa/HOMICIDIO/m8fd-ahd9/about_data) · [Population projections](https://data.humdata.org/dataset/cod-ps-col) |
+| France                       | Annual SSMSI department victim counts through 2025 divided by the INSEE 1 January total population of the same department and year, including Mayotte. Each department is joined by official code. [SSMSI](https://www.data.gouv.fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales) · [INSEE](https://www.insee.fr/fr/statistiques/8721456)                                                                                                                                                                    |
+| India                        | NCRB publishes murder, culpable homicide not amounting to murder, and dowry-death victims for all 36 states and union territories. In 2024 the report combines offences under IPC and its successor BNS. The sums of the three victim columns are 38,996 for 2023 and 37,985 for 2024. Both years use table 1A.1 midyear population projections. [2024 victim table](https://www.ncrb.gov.in/uploads/files/TABLE1A41.xlsx) · [2024 population](https://www.ncrb.gov.in/uploads/files/TABLE1A12.xlsx)                                                                                                       |
+| Italy                        | Istat BesT 2025 provincial time series through 2023. Published dashes mean zero. Sardinia uses its region-wide series to match the island geometry. [Istat](https://www.istat.it/notizia/bes-dei-territori-edizione-2025/)                                                                                                                                                                                                                                                                                                                                                                                 |
+| Malaysia                     | DOSM SDG 16.1.1 state rates through 2024. Sabah with Labuan and Kuala Lumpur with Putrajaya enter only during years where the source groups those territories. [DOSM](https://open.dosm.gov.my/data-catalogue/sdg_16-1-1)                                                                                                                                                                                                                                                                                                                                                                                  |
+| Mexico                       | SESNSP's 32 state victim totals for intentional homicide and femicide reconcile with the national count. The 31 state polygons use those totals and CONAPO's same-year midyear populations through 2025. Querétaro retains its existing municipal observations. [SESNSP](https://www.gob.mx/sesnsp/documentos/historico-de-victimas-y-unidades-robadas)                                                                                                                                                                                                                                                    |
+| Peru                         | INEI tables C.14 and C.15 in its 2022–2024 report. Provincial annual counts reconcile with 2,879, 3,126 and 3,426 nationally. Use the corresponding year's midyear population, checking local rates against published values where supplied. Lima covers its 43 districts. [INEI](https://www.gob.pe/institucion/inei/informes-publicaciones/8310167-peru-muertes-violentas-asociadas-a-hechos-delictivos-dolosos-2022-2024)                                                                                                                                                                               |
+| United States                | FBI Table 4 includes estimates for all 50 states and the District of Columbia. Use the 2024 edition for its revised 2023 observations and the 2025 edition for 2024 and 2025. The FBI separately reports murder and nonnegligent manslaughter, and the four-offence violent-crime total. Verify every rate against the table's count and same-year estimated population to its published rounding. [Crime Data Explorer](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads)                                                                                                                         |
+
+## Rebuild
+
+Build the base layers described in [crime-atlas.md](crime-atlas.md), then run the regional year importer in an environment with openpyxl 3.1.5.
+
+```sh
+uv run --script scripts/crime/regional_years.py \
+  --input /tmp/mundus-crime-input --layers /tmp/mundus-crime-layers
+```
+
+The importer verifies the additional snapshots in `scripts/crime/regional-year-sources.json` and reuses reviewed inputs for the other adapters. OECD does not guarantee response order, so the pin covers the header and sorted decoded CSV records. FBI hashes cover the selected spreadsheet member in the publisher's signed ZIP download. Raw inputs remain in the external cache.
+
+The generated `latest/index.json` lists the importer’s country and metric packs. Each pack maps the existing polygon ID to annual observations with rate, year and source. Witnessed zero counts or rates remain available. An absent observation contributes no value for that year. The base year stays available during selection. No annualised partial-year data or national rates enter these local series.
+
+
+# Regional homicide sources for 2022
+
+The observation uses completed intentional homicide victims during January–December 2022. An area can carry the reporting agency’s own rate per 100,000 or a rate calculated from victim counts and the 2022 population of the same territory. The publisher’s reported precision is retained. Counts and denominators are displayed only when supplied individually.
+
+## France
+
+The Ministerial Statistical Service for Internal Security (SSMSI) records victims in the year police or gendarmerie registered the offence, in the department where the offence occurred. The filter selects `Homicides` and `Victime`. The series includes fatal intentional assault. All 101 metropolitan and overseas departments have a value, totalling 958 victims in the pinned extract. The commune file does not publish this indicator. The denominator is INSEE’s 2022 population in the department file, except in Mayotte, where that file still supplies a 2017 figure. Mayotte instead uses INSEE’s estimate of 299,350 on 1 January 2022. Ain records 9 victims among 671,289 residents and Rhône records 22 among 1,907,982. [SSMSI dataset and methods](https://www.data.gouv.fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales) · [2022 department rows](https://tabular-api.data.gouv.fr/api/resources/2b27a675-e3bf-41ef-a852-5fb9ab483967/data/?indicateur__exact=Homicides&annee__exact=2022&page_size=110) · [INSEE Mayotte estimate](https://www.insee.fr/fr/statistiques/6531991)
+
+Boundaries come from IGN ADMIN EXPRESS COG 2018 with names and codes from INSEE’s 2018 official geographic code, converted and simplified by Grégoire David. All 101 codes join to the 2022 series. The data and boundaries use France’s Open Licence 2.0. [Boundary snapshot](https://github.com/gregoiredavid/france-geojson/tree/5d34ee6d0140c29f785fdb047d9329f1aab58833) · [Etalab Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)
+
+## India
+
+The National Crime Records Bureau (NCRB), Ministry of Home Affairs, reports separate incidence, victim and cleared-case columns in _Crime in India 2022_, table 1A.4. The UNODC country metadata maps India’s intentional homicide series to murder, culpable homicide not amounting to murder, and dowry deaths. The three official victim columns record 29,356, 4,258 and 6,516 victims respectively, reconciling to 40,130. Table 1A.1 supplies the 2022 projected midyear population for the same 28 states and eight union territories, in units of 100,000 rounded to one decimal place. NCRB’s metropolitan publications cover selected large cities and use populations from the 2011 census. [NCRB 2022 tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content?year=2022) · [NCRB victim workbook](https://www.ncrb.mha.gov.in/uploads/nationalcrimerecordsbureau/custom/1701860903TABLE1A4.xlsx) · [NCRB population workbook](https://www.ncrb.mha.gov.in/uploads/nationalcrimerecordsbureau/custom/1701860481TABLE1A1.xlsx) · [UNODC country mapping, India](https://dataunodc.un.org/sites/dataunodc.un.org/files/metadata_intentional_homicide.pdf)
+
+The NCRB tables are published through India’s government open data programme. State and union territory geometry is credited to the DataMeet India community via geoBoundaries. The boundary catalogue labels the reference year as 2011, although the features include Ladakh and the merged Dadra and Nagar Haveli and Daman and Diu. The builder checks all 36 actual shapes against the 2022 reporting areas. It uses an explicit mapping for two spelling differences. [NCRB open data publisher](https://data.gov.in/ministrydepartment/National%20Crime%20Records%20Bureau%20%28NCRB%29) · [Government Open Data License – India](https://www.meity.gov.in/static/uploads/2024/02/Gazette-Notification_OpenDataLicense_13.02.2017.pdf) · [DataMeet state map](https://projects.datameet.org/maps/states/) · [geoBoundaries metadata](https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/) · [CC BY 2.5 India](https://creativecommons.org/licenses/by/2.5/in/)
+
+## Italy
+
+Istat’s _Bes dei territori_, 2025 edition, supplies the 2022 total-sex rate for completed intentional homicide in the Ministry of the Interior’s SDI police register. Indicator `07SIC001P` is reported to one decimal per 100,000. Istat’s 2022 methodology, page 8, establishes that a multi-victim event contributes one homicide for each person killed. A dash in the workbook denotes no occurrences. Agrigento reports 2.9 and Enna reports zero. The district indicator publishes rates without the underlying numerator and denominator. [Istat provincial dataset](https://www.istat.it/notizia/bes-dei-territori-edizione-2025/) · [2022 counting methodology](https://www.istat.it/wp-content/uploads/2023/11/Vittime-di-omicidio-2022.pdf#page=8) · [Istat table conventions](https://www.istat.it/wp-content/uploads/2025/05/RA-2025-volume-integrale.pdf#page=9)
+
+The layer covers 102 province-sized territories outside Sardinia plus one observation for all of Sardinia. Metropolitan cities cover the wider province-sized area, and Valle d’Aosta is a region equivalent to a single province. Sardinia’s four provincial series follow the boundaries in force up to December 2005. The 2022 regional rate of 0.8 therefore applies to the island region. Istat publishes city detail for provincial capitals only. Istat owns the administrative boundaries, which openpolis distributes as GeoJSON. Both the Istat series and boundaries use CC BY 4.0. [Istat legal notice](https://www.istat.it/note-legali/) · [openpolis geometry snapshot](https://github.com/openpolis/geojson-italy/tree/4cbabcf507f5de7276dfceadcf7a31ad0f13ea0d) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Malaysia
+
+The Department of Statistics Malaysia’s OpenDOSM catalogue computes SDG 16.1.1 from individual Royal Malaysia Police records using the matching midyear population. In 2022, its coverage expanded to all recorded intentional homicide victims. Both-sex observations cover 14 disjoint reporting areas. Sabah includes Labuan and Kuala Lumpur includes Putrajaya. The builder joins the 16 official shapes into those 14 areas, keeps the published precision and preserves Perlis’s explicit zero. The separate district crime series reports criminal cases. [OpenDOSM SDG 16.1.1 and licence](https://open.dosm.gov.my/data-catalogue/sdg_16-1-1) · [District statistics](https://open.dosm.gov.my/data-catalogue/crime_district)
+
+The rate series credits the Royal Malaysia Police and the Department of Statistics Malaysia under CC BY 4.0. The government’s official state boundaries come from the Department of Statistics Malaysia under its Open Data License, which permits adaptation and redistribution with attribution. [Official geometry snapshot](https://github.com/dosm-malaysia/data-open/blob/b057365ccbf26cbe3db1c043668f6a0efe811cb2/datasets/geodata/administrative_1_state.geojson) · [Malaysia Open Data License](https://github.com/dosm-malaysia/data-open/blob/b057365ccbf26cbe3db1c043668f6a0efe811cb2/LICENSE.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Mauritius
+
+Adapted from data from Statistics Mauritius. The Mauritius Police Force and Statistics Mauritius publish Table 17 in the 2022 _Digest of Crime, Justice and Security Statistics_. Its intentional homicide row counts victims for the nine districts of Mauritius island and for Rodrigues. The row totals 29 victims. A single offence can have multiple victims. The denominator is the both-sex, all-ages, resident population in Census 2022 Volume II, Table D1. The ten published areas total 1,233,097 residents. Port Louis recorded 7 victims among 106,332 residents. Rodrigues recorded zero among 43,604 residents. Agaléga has no separate count. Saint Brandon has no separate count or polygon in the selected island boundary source. The population census also contains smaller places, while the victim publication stops at district level. © Government of Mauritius. [Statistics Mauritius crime workbook](https://statsmauritius.govmu.org/Documents/Statistics/Digests/CJS/Digest_CJS_Yr22_281223.xlsx?download=1) · [2022 population census, Volume II](https://statsmauritius.govmu.org/Documents/Census_and_Surveys/Census2022/HPC_TR_Vol2_Demography_Yr22.xlsx?download=1) · [Statistics Mauritius copyright notice](https://statsmauritius.govmu.org/Documents/Homepage/SM_Copyright_Notice.pdf) · [Government portal copyright](https://statsmauritius.govmu.org/Pages/CopyrightNotice.aspx)
+
+The nine district geometries come from the Mauritius National Disaster Risk Reduction and Management Centre, 2018. Statistics Mauritius supplied the boundaries to the UN Office for the Coordination of Humanitarian Affairs (OCHA), which cleaned the topology and distributed the Common Operational Dataset through the Humanitarian Data Exchange. The layer uses those nine district records under CC BY 3.0 IGO. Natural Earth supplies the public-domain outlines of Rodrigues and Agaléga. Three outer-island shapes carrying a separate third-party credit in the OCHA shapefile are excluded from the build. [OCHA and Statistics Mauritius dataset](https://data.humdata.org/dataset/cod-ab-mus) · [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/) · [Natural Earth boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) · [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/)
+
+## Russia
+
+The Russian Federal State Statistics Service (Rosstat) publishes victim counts and rates for 2022 in _Sustainable Development Goals in the Russian Federation_, 2023 edition, SDG 16.1.1. Its criminal justice series includes intentional serious injury resulting in death and lethal acts under the terrorism and public-official provisions enumerated in the report. The build uses the independent Roschart CSV transcription of the statistical annex. The recorded national total in that release was 9,366. The 83 mapped subjects sum to 9,017 victims. Moscow city reports 220 victims and a rate of 1.74 per 100,000. Moscow Oblast reports 440 and 5.66. The workbook publishes counts and rates separately. The builder retains both and leaves the denominator undisplayed. The internationally recognised Russian territory determines the map extent. Crimea and Sevastopol are excluded. Arkhangelsk and Tyumen use the entries excluding their separately mapped autonomous districts. [Rosstat 2023 report, SDG 16.1.1](https://eng.rosstat.gov.ru/storage/mediabank/SDG_Russia_2023_ENG.pdf#page=89) · [Roschart transcription and download](https://roschart.ru/dataset/rus-sdg-in-russia-2023-chislo-lic-poterpevshih-ot-prestuplen) · [Rosstat open data terms](https://rosstat.gov.ru/opendata/) · [Roschart terms](https://roschart.ru/en/terms)
+
+Natural Earth supplies the boundaries in the public domain. The builder corrects the exchanged source codes for Moscow city and Moscow Oblast and the duplicate English label on the Altai Krai polygon. The geographic cross-check used the city centres of Moscow, Barnaul and Gorno-Altaysk. The small unnamed unassigned polygon is omitted. [Natural Earth geometry distribution](https://www.arcgis.com/home/item.html?id=91acfea473e34eada8856c6505f171f7) · [Natural Earth public domain](https://www.naturalearthdata.com/about/terms-of-use/)
+
+## Other inspected sources
+
+| Area                         | Finding for the 2022 layer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| South Africa                 | The South African Police Service publishes calendar quarters by station. Its website has a copyright notice and provides no dataset redistribution licence. The University of Cape Town DataFirst release grants CC BY for the annual files, whose reporting year runs April–March. [SAPS quarters](https://www.saps.gov.za/services/crimestats.php) · [SAPS terms](https://www.saps.gov.za/disclaimer.php) · [UCT DataFirst](https://www.datafirst.uct.ac.za/dataportal/index.php/catalog/1012)                                                                                                             |
+| Uganda and Kenya             | Uganda’s 2022 provincial and district police tables count homicide cases. Kenya’s published 2022 SDG rate is national. [Uganda Police Force](https://upf.go.ug/wp-content/uploads/2025/01/OFFICIAL-ANNUAL-CRIME-REPORT-2022-Web-Version.pdf#page=39) · [Kenya SDG 16.1.1](https://kenya-sdg.github.io/16-1-1/)                                                                                                                                                                                                                                                                                               |
+| Indonesia and Pakistan       | The national agencies publish local police reports of homicide cases. Multiple deaths can share one case. [Indonesia BPS](https://www.bps.go.id/en/statistics-table/2/MTMwNiMy/number-of-homicide-) · [Pakistan Bureau of Statistics](https://www.pbs.gov.pk/docs/social-statistics/)                                                                                                                                                                                                                                                                                                                        |
+| Philippines                  | The regional SDG table measures victims of the specific aggravated offence of murder. Philippine law also defines homicide as a separate offence. [PSA OpenSTAT indicator](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3I__G16/0013I3C1611.px/)                                                                                                                                                                                                                                                                                                                                                        |
+| Armenia and Kazakhstan       | The official SDG extracts provide national results disaggregated by sex and age. Their CSV schemas do not include reporting area. [Armenia CSV](https://armstat.github.io/sdg-data-armenia/prod/en/data/16-1-1.csv) · [Kazakhstan CSV](https://kazstat.github.io/sdg-data-kazstat/en/data/16-1-1.csv)                                                                                                                                                                                                                                                                                                        |
+| Australia and New Zealand    | Australia’s National Homicide Monitoring Program uses July–June years. The ABS calendar-year headline combines murder, attempted murder and manslaughter. The New Zealand Police local victimisation series excludes homicide and related offences. [Australian Institute of Criminology](https://www.aic.gov.au/publications/sr/sr46) · [ABS recorded crime definitions](https://www.abs.gov.au/methodologies/recorded-crime-victims-methodology/2024) · [NZ Police victim statistics manual](https://www.police.govt.nz/sites/default/files/publications/nz_recorded_crime_victims_manual_v1.2.pdf#page=7) |
+| European statistical regions | Eurostat’s regional crime collection counts police-recorded offences. Countries use different counting rules. A local source can establish victim equivalence, as in Italy. [Eurostat methodology](https://ec.europa.eu/eurostat/web/crime/methodology)                                                                                                                                                                                                                                                                                                                                                      |
+
+## Rebuild
+
+Run `uv run scripts/crime/regional.py` from the repository root. Supply one or more ISO3 codes to rebuild selected countries. The builder downloads each named release to `/tmp/mundus-crime-input/regional`, verifies the source SHA-256, validates reporting units and writes the normalized WGS84 GeoJSON under `/tmp/mundus-crime-layers/regional`. Both directories can be changed with `--cache` and `--out`. A later revision of a live source requires review and a new input hash. The raw government files stay outside the repository.
+
+
+# U.S. county crime from FBI Uniform Crime Reports
+
+Mundus reconstructs annual reported violent offenses and murder/nonnegligent manslaughter from the FBI's 2019–2025 Return A master files. It joins participating agencies to 2021 Census counties and county equivalents. The result measures crime known to law enforcement in the reporting jurisdictions. Each rate is per 100,000 residents served by the included agencies. [FBI Crime Data Explorer, annual master files](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads) · [Census county geography](crime-us-geography.md)
+
+## Offenses and reporting
+
+- Each calendar month must have an actual-offenses card marked as a normal return or adjustment with the offense breakdown. The master file's header gives the **last reporting month**. A December header alone can represent a single month of data. An unavailable month disqualifies that agency-year.
+- Murder counts include murder and nonnegligent manslaughter. Violent offenses sum murder/nonnegligent manslaughter, rape, robbery and aggravated assault. The FBI's assault total includes simple assaults, so the parser subtracts the simple-assault field. It reads rape and robbery totals once each. The FBI discontinued reporting under the legacy rape definition beginning in 2017. The annual sums preserve signed monthly corrections. [FBI Table 8 data declaration](https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/tables/table-8/table-8-data-declaration.pdf)
+- A genuine annual zero from qualifying agencies remains zero. No population minimum is imposed. CDC homicide deaths used elsewhere in the atlas have a different definition and geography. [Mortality source](crime-us-mortality.md)
+
+## County assignment and coverage
+
+1. Match the master file's seven-character agency identifier to the FBI agency directory. Every matching nine-character identifier must agree on the county. Independent cities retain their distinct names and codes, including Baltimore city, St. Louis city and Fairfax city. Washington's Metropolitan Police Department serves the District of Columbia, which has exactly one county equivalent. [FBI agency directory example](https://cde.ucr.cjis.gov/LATEST/agency/byStateAbbr/MD)
+2. For an agency without an identified county in the directory, the master's county code can resolve it when at least two independently matched agencies in that state and year establish one unambiguous FIPS match. An explicit multi-county directory listing or multiple county slots in the master disqualifies the agency. The five New York City counties need separate borough-level source data. A citywide NYPD total cannot locate its offenses by borough.
+3. Exclude agencies covered by another reporting agency. Exclude the receiving agency as well if its covered jurisdictions identify a different county. Exclude records with zero assigned resident population, including campus, transit and other special-purpose agencies. A headquarters address alone cannot locate their offenses.
+4. Sum the **served population** of participating single-county agencies with 12 complete monthly returns. It must reach 90% of the resident population assigned to eligible agencies in the FBI file and fall within 90–110% of the independent Census county population for that year. The upper bound detects incompatible or overlapping denominators. Census population is used for this coverage check, while the FBI served population is the rate denominator. The Census inputs are the 2019, 2021 and 2025 vintages, preferring the latest available estimate for each county-year. [Census population estimates](https://www.census.gov/programs-surveys/popest/data/data-sets.html)
+5. Sum observed offenses from those same agencies. There is no population apportionment of multi-county offenses or extrapolation to uncovered areas. Differences in reporting, police practices and coverage affect comparisons. This is a Mundus aggregation of FBI records. FBI Table 10 contains individual county agencies and on its own omits crimes handled by city agencies.
+
+## Snapshot
+
+The FBI input contributes both measures in 9,210 county-years across 1,970 counties. Other sources and the atlas's date-selection rules determine the final map coverage. Official complete zero observations include 3,420 county-years for murder and 17 for violent offenses.
+
+| Year | Eligible counties |
+| ---: | ----------------: |
+| 2019 |             1,298 |
+| 2020 |             1,256 |
+| 2021 |             1,186 |
+| 2022 |             1,387 |
+| 2023 |             1,403 |
+| 2024 |             1,406 |
+| 2025 |             1,274 |
+
+Independent checks against the FBI's published city tables reproduce San Francisco's 2019 figures of 5,933 violent offenses and 40 murders. A 2025 comparison across California, Florida, Illinois, Texas and Washington matched 1,292 city-table rows by city name and exact served population. Both the violent-offense and homicide totals agreed in every match. In 2025 Tampa reported 1,400 and 17, San Francisco 3,964 and 28, and Chicago 11,417 and 346. The FBI can revise historical master records after publication of a year's tables. [FBI 2019 California city table](https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/tables/table-8/table-8-state-cuts/california.xls) · [FBI 2025 city tables, downloadable archive resolver](https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=cius%2F2025%2Foffenses-known-to-le-2025.zip)
+
+## Rebuild
+
+Generate `counties.geojson` in the external cache as described in the geography note, then run this command. It writes `crime.json` and `homicide-ucr.json` in that directory. Raw files are cached outside the worktree. The source list pins the FBI annual archives, FBI state directories, FBI record layout and Census population files by SHA-256. A changed input requires review. FBI and Census federal statistical data are public domain. [FBI master-file layout, downloadable archive resolver](https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=master_files%2Freta%2Freta-help.zip) · [Source checksums](../../scripts/crime/us-county-ucr-sources.json)
+
+```sh
+python3 scripts/crime/us_county_crime.py /tmp/mundus-crime-input/us-counties
+```
+
+
+# U.S. county geography
+
+Both U.S. measures use the same 3,143 counties and county equivalents in the 50 states and Washington, DC. Los Angeles and Chicago appear in Los Angeles County and Cook County respectively. New York City's five boroughs each correspond to a county. Baltimore, St. Louis, Carson City and Virginia's independent cities are separate county equivalents. Louisiana uses parishes. Alaska uses boroughs, cities and boroughs, municipalities and census areas. [U.S. Census Bureau geographic definitions](https://www.census.gov/programs-surveys/economic-census/geographies/levels/2022-levels.html)
+
+County search includes English and available Chinese city names and aliases from the exhibit's reviewed GeoNames major-city index, captured August 1, 2026. Mundus matches a city center to its containing county. Searching for Chicago or 芝加哥 finds the rate for all of Cook County. The citywide aliases for New York City lead to its five counties, and borough names lead to the corresponding county. GeoNames geographical data are licensed under CC BY 4.0. [GeoNames](https://www.geonames.org/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [GeoNames snapshot method](geonames-major-cities.md) · [New York City boroughs and counties](https://portal.311.nyc.gov/article/?kanumber=KA-02877)
+
+The boundary vintage is 2021. Connecticut's mortality series still uses its eight historical counties. These counties are displayed under their original five-digit FIPS codes. The nine planning regions adopted in the 2022 Census boundary release have different boundaries. Alaska's 2021 geography includes the Chugach and Copper River census areas that replaced Valdez-Cordova. Observations using incompatible reporting areas are left unmatched. The year shown on a rate is the observation year. [Census county changes](https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html)
+
+The source is the U.S. Census Bureau's public-domain cartographic boundary file at 1:500,000. Mundus simplifies shared edges together. A county can have many separate islands. The globe retains those polygons, and the picker downloads only the five-degree tile containing the selected point. The two U.S. measures share these tile files. [2021 cartographic boundaries](https://www.census.gov/geographies/mapping-files/2021/geo/carto-boundary-file.html) · [Original county archive](https://www2.census.gov/geo/tiger/GENZ2021/shp/cb_2021_us_county_500k.zip)
+
+```sh
+uv run scripts/crime/us_county_geometry.py \
+  --cache /tmp/mundus-crime-input/us-counties \
+  --output /tmp/mundus-crime-input/us-counties/counties.geojson
+```
+
+The archive SHA-256 is `0262e163a6b2effa8e73863912814d499f6bdd07a05726960e0f4135ca62df1e`.
+
+
+# U.S. county homicide mortality
+
+The CDC National Center for Injury Prevention and Control publishes county homicide death rates from the National Vital Statistics System, compiled by the National Center for Health Statistics from state death certificates. Geography is the deceased person's county of residence. A death recorded for a county can follow an assault that occurred elsewhere. [CDC county dataset](https://data.cdc.gov/d/psx4-wq38) · [CDC methodology](https://www.cdc.gov/injury-violence-data/about/index.html).
+
+The November 5, 2026 snapshot includes full calendar years 2019–2024. The extract uses the all-method homicide series (`All_Homicide`) and the published crude rate per 100,000 residents. It excludes rolling twelve-month periods. CDC uses Census population measures and estimates. County populations are absent from this table, so the atlas retains the published rates without reconstructing denominators from rounded values. [Data dictionary](https://data.cdc.gov/api/views/psx4-wq38/files/4cd4fb74-439d-434e-8363-912cb84d1bcc?download=true&filename=Injury_DataDictionary.xlsx).
+
+- **Observed** records retain the published rate and exact count. An explicit zero represents no registered homicide deaths among county residents for that year.
+- **Modeled** records use CDC's published Bayesian estimate, which incorporates neighboring areas. CDC supplies a count range, usually 1–9 and occasionally 10–50 in this extract. The atlas identifies the estimate separately and omits the exact count.
+- **Unavailable** records have a suppressed, unstable rate (`-999`) and are excluded from that year's observations. Each usable rate retains its own year.
+
+There are 18,359 usable county-year records across 3,142 distinct historical county codes. In 2024, 3,049 of the source's 3,141 counties have usable rates, including 1,427 modeled estimates and 1,246 explicitly reported zero counts. Geography must match the source's five-digit FIPS code and boundary vintage. In particular, Connecticut is reported on the eight historical counties, and Alaska's former Valdez–Cordova Census Area has a record only in 2019.
+
+The CDC catalog identifies this U.S. government work as public domain. Attribution belongs to the Centers for Disease Control and Prevention, National Center for Injury Prevention and Control and National Center for Health Statistics. [Dataset and licence metadata](https://data.cdc.gov/api/views/psx4-wq38.json) · [U.S. government works](https://www.usa.gov/government-works).
+
+## Rebuild
+
+The importer requests one sorted extract per calendar year, verifies its SHA-256 and uses a cache outside the worktree.
+
+```sh
+python3 scripts/crime/us_county_homicide.py \
+  --cache /tmp/mundus-crime-input/us-counties \
+  --output /tmp/mundus-crime-input/us-counties/homicide-health.json
+```
+
+
+# U.S. county police statistics from state justice departments
+
+The county layer includes reported murder and non-negligent manslaughter and a separate violent-crime series combining homicide, rape, robbery and aggravated assault. Each observation identifies its own source and calendar year. State police returns assign incidents to reporting jurisdictions, while the CDC mortality series assigns deaths to victims’ counties of residence.
+
+## California
+
+California DOJ’s July 2026 Crimes and Clearances file reports actual offenses by agency, county and year. We sum agency counts once per county. The state counts known victims for homicide, rape and aggravated assault and known incidents for robbery. Rates divide the county totals by the same year's July 1 resident population in the U.S. Census Bureau's Vintage 2025 county estimates. These denominators can differ from population estimates used in state publications. Before filtering, the 2025 totals match the published statewide counts of 1,374 homicides and 170,397 violent crimes. [DOJ annual data](https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Crimes_and_Clearances_with_Arson-1985-2025.csv) · [Census population estimates](https://www.census.gov/data/datasets/time-series/demo/popest/2020s-counties-total.html).
+
+We omit county-years in which DOJ identifies missed or incomplete returns from an existing agency. Other sources can supply these county-years under their own names. In 2025, this excludes Fresno, Kern and San Diego counties. Newly reporting agencies contribute from their first report, including Gridley-Biggs in Butte County in July and the Los Angeles Port Police in June. The file covers 55 counties in 2025 and includes eligible annual observations back to 2020. State totals can include police reports assigned to an agency’s home county even when its service area crosses a county line. [DOJ codebook and agency reporting limitations](https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Crimes-Clear-Arson%20Context_06222026.pdf) · [Annual statistical release](https://oag.ca.gov/node/625792) · [DOJ terms](https://oag.ca.gov/conditions).
+
+## New York
+
+The New York State Division of Criminal Justice Services (DCJS) publishes a county total for each offense. We join the `County Total` entries to DCJS's violent-crime rates and county populations, supplied annually to DCJS by the FBI. We retain the state's published violent-crime rate and divide the murder count by the same county population for the homicide rate. The two source tables agree on the violent-crime count of every county-year in the 2019–2024 extract. [County and agency counts](https://data.ny.gov/d/ca8h-8gjq) · [County populations and rates](https://data.ny.gov/d/34dd-6g2j).
+
+The five New York City boroughs have separate county totals. DCJS does not publish an agency breakdown within those boroughs in the open-data table. Elsewhere we omit county-years if any listed reporting agency supplied fewer than twelve months. Absent agencies leave no row to audit, so the state's county total remains a count of police-reported crime. The preliminary 2025 state dashboard flags incomplete NYPD murder submissions. The annual open-data snapshot used here goes through 2024. [DCJS dashboard](https://mypublicdashboard.ny.gov/t/OJRP_PUBLIC/views/NYSIndexCrimebyCountyandRegion/IndexDataTable) · [Open NY terms](https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52).
+
+## Rebuild
+
+```sh
+python3 scripts/crime/us_county_state_sources.py --cache /tmp/mundus-crime-input/us-counties
+```
+
+The importer checks the SHA-256 of five source extracts. It writes the two metric-specific JSON inputs next to the external raw-data cache.
+
+
+# National homicide observations by reporting year
+
+The default atlas uses annual intentional homicide victims per 100,000 residents. Each country or territory retains its own observation year and source. The fixed 2022 edition remains available for a common-year comparison.
+
+## Year selection
+
+1. Match each source to the atlas's country and territory identifiers. Keep all-sex, all-age, country-wide rates. The source’s annual population denominator travels with its rate.
+2. Take the most recent eligible year for each country or territory, then find the median of those years. Each place contributes one year, regardless of its population or its number of local reporting areas. A median halfway between years rounds to the later year.
+3. Select each place’s latest observation within three calendar years on either side of that median. Among observations for the same place and year, use the UN Statistics Division record with its provider notes, then World Bank WDI, then the WHO estimate. Greenland uses its national death register and resident population for the same year. A newer WHO estimate can supersede an older direct report. Places without an eligible observation in the window stay blank.
+
+In this snapshot the median is 2022. The window runs from 2019 through 2025. National observations cover 200 of the 239 map units, including 85 additional places beyond the fixed 2022 edition. The latest observed year is 2024. The distribution is 3 places in 2019, 2 in 2020, 76 in 2021, 16 in 2022, 16 in 2023 and 87 in 2024. These figures describe national coverage. Regional sources can provide more recent local observations.
+
+## Sources and differences in measurement
+
+- **UN Statistics Division** supplies 128 selected rates from the all-sex global reporting series VC_IHR_PSRC for SDG 16.1.1. Reporting institutions include police, vital statistics and national statistical offices. The United States’ 2023 rate is flagged as an estimate and India’s 2023 rate as adjusted by UNODC. [Indicator methodology](https://unstats.un.org/sdgs/metadata/files/Metadata-16-01-01.pdf) · [UNSD database](https://unstats.un.org/sdgs/dataportal/database) · [UNdata terms](https://data.un.org/Host.aspx?Content=UNdataUse)
+- **World Bank World Development Indicators** supplies two selected national rates, for Myanmar and the United Kingdom, from UNODC series VC.IHR.PSRC.P5. The source reports intentional homicide victims per 100,000. [Indicator and CC BY 4.0 licence](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5)
+- **World Health Organization** supplies 69 selected national estimates for 2021. WHO estimates combine mortality registration, criminal justice and other sources. Its published model extends estimates through 2021, with uncertainty varying by country. The atlas shows the central estimate and labels it in the result. World Health Organization 2026 data.who.int, _Mortality rate due to homicide (per 100 000 population)_ [Indicator], accessed 7 December 2026. [Indicator and download](https://data.who.int/indicators/i/60A0E76/361734E) · [Estimation method](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/estimates-of-rates-of-homicides-per-100-000-population) · [CC BY 4.0 and WHO data terms](https://data.who.int/about/data/terms-and-conditions)
+
+- **Statistics Greenland** supplies the number of homicide deaths identified in the national death registers and the resident population on 1 July. In the latest release with both measures, 6 deaths and 56,661 residents yield 10.59 per 100,000 in 2022. The death table distinguishes people appearing in both registers from those appearing in just one. The national sum counts each once. Source: Statistics Greenland. [Death register SUELDM1](https://bank.stat.gl/SUELDM1) · [Population BEESTM1](https://bank.stat.gl/BEESTM1) · [Use and reuse terms](https://stat.gl/dialog/topmain.asp?lang=EN&sc=GS&subject=About+Statistics+Greenland)
+
+The compiler checks numerator, territory and period notes. For example, China’s 2019–2020 UN reporting notes identify an offence count. The Nigerian survey published under 2023 asks about deaths over the previous three years. The Palestinian police series lacks complete geographic or offence-type coverage for the whole territory. The atlas excludes these UNODC records and their WDI counterparts for the same place and year. Each of those places has an independently published WHO 2021 national estimate. Differences in registration, legal definitions and completeness still affect comparisons across countries. [Nigeria survey questionnaire, questions F29–F32](https://data.unodc.org/sites/dataportal.unodc.org/files/2025-10/corruption_survey_nigeria_2023_questionnaire.pdf) · [Palestinian Central Bureau of Statistics annual table](https://www.pcbs.gov.ps/Portals/_Rainbow/Documents/Homic2023-1E.html) · [2022 coverage by offence type](https://www.pcbs.gov.ps/Portals/_Rainbow/Documents/Homic%202022-1E.html)
+
+## Rebuild
+
+The atlas compiler calls `latest_national(cache, units)` in `scripts/crime/national_years.py`. The inputs are the WDI CSV pinned in `world-source.json`, five UNSD pages covering all 4,032 series records, the full WHO indicator CSV and two Statistics Greenland Statbank extracts. The UNSD, WHO and Statbank hashes, URLs and Statbank selections are in `national-year-sources.json`. Rebuilds validate cached files in `<cache>/global` or download and verify them before use. A revised upstream file requires review before updating its hash. [Atlas build command](crime-atlas.md)

@@ -1,3 +1,4 @@
+import { cityReachTextureBudget } from '../../src/features/isolation/cityReachPixels.ts';
 import {
   DEFAULT_LEVEL,
   DISPUTED_OWNER,
@@ -12,20 +13,17 @@ import {
 import { POPULATION_SOURCE } from './sources.mjs';
 import { validateGrid } from './grid.mjs';
 import { OPEN_BORDER_RULES, ROUTE_MERGES, ROUTE_UNKNOWN } from './policy.mjs';
+import {
+  CITY_STATUSES,
+  CITY_TABLE_FORMAT_VERSION,
+} from '../../src/features/isolation/cityReachTable.ts';
 
-export const CITY_STATUSES = Object.freeze([
-  'ok',
-  'root',
-  'no_larger_reachable',
-  'merged_at_resolution',
-  'transport_missing',
-  'disputed',
-]);
+export { CITY_STATUSES };
 const hash = (value) =>
   typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 export function validateCityAsset(asset) {
   if (
-    asset?.formatVersion !== 1 ||
+    asset?.formatVersion !== CITY_TABLE_FORMAT_VERSION ||
     asset.referenceYear !== 2025 ||
     asset.universeMinPopulation !== MIN_POPULATION ||
     !Array.isArray(asset.cities) ||
@@ -116,6 +114,7 @@ export function validateCityReachManifest(manifest) {
     manifest.universeMinPopulation !== MIN_POPULATION ||
     manifest.defaultQuality !== 'low' ||
     !assetIdentity(manifest.cityAsset) ||
+    manifest.cityAsset.formatVersion !== CITY_TABLE_FORMAT_VERSION ||
     !assetIdentity(manifest.sourceCapture) ||
     !assetIdentity(manifest.densityAsset)
   )
@@ -217,15 +216,16 @@ export function validateCityReachManifest(manifest) {
   let textureBytes = manifest.densityAsset.rawBytes;
   for (const [quality, expectedTier] of Object.entries(QUALITY_TIERS)) {
     const tier = manifest.qualityTiers?.[quality];
+    if (!tier) throw new Error(`Invalid city-reach quality budget ${quality}`);
+    const budget = cityReachTextureBudget(tier.width * tier.height);
     if (
-      !tier ||
       tier.stride !== expectedTier.stride ||
       tier.width !== Math.ceil(manifest.grid.width / expectedTier.stride) ||
       tier.height !== Math.ceil(manifest.grid.height / expectedTier.stride) ||
-      tier.gpuBytes !== tier.width * tier.height * 4 ||
-      tier.densityGpuBytes !== tier.width * tier.height * 4 ||
-      tier.cpuOwnerBytes !== tier.width * tier.height * 2 ||
-      tier.transitionGpuBytes !== tier.width * tier.height * 12
+      tier.gpuBytes !== budget.gpuBytes ||
+      tier.densityGpuBytes !== budget.densityGpuBytes ||
+      tier.cpuOwnerBytes !== budget.cpuOwnerBytes ||
+      tier.transitionGpuBytes !== budget.transitionGpuBytes
     )
       throw new Error(`Invalid city-reach quality budget ${quality}`);
     if (

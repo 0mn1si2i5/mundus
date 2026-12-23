@@ -493,6 +493,49 @@ test('keeps drag active until the final active pointer ends and clears on mode e
   );
 });
 
+test('preserves a drag that started while Other Side was loading', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const mode = /\/ModeExperience-[^/]+\.js$/u;
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(mode, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  try {
+    await Promise.all([
+      page.waitForRequest(mode),
+      page.goto('./?mode=antipodes&dragDiagnostics=1&v=2'),
+    ]);
+    await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+    await expect(globe).not.toHaveAttribute('data-antipode-drag-state');
+    await dispatchGlobePointer(page, 'pointerdown', {
+      clientX: 100,
+      clientY: 100,
+    });
+    await dispatchGlobePointer(page, 'pointermove', {
+      clientX: 120,
+      clientY: 100,
+    });
+  } finally {
+    release();
+  }
+  await expect(globe).toHaveAttribute('data-antipode-drag-state', 'active');
+  await expect(globe).toHaveAttribute('data-vector-drag-transparent', 'true');
+  await expect(globe).toHaveAttribute(
+    'data-antipode-center-glow-flicker',
+    'static',
+  );
+  await dispatchGlobePointer(page, 'pointerup', { clientX: 120, clientY: 100 });
+  await expectAntipodeDragInactive(page);
+  await expect(globe).toHaveAttribute('data-vector-drag-transparent', 'false');
+});
+
 test('uses static reduced-motion glow and deterministic active-only flicker', async ({
   page,
 }) => {
@@ -980,6 +1023,51 @@ test('clears marker diagnostics by mode and refreshes them for point focus', asy
     .toBeGreaterThan(relationRevisionBeforeFocus);
 });
 
+test('honours keyboard input as soon as the globe can receive focus', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The region can receive focus before R3F has attached the camera. Dispatch
+  // on insertion so this edge does not depend on a fast Playwright round trip.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const globe = document.querySelector<HTMLElement>(
+        '[aria-describedby="globe-keyboard-instructions"]',
+      );
+      if (!globe) return;
+      observer.disconnect();
+      globe.focus();
+      for (const key of ['ArrowRight', '=']) {
+        globe.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./?v=2&mode=antipodes&point=31.2304%2C121.4737');
+  const globe = globeRegion(page);
+  await expect(globe).toHaveAttribute('data-vector-state', 'ready');
+  await expect(globe.locator('output')).toHaveText('地球视角已缩放');
+  await expect(globe).not.toHaveAttribute(
+    'data-camera-focus-request-revision',
+    /[1-9]/,
+  );
+  await expect
+    .poll(async () => Number(await globe.getAttribute('data-camera-distance')))
+    .toBeCloseTo(Math.hypot(3.25, 0.15) * 0.88, 2);
+  await globe.press('Enter');
+  await expect
+    .poll(() =>
+      Number(new URL(page.url()).searchParams.get('point')?.split(',')[1]),
+    )
+    .toBeCloseTo(-5, 2);
+});
+
 test('rotates and selects the globe from the keyboard', async ({ page }) => {
   await page.goto('./?mode=antipodes&v=2');
   const globe = page.getByRole('region', { name: '交互式三维地球' });
@@ -1007,4 +1095,41 @@ test('does not turn a globe drag into a point selection', async ({ page }) => {
   await page.mouse.up();
 
   await expect(page).toHaveURL(urlBeforeDrag);
+});
+
+test('draws the slow fallback, then switches to six lobby draws without a second vector request', async ({
+  page,
+}, testInfo) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requested = 0;
+  await useHighConcurrencyProfile(page);
+  await page.route('**/natural-earth-vector-globe-*.mvg', async (route) => {
+    requested++;
+    await pending;
+    await route.continue();
+  });
+  const globe = globeRegion(page);
+  try {
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    await expect(globe).toHaveAttribute(
+      'data-raster-highlight-visible',
+      'true',
+    );
+    await expect(globe).toHaveAttribute(
+      'data-raster-base-surface-visible',
+      'true',
+    );
+  } finally {
+    release();
+  }
+  await expectVectorReady(
+    page,
+    testInfo.project.name === 'mobile' ? '110m' : '50m',
+  );
+  await expect(globe).toHaveAttribute('data-raster-highlight-visible', 'false');
+  await expect(globe).toHaveAttribute('data-vector-renderer-calls', '6');
+  expect(requested).toBe(1);
 });

@@ -29,6 +29,10 @@ const COPY = {
     notices: '第三方许可声明',
     methodItems: [
       [
+        '暴力犯罪地图',
+        '默认采用可比时段内各地最近的统计年份，结果显示实际年份。也可统一查看 2022 年。全球颜色表示每十万人故意杀人受害率，国内分区按同地同期人口计算，或使用机构发布的率。资料不足和归属有争议的地区单独标记。美国按县及县级等同区展示。故意杀人注明警务记录、死亡登记或模型估计，暴力犯罪采用 FBI 四类犯罪定义。',
+      ],
+      [
         '地球另一端',
         '对跖点按球面几何在本地计算。端点附近的实线贴合地表，虚线表示穿过不透明地球内部的剖面。最近城市只在捆绑的 GeoNames 主要城市快照中比较，不代表最近的聚居点或行政区划。',
       ],
@@ -221,6 +225,18 @@ const COPY = {
         ],
       },
       {
+        name: '暴力犯罪统计与观测年份',
+        use: '国家与地方统计和边界',
+        notice:
+          '各数据包注明年份、发布机构、定义和许可。全国参考包含世界卫生组织的杀人死亡率估计（CC BY 4.0）。',
+        links: [
+          {
+            label: '数据来源、边界署名及许可',
+            href: './data/crime/SOURCES.txt',
+          },
+        ],
+      },
+      {
         name: 'Köppen-Geiger（Beck 等 2023）',
         use: '气候孪生',
         notice:
@@ -248,6 +264,10 @@ const COPY = {
     repository: 'GitHub repository',
     notices: 'Third-party notices',
     methodItems: [
+      [
+        'Violent Crime Atlas',
+        'The default map uses the latest comparable year for each area, shown in its result. A fixed 2022 view is also available. Global colours show intentional homicide victims per 100,000. Regional rates use local populations from the same period or the published statistical series. Missing and disputed areas are marked separately. The U.S. view shows counties and county equivalents. Homicide figures identify police records, death registrations or model estimates. Violent crime uses the FBI’s four-offence definition.',
+      ],
       [
         'Other Side',
         'The antipode is computed locally with spherical geometry. Solid pieces near the endpoints hug the surface; the dashed line denotes a section through the opaque Earth. Nearest cities are compared only within the bundled GeoNames major-city snapshot; they are not nearest settlements or administrative areas.',
@@ -438,6 +458,18 @@ const COPY = {
           {
             label: 'CC0',
             href: 'https://creativecommons.org/publicdomain/zero/1.0/',
+          },
+        ],
+      },
+      {
+        name: 'Violent crime statistics and observation years',
+        use: 'National and regional statistics and boundaries',
+        notice:
+          'Each source lists its year, publisher, definition and terms. National figures include WHO homicide mortality estimates (CC BY 4.0).',
+        links: [
+          {
+            label: 'Sources, boundaries and licences',
+            href: './data/crime/SOURCES.txt',
           },
         ],
       },

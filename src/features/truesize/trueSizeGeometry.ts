@@ -11,8 +11,6 @@ import type { GeoPoint } from '../antipodes/geography';
 import { normalizeLongitude } from '../antipodes/geography';
 import { EARTH_RADIUS_KM } from '../isolation/isolationMetric';
 
-export const TRUE_SIZE_DEFAULT_COUNTRY = 'ne-304';
-
 type Vec3 = readonly [number, number, number];
 type Rotation = readonly [Vec3, Vec3, Vec3];
 

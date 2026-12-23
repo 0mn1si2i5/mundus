@@ -13,14 +13,18 @@ import {
   type IsolationView,
 } from './urlState';
 import type { SunlineClockMode } from './urlState';
-import { clampSunlineTime } from '../features/sunline/solar';
+import {
+  clampSunlineTime,
+  SUNLINE_MAX_TIME_MS,
+} from '../features/sunline/solar';
+import { playbackTime, type SunlineSample } from '../features/sunline/playback';
 import { clampAlpha } from '../features/isolation/isolationMetric';
 import type { ReshapedMetricId } from '../features/reshaped/metrics';
 import { RESHAPED_DEFAULT_METRIC } from '../features/reshaped/metrics';
 import {
   TRUE_SIZE_DEFAULT_COUNTRY,
   isTrueSizeCountry,
-} from '../features/truesize/trueSize';
+} from '../features/truesize/trueSizeCountry';
 import {
   CITY_REACH_DEFAULT,
   isCityReachLevel,
@@ -49,6 +53,7 @@ interface AppState {
   sunlineTimeMs: number;
   sunlineClockMode: SunlineClockMode;
   sunlinePlaying: boolean;
+  sunlineSample: SunlineSample;
   surnameDisplayMode: SurnameDisplayMode;
   isolationAlpha: number;
   isolationView: IsolationView;
@@ -73,6 +78,15 @@ interface AppState {
   setCircleRadiusKm: (value: number | null) => void;
   /** Moves the circle and returns it to the half circle in one history entry. */
   selectCircleHalfAt: (point: GeoPoint) => void;
+  crimeMetric: 'homicide' | 'us-violent';
+  crimeMetricLocationReset: boolean;
+  crimePeriod: 'latest' | '2022';
+  setCrimePeriod: (crimePeriod: 'latest' | '2022') => void;
+  setCrimeMetric: (
+    value: 'homicide' | 'us-violent',
+    point?: GeoPoint,
+    locationReset?: boolean,
+  ) => void;
   namesLabel: LiteralNameLabel;
   selectedCountry: CountryRef | null;
   antipodeCountry: CountryRef | null;
@@ -85,7 +99,7 @@ interface AppState {
   dismissNavigationNotice: () => void;
   selectPoint: (point: GeoPoint) => void;
   selectSunlineTime: (timestampMs: number) => void;
-  advanceSunlineTime: (elapsedRealMs: number) => void;
+  advanceSunlineTime: (now: number) => void;
   syncSunlineLiveTime: (timestampMs?: number) => void;
   setSunlinePlaying: (playing: boolean) => void;
   returnSunlineToLive: (timestampMs?: number) => void;
@@ -131,6 +145,23 @@ export const useAppStore = create<AppState>((set) => ({
   isolationAlpha: initialUrlState.isolationAlpha,
   bordersDestination: initialUrlState.bordersDestination ?? null,
   circleRadiusKm: initialUrlState.circleRadiusKm ?? null,
+  crimePeriod: initialUrlState.crimePeriod ?? 'latest',
+  setCrimePeriod: (crimePeriod) => set({ crimePeriod }),
+  crimeMetric: initialUrlState.crimeMetric ?? 'homicide',
+  crimeMetricLocationReset: false,
+  setCrimeMetric: (crimeMetric, point, locationReset = false) =>
+    set({
+      crimeMetric,
+      crimeMetricLocationReset: locationReset,
+      ...(point
+        ? {
+            point,
+            cameraFocusIntent: { side: 'origin' as const, target: point },
+            hasInteracted: true,
+            hasMeaningfulInteraction: true,
+          }
+        : {}),
+    }),
   namesLabel: initialUrlState.namesLabel ?? DEFAULT_LITERAL_NAME_LABEL,
   navigationNotice: parseNavigationNotice(initialSearch),
   selectedCountry: null,
@@ -144,6 +175,7 @@ export const useAppStore = create<AppState>((set) => ({
   hasInteracted: Boolean(initialFocus),
   hasMeaningfulInteraction: false,
   sunlinePlaying: false,
+  sunlineSample: { timeMs: initialUrlState.sunlineTimeMs, sampledAt: 0 },
   selectMode: (activeMode) =>
     set(() => {
       return {
@@ -177,17 +209,14 @@ export const useAppStore = create<AppState>((set) => ({
       sunlineClockMode: 'fixed',
       sunlinePlaying: false,
     }),
-  advanceSunlineTime: (elapsedRealMs) =>
+  advanceSunlineTime: (now) =>
     set((state) => {
-      const sunlineTimeMs = clampSunlineTime(
-        state.sunlineTimeMs + elapsedRealMs * 1440,
-      );
+      if (!state.sunlinePlaying) return state;
+      const timeMs = playbackTime(state.sunlineSample, now);
       return {
-        sunlineTimeMs,
-        sunlineClockMode: 'fixed',
-        sunlinePlaying:
-          state.sunlinePlaying &&
-          sunlineTimeMs < Date.UTC(2099, 11, 31, 23, 59),
+        sunlineSample: { timeMs, sampledAt: now },
+        sunlineTimeMs: clampSunlineTime(timeMs),
+        sunlinePlaying: timeMs < SUNLINE_MAX_TIME_MS,
       };
     }),
   syncSunlineLiveTime: (timestampMs = Date.now()) =>
@@ -196,11 +225,23 @@ export const useAppStore = create<AppState>((set) => ({
       const sunlineTimeMs = clampSunlineTime(timestampMs);
       return state.sunlineTimeMs === sunlineTimeMs ? state : { sunlineTimeMs };
     }),
-  setSunlinePlaying: (sunlinePlaying) =>
-    set((state) => ({
-      sunlinePlaying,
-      sunlineClockMode: sunlinePlaying ? 'fixed' : state.sunlineClockMode,
-    })),
+  setSunlinePlaying: (playing) =>
+    set((state) => {
+      if (state.sunlinePlaying === playing) return state;
+      const now = performance.now();
+      if (!playing)
+        return {
+          sunlinePlaying: false,
+          sunlineTimeMs: clampSunlineTime(
+            playbackTime(state.sunlineSample, now),
+          ),
+        };
+      return {
+        sunlinePlaying: state.sunlineTimeMs < SUNLINE_MAX_TIME_MS,
+        sunlineSample: { timeMs: state.sunlineTimeMs, sampledAt: now },
+        sunlineClockMode: 'fixed',
+      };
+    }),
   setSurnameDisplayMode: (surnameDisplayMode) => set({ surnameDisplayMode }),
   setNamesLabel: (namesLabel) => set({ namesLabel }),
   setIsolationAlpha: (value) => set({ isolationAlpha: clampAlpha(value) }),

@@ -23,7 +23,8 @@ observation while keeping the selected place.
   (`surnames`), **Urban Proximity** (`isolation`) and **Reshaped Earth**
   (`reshaped`); **Sunline** (`sunline`), **True Size** (`truesize`),
   **Border Hop** (`borders`), **People in a Circle** (`circle`), **Literal
-  Names** (`names`) and **Climate Twins** (`climate`) sit under "More
+  Names** (`names`), **Climate Twins** (`climate`) and **Violent Crime Atlas**
+  (`crime`) sit under "More
   observations".
   **Development, Unpacked** was retired in 2026-10: its links
   (`mode=development`) open the lobby with a "retired" notice, and its UNDP
@@ -48,6 +49,10 @@ Observation contracts:
   approximate sunrise/sunset computed in the browser (NOAA/Meeus-style
   approximations, educational only; never legal, navigational or aviation
   time).
+- **Violent Crime Atlas** — the latest comparable intentional homicide victim rate at each place (or fixed 2022), using
+  country-specific regional geography down to municipalities. White land has
+  no verified value. The U.S. uses counties and county equivalents for both
+  homicide and the four-offence FBI violent crime measure. See `docs/data/crime-atlas.md`.
 - **True Size** — carries a Natural Earth 1:110m country outline to the
   selected point (largest landmass centroid on the point; longitude shift then
   meridian slide, so shape and area are exact on the sphere) with a faint

@@ -1,3 +1,4 @@
+import type { PatchRaster } from './pngCore.mjs';
 import type {
   DecodedIdRaster,
   ReshapedRasterSample,
@@ -11,7 +12,10 @@ export interface LocalIdPatch {
   atlas: { x: number; y: number; width: number; height: number };
 }
 export function sampleReshapedPatchLabel(
-  atlas: { patches: readonly LocalIdPatch[]; raster: DecodedIdRaster } | null,
+  atlas: {
+    patches: readonly LocalIdPatch[];
+    raster: DecodedIdRaster | PatchRaster;
+  } | null,
   latitude: number,
   longitude: number,
 ): (ReshapedRasterSample & { patch: LocalIdPatch; weight: number }) | null;

@@ -1,0 +1,189 @@
+.card {
+  gap: 0.75rem;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.16rem;
+  padding: 0.15rem;
+  background: var(--color-control);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-control);
+}
+.metrics button,
+.readout button {
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.metrics button {
+  min-height: 2.1rem;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  background: transparent;
+}
+.metrics button[aria-pressed='true'] {
+  color: #fff8e8;
+  background: #65463e;
+}
+.metrics button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.readout {
+  display: grid;
+  gap: 0.16rem;
+}
+.readout small,
+.country,
+.legendFoot,
+.pickers label,
+.methods {
+  font-size: 0.74rem;
+  color: var(--color-muted);
+}
+.readout h2 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--color-text);
+}
+.number {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  letter-spacing: -0.055em;
+  line-height: 1.07;
+  font-weight: 500;
+  color: #794a40;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.readout > span:not(.country) {
+  font-size: 0.78rem;
+}
+.readout p,
+.methods p {
+  margin: 0.35rem 0;
+  line-height: 1.45;
+  font-size: 0.76rem;
+}
+.readout dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.13rem 0.6rem;
+  font-size: 0.72rem;
+  margin: 0.25rem 0 0;
+}
+.readout dl:empty {
+  display: none;
+}
+.readout dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.readout dt {
+  color: var(--color-muted);
+}
+.scale {
+  display: flex;
+}
+.scale span {
+  flex: 1;
+}
+.scale i {
+  height: 0.38rem;
+  display: block;
+}
+.scale small {
+  font-size: 0.65rem;
+  line-height: 1.1;
+}
+.legendFoot,
+.legendFoot span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.legendFoot {
+  margin-top: 0.06rem;
+  font-size: 0.65rem;
+}
+.legendFoot i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+}
+.pickers {
+  display: grid;
+  gap: 0.45rem;
+}
+.pickers label {
+  display: grid;
+  gap: 0.18rem;
+}
+.pickers input,
+.pickers select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-control);
+  padding: 0.43rem;
+  color: var(--color-text);
+  background: var(--color-control);
+  font: inherit;
+  font-size: 0.81rem;
+}
+.methods {
+  border-top: 1px solid var(--color-hairline);
+  padding-top: 0.45rem;
+}
+.methods summary {
+  cursor: pointer;
+}
+.methods a {
+  color: var(--color-accent);
+}
+@media (max-width: 760px) {
+  .metrics button,
+  .pickers input,
+  .showAreas,
+  .pickers select,
+  .methods summary,
+  .readout button {
+    min-height: 44px;
+  }
+  .methods summary {
+    align-content: center;
+  }
+}
+
+.usMeasures {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.usMeasures legend {
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+.legendFoot i {
+  border: 1px solid #938e86;
+}
+
+.showAreas {
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  cursor: pointer;
+}

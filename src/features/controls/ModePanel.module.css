@@ -17,6 +17,11 @@
   box-shadow: var(--shadow-card);
 }
 
+.pending {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .heading,
 .headingActions {
   display: flex;

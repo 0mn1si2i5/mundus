@@ -86,6 +86,46 @@ test('resets bilateral focus for new points and mode round trips', async ({
   await expect(page.getByRole('button', { name: '翻到对跖点' })).toBeVisible();
 });
 
+test('releases the previous panel while the next controls are still loading', async ({
+  page,
+}, testInfo) => {
+  const mobile = testInfo.project.name === 'mobile';
+  const place = page.locator('[data-mode-panel="place-controls"]');
+  const chunk = '**/SunlineControls-*.js';
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(chunk, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.goto('./?mode=antipodes&v=2');
+    if (mobile) {
+      await page.getByRole('button', { name: '展开地点控件' }).click();
+    }
+    await openCoordinateEntry(page);
+    await page.getByLabel('纬度').fill('35.6762');
+    await Promise.all([page.waitForRequest(chunk), switchMode(page, '日照线')]);
+    await expect(place).toHaveCount(0);
+    await switchMode(page, '地球另一端');
+    await expect(place).toHaveAttribute('data-expanded', String(!mobile));
+    if (mobile) {
+      await page.getByRole('button', { name: '展开地点控件' }).click();
+    }
+    await expect(place.locator('details')).not.toHaveAttribute('open', '');
+    await openCoordinateEntry(page);
+    await expect(page.getByLabel('纬度')).toHaveValue('31.2304');
+  } finally {
+    release();
+  }
+  await switchMode(page, '日照线');
+  await expect(
+    page.locator('[data-mode-panel="sunline-controls"]'),
+  ).toBeVisible();
+});
+
 test('focuses a represented major city without changing the exact relation or URL', async ({
   page,
 }) => {
@@ -350,6 +390,14 @@ test('searches bilingual source aliases by keyboard without mutating URL before 
 
   await input.fill('北京');
   await expect(page.getByRole('listbox')).toBeVisible();
+  await input.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await input.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await input.press('Tab');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await input.focus();
+  await expect(page.getByRole('listbox')).toBeVisible();
   await page.locator('header').dispatchEvent('pointerdown', {
     bubbles: true,
     pointerType: 'mouse',
@@ -506,4 +554,22 @@ test('Chinese results use reviewed country names on both sides', async ({
   await expect(result).not.toContainText('Paraguay');
   // The admin-1 label that repeats the country is not shown.
   await expect(result).not.toContainText('台湾省');
+});
+
+test('updates country results after the globe viewport fails to load', async ({
+  page,
+}, testInfo) => {
+  await page.route('**/GlobeViewport-*.js', (route) => route.abort());
+  await page.goto('./?v=2&mode=antipodes&point=31.2304%2C121.4737');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByText('中国', { exact: true })).toBeVisible();
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: '展开地点控件' }).click();
+  }
+  await openCoordinateEntry(page);
+  await page.getByLabel('纬度').fill('35.6895');
+  await page.getByLabel('经度').fill('139.6917');
+  await page.getByRole('button', { name: '前往' }).click();
+  await expect(page.getByText('日本', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toBeVisible();
 });

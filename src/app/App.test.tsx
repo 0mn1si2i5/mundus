@@ -12,14 +12,18 @@ import { useAppStore } from '../state/appStore';
 
 const failure = vi.hoisted(() => ({
   dataCalc: false as boolean,
+  viewportRenders: 0,
   modeResultMode: null as string | null,
   modeControlsMode: null as string | null,
 }));
 
 vi.mock('../features/globe/GlobeViewport', () => ({
-  GlobeViewport: ({ ariaLabel }: { ariaLabel?: string }) => (
-    <canvas aria-label={ariaLabel} role="region" data-testid="globe-canvas" />
-  ),
+  GlobeViewport: ({ ariaLabel }: { ariaLabel?: string }) => {
+    failure.viewportRenders++;
+    return (
+      <canvas aria-label={ariaLabel} role="region" data-testid="globe-canvas" />
+    );
+  },
 }));
 
 vi.mock('../features/antipodes/useGeoNamesCityIndex', () => ({
@@ -39,15 +43,6 @@ vi.mock('../features/antipodes/useGeoNamesCityIndex', () => ({
               population: 24870895,
               featureCode: 'PPLA',
               aliases: [],
-              search: {
-                nameEn: 'shanghai',
-                nameZh: '上海',
-                countryEn: 'china',
-                countryZh: '中国',
-                adminEn: 'shanghai',
-                adminZh: '上海',
-                aliases: [],
-              },
             },
           ],
         }
@@ -134,6 +129,21 @@ describe('App mode failure Urban Proximity', () => {
     failure.dataCalc = false;
     failure.modeResultMode = null;
     failure.modeControlsMode = null;
+  });
+
+  it('updates the hover label without rendering the viewport', async () => {
+    render(<App />);
+    await screen.findByTestId('globe-canvas');
+    const before = failure.viewportRenders;
+    act(() =>
+      useAppStore
+        .getState()
+        .setHoveredCountry({ countryId: 'ne-352', name: 'Iceland' }),
+    );
+    expect(screen.getByText('冰岛')).toBeVisible();
+    act(() => useAppStore.getState().setHoveredCountry(null));
+    expect(screen.queryByText('冰岛')).not.toBeInTheDocument();
+    expect(failure.viewportRenders).toBe(before);
   });
 
   it('contains a data-calculation failure while keeping the shell, canvas, and healthy modes', async () => {

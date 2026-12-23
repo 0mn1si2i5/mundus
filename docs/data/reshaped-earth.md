@@ -79,7 +79,10 @@ stores counts, maxima, area-error bounds and a SHA-256 over those records.
 
 `ids-country.png` stores country ID in R, stable metric padding bits in G
 (population 0, GDP 1, CO₂ 2, lights 3), and vector-boundary distance in B. Ocean
-has ID 0 and no padding. The shader desaturates padding and draws diagonal
+has ID 0 and no padding. The streaming PNG decoder writes the base map
+directly into the RG8 and R8 arrays used by both the picker and the GPU,
+and the patch atlas directly into RGB8. Each map uses three bytes per
+displayed pixel in CPU memory. The shader desaturates padding and draws diagonal
 stripes in globe coordinates; hatching fades in during reshaping and metric
 transitions and is absent in true shape. The legend, result panel and ranking
 mark padding and report its approximate fraction. The local atlas is derived

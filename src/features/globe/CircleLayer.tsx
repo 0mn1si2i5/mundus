@@ -1,6 +1,12 @@
 import { Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   DataTexture,
   LinearFilter,
@@ -10,9 +16,10 @@ import {
   UnsignedByteType,
   Vector3,
   type ShaderMaterial,
+  type Group,
 } from 'three';
 import type { CircleGlobePresentation } from '../modes/useModePresentation';
-import { smallCirclePoints } from '../isolation/isolationGeometry';
+import { UNIT_RING, positionRing } from './surfaceLines';
 import { EARTH_RADIUS_KM } from '../circle/circleProfile.mjs';
 import { geoToVector3 } from './geo';
 import { ignoreRaycast } from './sceneUtils';
@@ -74,26 +81,37 @@ export function CircleLayer({
   const invalidate = useThree((state) => state.invalidate);
   const reducedMotion = useReducedMotion();
   const targetRadiusKm = circle.radiusKm;
-  const [shownRadiusKm, setShownRadiusKm] = useState(
-    reducedMotion ? targetRadiusKm : 0,
+  const ring = useRef<Group>(null);
+  const centre = useMemo(
+    () => geoToVector3(circle.centre).normalize(),
+    [circle.centre],
   );
   const growth = useRef<{ startedAt: number | null } | null>(null);
   const centreKey = `${circle.centre.latitude},${circle.centre.longitude}`;
   const grownKey = useRef<string | null>(null);
 
-  // A new centre (or the first result) grows the circle from its centre;
-  // slider changes and reduced motion apply the radius immediately.
-  useEffect(() => {
-    if (targetRadiusKm === null) return;
-    if (!reducedMotion && grownKey.current !== centreKey) {
-      grownKey.current = centreKey;
-      growth.current = { startedAt: null };
-      invalidate();
-      return;
-    }
-    grownKey.current = centreKey;
-    if (!growth.current) setShownRadiusKm(targetRadiusKm);
-  }, [centreKey, invalidate, reducedMotion, targetRadiusKm]);
+  const updateRadius = useCallback(
+    (km: number) => {
+      const angle = km / EARTH_RADIUS_KM;
+      if (material.current) material.current.uniforms.uRadius!.value = angle;
+      if (ring.current)
+        positionRing(ring.current, centre, angle, CIRCLE_RENDERING.ring.radius);
+    },
+    [centre],
+  );
+
+  // Start once per place. A slider change or enabling reduced motion also
+  // cancels a growth already in progress.
+  useLayoutEffect(() => {
+    const grow =
+      targetRadiusKm !== null &&
+      !reducedMotion &&
+      grownKey.current !== centreKey;
+    if (targetRadiusKm !== null) grownKey.current = centreKey;
+    growth.current = grow ? { startedAt: null } : null;
+    updateRadius(grow ? 0 : (targetRadiusKm ?? 0));
+    invalidate();
+  }, [centreKey, invalidate, reducedMotion, targetRadiusKm, updateRadius]);
 
   useFrame(({ clock }) => {
     const current = growth.current;
@@ -101,8 +119,7 @@ export function CircleLayer({
     const now = clock.elapsedTime * 1000;
     current.startedAt ??= now;
     const progress = Math.min(1, (now - current.startedAt) / GROW_MS);
-    const eased = 1 - (1 - progress) ** 3;
-    setShownRadiusKm(targetRadiusKm * eased);
+    updateRadius(targetRadiusKm * (1 - (1 - progress) ** 3));
     if (progress >= 1) growth.current = null;
     else invalidate();
   });
@@ -141,31 +158,15 @@ export function CircleLayer({
     }),
     [],
   );
-  const radiusKm = shownRadiusKm ?? 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const current = material.current;
     if (!current) return;
     current.uniforms.uDensity!.value = texture;
     current.uniforms.uHasDensity!.value = texture ? 1 : 0;
-    (current.uniforms.uCentre!.value as Vector3).copy(
-      geoToVector3(circle.centre).normalize(),
-    );
-    current.uniforms.uRadius!.value =
-      circle.radiusKm === null ? 0 : radiusKm / EARTH_RADIUS_KM;
+    (current.uniforms.uCentre!.value as Vector3).copy(centre);
     current.uniformsNeedUpdate = true;
     invalidate();
-  }, [circle.centre, circle.radiusKm, invalidate, radiusKm, texture]);
-  useEffect(() => () => material.current?.dispose(), []);
-
-  const ring = useMemo(
-    () =>
-      circle.radiusKm === null || radiusKm <= 0
-        ? []
-        : smallCirclePoints(circle.centre, radiusKm / EARTH_RADIUS_KM, 192).map(
-            (point) => geoToVector3(point, CIRCLE_RENDERING.ring.radius),
-          ),
-    [circle.centre, circle.radiusKm, radiusKm],
-  );
+  }, [centre, invalidate, texture]);
 
   return (
     <>
@@ -185,9 +186,9 @@ export function CircleLayer({
           depthWrite={false}
         />
       </mesh>
-      {ring.length > 1 ? (
+      <group ref={ring}>
         <Line
-          points={ring}
+          points={UNIT_RING}
           color={CIRCLE_RENDERING.ring.color}
           lineWidth={1.6}
           transparent
@@ -196,7 +197,7 @@ export function CircleLayer({
           renderOrder={CIRCLE_RENDERING.ring.renderOrder}
           raycast={ignoreRaycast}
         />
-      ) : null}
+      </group>
     </>
   );
 }

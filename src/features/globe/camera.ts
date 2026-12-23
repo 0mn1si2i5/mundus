@@ -1,11 +1,13 @@
 export const GLOBE_CAMERA_DISTANCE = { min: 1.55, max: 5 } as const;
 export const CAMERA_FOCUS_DURATION_MS = 2_200;
 
-export function clampGlobeCameraDistance(distance: number): number {
-  return Math.min(
-    GLOBE_CAMERA_DISTANCE.max,
-    Math.max(GLOBE_CAMERA_DISTANCE.min, distance),
-  );
+export const CRIME_MIN_CAMERA_DISTANCE = 1.13;
+
+export function clampGlobeCameraDistance(
+  distance: number,
+  minimum: number = GLOBE_CAMERA_DISTANCE.min,
+): number {
+  return Math.min(GLOBE_CAMERA_DISTANCE.max, Math.max(minimum, distance));
 }
 
 export function cameraFocusAnimationProgress(

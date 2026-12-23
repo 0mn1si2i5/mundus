@@ -2,12 +2,14 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/appStore';
 import { parseUrlState, serializeUrlState } from '../../state/urlState';
+import * as datasetHook from './useReshapedDataset';
 import { useModePresentation } from '../modes/useModePresentation';
 import {
   displayIdRaster,
   sampleReshapedId,
   sampleReshapedPadding,
   sampleReshapedPatchLabel,
+  type DecodedIdRaster,
   type ReshapedPatchAtlas,
   type ReshapedDataset,
   type ReshapedUnit,
@@ -17,11 +19,12 @@ const initialState = useAppStore.getState();
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   useAppStore.setState(initialState, true);
 });
 
 describe('local ID atlas picking', () => {
-  const patchAtlas = (): ReshapedPatchAtlas => {
+  const patchAtlas = (): ReshapedPatchAtlas<DecodedIdRaster> => {
     const width = 70,
       height = 70;
     const patch = {
@@ -145,7 +148,13 @@ describe('shared Reshaped Earth display raster', () => {
       unitsById: new Map(units.map((unit) => [unit.id, unit])),
       unitsByRasterId: new Map(units.map((unit) => [unit.rasterId, unit])),
       values: new Map(),
-      ids,
+      ids: {
+        width: ids.width,
+        height: ids.height,
+        idPadding: new Uint8Array([...ids.ids].flatMap((id) => [id, 0])),
+        distance: new Uint8Array(ids.width * ids.height).fill(255),
+        distanceCap: 255,
+      },
       inverse: null,
       graphicsUnavailable: false,
       metric: 'population',
@@ -156,9 +165,12 @@ describe('shared Reshaped Earth display raster', () => {
       point,
       reshapedSelectedUnitId: units[displayedId - 1]!.id,
     });
-    const { result } = renderHook(() =>
-      useModePresentation({ status: 'ready', data: dataset, retry: vi.fn() }),
-    );
+    vi.spyOn(datasetHook, 'useReshapedDataset').mockReturnValue({
+      status: 'ready',
+      data: dataset,
+      retry: vi.fn(),
+    });
+    const { result } = renderHook(useModePresentation);
     expect(
       result.current?.id === 'reshaped' && result.current.selectedUnit?.id,
     ).toBe('ne-036');

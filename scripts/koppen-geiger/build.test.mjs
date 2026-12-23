@@ -6,7 +6,11 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { KOPPEN_CLASSES } from '../../src/features/climate/koppenClasses.ts';
-import { decodePngRgb } from '../../src/features/reshaped/pngCore.mjs';
+import { writeRgbPng } from '../reshaped-earth/png.mjs';
+import {
+  decodePngByteIds,
+  decodePngRgb,
+} from '../../src/features/reshaped/pngCore.mjs';
 import {
   classesFromRaster,
   encodeClassPng,
@@ -139,6 +143,25 @@ test('class PNG round-trips through the browser decoder', async () => {
   );
   assert.equal(decoded.width, 360);
   assert.deepEqual(Uint8Array.from(decoded.ids), raster.classes);
+});
+
+test('class decoding rejects values that would be truncated by a byte-only copy', async () => {
+  const max = KOPPEN_CLASSES.length;
+  function decode(rgb) {
+    const png = writeRgbPng(1, 1, rgb);
+    return decodePngByteIds(
+      png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength),
+      max,
+    );
+  }
+  for (const pixel of [
+    [1, 0, 1],
+    [0, 1, 1],
+    [0, 0, max + 1],
+  ])
+    await assert.rejects(decode(pixel), /Invalid categorical PNG value/);
+  assert.deepEqual((await decode([0, 0, max])).ids, Uint8Array.of(max));
+  assert.deepEqual((await decode([0, 0, 0])).ids, Uint8Array.of(0));
 });
 
 test('capture reads the archive layout and refuses unpinned builds', async () => {

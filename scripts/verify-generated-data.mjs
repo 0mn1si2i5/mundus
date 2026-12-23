@@ -13,6 +13,7 @@ import {
   decodeValues,
 } from '../src/features/reshaped/metadata.mjs';
 import { verifyCityReach } from './city-reach/verify.mjs';
+import { compactWordmarkSlots } from './wordmark-slots.mjs';
 import { verifyCountryNames } from './verify-country-names.mjs';
 import {
   ASSET_PATH as LAND_BORDERS_ASSET,
@@ -22,6 +23,7 @@ import {
   serializeLandBorders,
 } from './build-land-borders.mjs';
 import { verifyPopulationCircle } from './population-circle/verify.mjs';
+import { verifyCrimeAtlas } from './crime/verify.mjs';
 import { verifyKoppenGeiger } from './koppen-geiger/verify.mjs';
 
 const reshapedMetrics = ['population', 'gdp', 'co2', 'lights'];
@@ -101,6 +103,11 @@ const assets = [
     manifest: 'src/data/manifests/surname-label-slots.json',
     asset: 'src/data/generated/surname-label-slots.json',
     hashField: 'derivedAssetSha256',
+  },
+  {
+    manifest: 'src/data/manifests/surname-label-slots.json',
+    asset: 'src/data/generated/wordmark-slots.json',
+    hashField: 'wordmarkSlots.sha256',
   },
   {
     manifest: 'src/data/manifests/surname-label-slots.json',
@@ -223,6 +230,26 @@ for (const entry of assets) {
         `${entry.asset}: wordmark coverage, metadata, or 90 KiB gzip budget mismatch`,
       );
     }
+  }
+  if (entry.asset === 'src/data/generated/wordmark-slots.json') {
+    const table = JSON.parse(assetBytes.toString('utf8'));
+    const metadata = manifest.wordmarkSlots;
+    const source = JSON.parse(
+      await readFile('src/data/generated/surname-label-slots.json', 'utf8'),
+    );
+    assert.deepEqual(
+      table,
+      compactWordmarkSlots(source.slots),
+      'Stale runtime wordmark positions',
+    );
+    assert.equal(metadata.path, entry.asset);
+    assert.equal(metadata.recordCount, Object.keys(table.slots).length);
+    assert.equal(metadata.rawBytes, assetBytes.length);
+    assert.equal(metadata.gzipBytes, gzipSync(assetBytes, { level: 9 }).length);
+    assert(
+      metadata.gzipBytes <= 24 * 1024,
+      'Runtime wordmark slots exceed 24 KiB gzip',
+    );
   }
   if (entry.asset === 'src/data/generated/wordmark-layouts.json') {
     const table = JSON.parse(assetBytes.toString('utf8'));
@@ -367,6 +394,15 @@ try {
   console.error(`People in a Circle: ${error.message}`);
 }
 
+try {
+  const crime = await verifyCrimeAtlas();
+  console.log(
+    `Violent Crime Atlas: ${crime.packs} local data packs, ${crime.regions} homicide regions verified`,
+  );
+} catch (error) {
+  failed = true;
+  console.error(`Violent Crime Atlas: ${error.message}`);
+}
 if (failed) process.exitCode = 1;
 
 async function verifyReshapedData(manifest) {
