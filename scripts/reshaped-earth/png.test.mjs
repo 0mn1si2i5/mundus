@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { crc32, deflateSync } from 'node:zlib';
 import { writeRgbPng } from './png.mjs';
 import { decodeRgbPng } from './png-test-helpers.mjs';
 
@@ -32,6 +33,32 @@ test('Sub filtering preserves smooth distances and country/padding bytes', async
   const encoded = writeRgbPng(width, height, pixels);
   assert.deepEqual((await decodeRgbPng(encoded)).data, pixels);
   assert.deepEqual(writeRgbPng(width, height, pixels), encoded);
+});
+
+test('decodes successive rows across IDAT chunks with the previous row intact', async () => {
+  const frame = writeRgbPng(1, 4, new Uint8Array(12));
+  // One column with successive None, Up, Average and Paeth filters.
+  const packed = deflateSync(
+    Buffer.from([0, 10, 20, 30, 2, 2, 4, 6, 3, 1, 1, 1, 4, 1, 2, 3]),
+  );
+  function idat(part) {
+    const chunk = Buffer.alloc(12 + part.length);
+    chunk.writeUInt32BE(part.length);
+    chunk.write('IDAT', 4);
+    part.copy(chunk, 8);
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+    return chunk;
+  }
+  const image = Buffer.concat([
+    frame.subarray(0, 33),
+    idat(packed.subarray(0, 5)),
+    idat(packed.subarray(5)),
+    frame.subarray(-12),
+  ]);
+  assert.deepEqual(
+    (await decodeRgbPng(image)).data,
+    Uint8Array.from([10, 20, 30, 12, 24, 36, 7, 13, 19, 8, 15, 22]),
+  );
 });
 
 test('runtime decoder rejects non-RGB and malformed PNG input', async () => {

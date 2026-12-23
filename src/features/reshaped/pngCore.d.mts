@@ -3,6 +3,11 @@ export function decodePngRgb(
   options?: { sample?: 1 | 2 },
 ): Promise<{ width: number; height: number; ids: Uint32Array }>;
 
+export function decodePngByteIds(
+  buffer: ArrayBuffer,
+  maxId: number,
+): Promise<{ width: number; height: number; ids: Uint8Array }>;
+
 /** The base map uses RG8 for country/padding and R8 for distance. */
 export interface CountryRaster {
   width: number;

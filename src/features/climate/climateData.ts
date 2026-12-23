@@ -1,5 +1,5 @@
 import manifest from '../../data/manifests/koppen-geiger.json';
-import { decodePngRgb } from '../reshaped/pngCore.mjs';
+import { decodePngByteIds } from '../reshaped/pngCore.mjs';
 import { KOPPEN_CLASSES } from './koppenClasses';
 import {
   climateGrid,
@@ -38,17 +38,10 @@ export async function decodeClimateRaster(
   grid: ClimateGrid,
   landShare: readonly number[],
 ): Promise<ClimateDataset> {
-  const raster = await decodePngRgb(buffer);
+  const raster = await decodePngByteIds(buffer, KOPPEN_CLASSES.length);
   if (raster.width !== grid.width || raster.height !== grid.height)
     throw new Error('Köppen-Geiger raster size differs from its manifest');
   if (landShare.length !== KOPPEN_CLASSES.length)
     throw new Error('Köppen-Geiger land shares must cover every class');
-  const classes = new Uint8Array(raster.ids.length);
-  for (let i = 0; i < classes.length; i += 1) {
-    const pixel = raster.ids[i]!;
-    if (pixel > KOPPEN_CLASSES.length)
-      throw new Error('Invalid Köppen-Geiger class value');
-    classes[i] = pixel;
-  }
-  return { grid, classes, landShare };
+  return { grid, classes: raster.ids, landShare };
 }

@@ -11,8 +11,8 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-// The audit decoder accepts arbitrary RGB values. The two production
-// decoders write directly into the buffers shared by the picker and WebGL.
+// Population counts and the offline audit need the full 24-bit range.
+// Narrow rasters below write straight into the arrays used by WebGL.
 export function decodePngRgb(buffer, options = {}) {
   const sample = options.sample ?? 1;
   return decodePngRows(buffer, sample, (width, height) => {
@@ -22,6 +22,26 @@ export function decodePngRgb(buffer, options = {}) {
       write(row, target) {
         for (let i = (sample - 1) * 3; i < row.length; i += 3 * sample)
           ids[target++] = row[i] * 65536 + row[i + 1] * 256 + row[i + 2];
+      },
+    };
+  });
+}
+
+// Categorical IDs use only blue. Check the entire value before narrowing
+// so corruption in either high byte cannot turn into a plausible class.
+export function decodePngByteIds(buffer, maxId) {
+  if (!Number.isInteger(maxId) || maxId < 0 || maxId > 255)
+    throw new RangeError('Invalid byte ID limit');
+  return decodePngRows(buffer, 1, (width, height) => {
+    const ids = new Uint8Array(width * height);
+    return {
+      raster: { width, height, ids },
+      write(row, target) {
+        for (let i = 0; i < row.length; i += 3) {
+          if (row[i] !== 0 || row[i + 1] !== 0 || row[i + 2] > maxId)
+            throw new Error('Invalid categorical PNG value');
+          ids[target++] = row[i + 2];
+        }
       },
     };
   });
@@ -83,7 +103,6 @@ async function decodePngRows(buffer, sample, allocate) {
     height = 0,
     ended = false;
   const chunks = [];
-  let compressedLength = 0;
   while (offset < bytes.length) {
     if (offset + 12 > bytes.length) throw new Error('Truncated ID PNG chunk');
     const length = view.getUint32(offset);
@@ -116,7 +135,6 @@ async function decodePngRows(buffer, sample, allocate) {
     } else if (type === 'IDAT') {
       if (!width) throw new Error('ID PNG data before header');
       chunks.push(bytes.subarray(start, start + length));
-      compressedLength += length;
     } else if (type === 'IEND') {
       if (length !== 0 || offset + 12 !== bytes.length)
         throw new Error('Invalid ID PNG ending');
@@ -128,15 +146,9 @@ async function decodePngRows(buffer, sample, allocate) {
   if (!ended || !chunks.length) throw new Error('Incomplete ID PNG');
   if (typeof DecompressionStream !== 'function')
     throw new Error('DECOMPRESSION_UNAVAILABLE');
-  const compressed = new Uint8Array(compressedLength);
-  let cursor = 0;
-  for (const chunk of chunks) {
-    compressed.set(chunk, cursor);
-    cursor += chunk.length;
-  }
   if (![1, 2].includes(sample) || width % sample || height % sample)
     throw new Error('Unsupported ID PNG sample factor');
-  const reader = new Blob([compressed])
+  const reader = new Blob(chunks)
     .stream()
     .pipeThrough(new DecompressionStream('deflate'))
     .getReader();
@@ -144,10 +156,10 @@ async function decodePngRows(buffer, sample, allocate) {
     outputHeight = height / sample,
     { raster, write } = allocate(outputWidth, outputHeight),
     stride = width * 3,
-    previous = new Uint8Array(stride),
-    row = new Uint8Array(stride),
     scanline = new Uint8Array(stride + 1);
-  let scanlineOffset = 0,
+  let previous = new Uint8Array(stride),
+    row = new Uint8Array(stride),
+    scanlineOffset = 0,
     rowIndex = 0;
   const decodeRow = () => {
     if (rowIndex >= height)
@@ -185,7 +197,10 @@ async function decodePngRows(buffer, sample, allocate) {
       const outputY = (rowIndex - (sample - 1)) / sample;
       write(row, outputY * outputWidth);
     }
-    previous.set(row);
+    // Each filter writes a complete row. Reuse the older buffer as scratch.
+    const scratch = previous;
+    previous = row;
+    row = scratch;
     rowIndex += 1;
   };
   try {
