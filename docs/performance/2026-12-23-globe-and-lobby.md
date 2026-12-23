@@ -1,7 +1,7 @@
 # Lobby and globe performance · 2026-12-23
 
 Local production builds of [42ca82a](https://github.com/0mn1si2i5/mundus/commit/42ca82ad7d4dbce7d099f97eca4cc38bd244434f)
-and [46648bf](https://github.com/0mn1si2i5/mundus/commit/46648bf6e862b278f7f0408015cbdfca4b8e45e5)
+and [519bfbc](https://github.com/0mn1si2i5/mundus/commit/519bfbcb1358e37aae636a4ede601c8785010038)
 ran on a Mac15,6 with Node v22.23.1, pnpm 11.7.0 and headless
 Playwright Chromium 149.0.7827.55. The desktop viewport was
 1280 × 720 at DPR 1. The emulated Pixel 7 used 412 × 839 at DPR 2.625.
@@ -12,7 +12,7 @@ browser caches and GPU drivers can change the timings.
 
 The module script and preload links in the original HTML identified
 1,720,357 bytes of JavaScript before and 278,289 after. Gzip sizes fell
-from 526,313 to 93,158 bytes, summing the default Node gzip output for
+from 526,313 to 93,154 bytes, summing the default Node gzip output for
 each file. The globe still loads asynchronously.
 
 For each viewport the two builds alternated order across five fresh
@@ -24,10 +24,10 @@ draws. Asset bytes sum encoded responses under the build's assets directory
 
 | Profile | Build  | First contentful paint (ms) | Vector ready (ms) | Renderer calls | Asset bytes |
 | ------- | ------ | --------------------------: | ----------------: | -------------: | ----------: |
-| Desktop | Before |                         624 |              2684 |             22 |   1,840,394 |
-| Desktop | After  |                         236 |              1852 |              6 |   1,767,409 |
-| Pixel 7 | Before |                         624 |              1737 |             22 |     919,151 |
-| Pixel 7 | After  |                         240 |              1189 |              6 |     846,166 |
+| Desktop | Before |                         632 |              2693 |             22 |   1,840,394 |
+| Desktop | After  |                         244 |              1852 |              6 |   1,767,479 |
+| Pixel 7 | Before |                         628 |              1736 |             22 |     919,151 |
+| Pixel 7 | After  |                         240 |              1189 |              6 |     846,236 |
 
 ## Wordmarks
 
@@ -46,10 +46,10 @@ These sample continuous drawing. Normal idle operation renders on demand.
 
 | Observation   | Build  | Desktop SVG decodes | Desktop draws | Pixel 7 draws | Desktop FPS | Desktop p95 (ms) |
 | ------------- | ------ | ------------------: | ------------: | ------------: | ----------: | ---------------: |
-| Surname Atlas | Before |                 197 |           416 |           294 |        8.04 |            126.2 |
-| Surname Atlas | After  |                   1 |             7 |             7 |        9.53 |            106.9 |
-| Literal Names | Before |                 222 |           466 |           292 |        7.78 |            130.3 |
-| Literal Names | After  |                   1 |             7 |             7 |        9.38 |            107.8 |
+| Surname Atlas | Before |                 197 |           416 |           294 |        8.00 |            127.7 |
+| Surname Atlas | After  |                   1 |             7 |             7 |        9.59 |            105.7 |
+| Literal Names | Before |                 222 |           466 |           292 |        7.79 |            130.3 |
+| Literal Names | After  |                   1 |             7 |             7 |        9.32 |            114.2 |
 
 ## Direct cartogram entry
 
@@ -68,11 +68,11 @@ measures the first WebGL allocation of the 4096 × 2048 country raster via
 
 | Network   | Build     | Vector requests | Vector bytes | Active flag (ms) | Country texture (ms) | Morph settled (ms) |
 | --------- | --------- | --------------: | -----------: | ---------------: | -------------------: | -----------------: |
-| Local     | Before    |               0 |            0 |              320 |                  620 |               2343 |
-| Local     | After #64 |               1 |    1,262,743 |              948 |                 1264 |               2984 |
-| Local     | After #65 |               0 |            0 |              421 |                  428 |               2118 |
-| 10 Mbit/s | Before    |               1 |    1,262,743 |             3704 |                 4019 |               5622 |
-| 10 Mbit/s | After #65 |               0 |            0 |             2150 |                 2153 |               4488 |
+| Local     | Before    |               0 |            0 |              317 |                  615 |               2227 |
+| Local     | After #64 |               1 |    1,262,743 |              959 |                 1273 |               2985 |
+| Local     | After #65 |               0 |            0 |              423 |                  428 |               2125 |
+| 10 Mbit/s | Before    |               1 |    1,262,743 |             3699 |                 4013 |               5613 |
+| 10 Mbit/s | After #65 |               0 |            0 |             2153 |                 2156 |               4472 |
 
 The original build sometimes finished its cartogram before requesting
 a vector mesh locally. With throttling it fetched both. The final build
@@ -94,8 +94,8 @@ count and history count stayed constant for 650 ms after pausing.
 
 | Build  | Window (ms) | Frame callbacks | Sun vectors | URL replacements |
 | ------ | ----------: | --------------: | ----------: | ---------------: |
-| Before |       3,352 |              33 |          31 |               31 |
-| After  |       3,334 |              34 |          34 |                5 |
+| Before |       3,343 |              33 |          27 |               27 |
+| After  |       3,377 |              34 |          34 |                6 |
 
 ## Interaction during loading
 
@@ -109,6 +109,13 @@ The [keyboard test](../../tests/e2e/globe.spec.ts) sends a right arrow and
 zoom key as soon as the globe region enters the document. It checks the
 resulting camera distance and centre longitude after the camera attaches.
 This also verifies that a shared point cannot take focus back after input.
+
+The [drag test](../../tests/e2e/globe.spec.ts) holds the Other Side module
+while the viewport loads. Starting a drag during this interval used to
+lose the cross-section as soon as the module arrived. The test keeps the
+pointer down through that handoff, checks that the globe becomes transparent
+and the centre glows without flickering under reduced motion, then checks
+that releasing the pointer restores the opaque globe.
 
 ## Published data and texture storage
 
@@ -144,10 +151,10 @@ samples. The lobby and direct Other Side link use separate browser contexts.
 
 | Profile | Run | Lobby paint (ms) | Lobby vector (ms) | Other Side city index (ms) | Lookup (ms) | Focus to results (ms) |
 | ------- | --- | ---------------: | ----------------: | -------------------------: | ----------: | --------------------: |
-| Desktop | 1   |               64 |               747 |                        139 |         2.7 |                  1129 |
-| Desktop | 2   |               64 |               747 |                        136 |         2.7 |                  1128 |
-| Pixel 7 | 1   |               60 |               595 |                         93 |         2.5 |                   368 |
-| Pixel 7 | 2   |               56 |               593 |                         93 |         2.6 |                   369 |
+| Desktop | 1   |               64 |               745 |                        140 |         2.8 |                  1129 |
+| Desktop | 2   |               64 |               745 |                        139 |         2.9 |                  1132 |
+| Pixel 7 | 1   |               56 |               596 |                         92 |         2.6 |                   372 |
+| Pixel 7 | 2   |               56 |               594 |                         92 |         2.6 |                   372 |
 
 The index time measures navigation to bilateral city readiness. The lookup
 measures the query for Tokyo after focus. Focus to results also includes
