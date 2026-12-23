@@ -30,6 +30,21 @@ interface ModePanelProps {
   children: ReactNode;
 }
 
+// On phones a collapsed panel takes one toggle row below the globe.
+// Reserve that row while the controls load, using the same spacing and
+// touch target as the real panel so Canvas does not resize on arrival.
+export function PendingModePanel() {
+  return (
+    <div
+      className={`${styles.panel} ${styles.pending}`}
+      data-expanded="false"
+      aria-hidden="true"
+    >
+      <span className={styles.toggle} />
+    </div>
+  );
+}
+
 export const ModePanel = forwardRef<ModePanelHandle, ModePanelProps>(
   function ModePanel(
     {
