@@ -394,6 +394,25 @@ test('drives fixed, playing, and live Sunline time in UTC', async ({
   page,
 }, testInfo) => {
   await page.addInitScript(() => {
+    // Watch the direction consumed by the mask shader, independently of
+    // text, diagnostic projections and the throttled address bar.
+    const gl = WebGL2RenderingContext.prototype;
+    const locations = new WeakSet<WebGLUniformLocation>();
+    const directions = new Set<string>();
+    const location = gl.getUniformLocation;
+    const setVector = gl.uniform3f;
+    gl.getUniformLocation = function (program, name) {
+      const result = location.call(this, program, name);
+      if (result && name === 'uSunDirection') locations.add(result);
+      return result;
+    };
+    gl.uniform3f = function (uniform, x, y, z) {
+      if (uniform && locations.has(uniform)) {
+        directions.add([x, y, z].join(','));
+        document.documentElement.dataset.solarSamples = String(directions.size);
+      }
+      setVector.call(this, uniform, x, y, z);
+    };
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
@@ -416,14 +435,26 @@ test('drives fixed, playing, and live Sunline time in UTC', async ({
   await expect(page.getByText('白昼', { exact: true })).toBeVisible();
   await expect(page.getByText('03-20 06:04 UTC')).toBeVisible();
 
+  const samples = async () =>
+    Number(await page.locator('html').getAttribute('data-solar-samples'));
+  await expect.poll(samples).toBeGreaterThan(0);
+  const initialSamples = await samples();
   await timeline.fill('0');
   await expect(page).toHaveURL(/time=2024-03-20T00%3A00Z/);
   await expect(page.getByText('夜晚', { exact: true })).toBeVisible();
 
+  await expect.poll(samples).toBeGreaterThan(initialSamples);
+  const beforePlay = await samples();
   await page.getByRole('button', { name: '播放一天' }).click();
   await expect(page.getByRole('button', { name: '暂停' })).toBeVisible();
   await expect(timeline).not.toHaveValue('0');
+  await expect.poll(samples).toBeGreaterThanOrEqual(beforePlay + 3);
   await page.getByRole('button', { name: '暂停' }).click();
+
+  const paused = new Date(new URL(page.url()).searchParams.get('time')!);
+  await expect(timeline).toHaveValue(
+    String(paused.getUTCHours() * 60 + paused.getUTCMinutes()),
+  );
 
   await page.getByRole('button', { name: '回到此刻' }).click();
   await expect(page).not.toHaveURL(/time=/);
